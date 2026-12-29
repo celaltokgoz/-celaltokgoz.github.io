@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,204 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 18px 10px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-h1 { color: #e8bd55; }
-p { line-height: 1.5; }
-#board {
-  width: 100%;
-  height: 65vh;
-  min-height: 350px;
-  overflow: hidden;
-  background: #26364b;
-  border: 2px solid #e8bd55;
-  border-radius: 8px;
-  touch-action: none;
-}
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-button {
-  padding: 12px 18px;
-  margin: 5px;
-  border: 0;
-  border-radius: 7px;
-  font-weight: bold;
-  background: #e8bd55;
-  color: #101827;
-}
-#info { color: #e8bd55; font-weight: bold; }
+*{box-sizing:border-box}
+body{margin:0;background:#10151d;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:20px 12px}
+h1{margin:0;color:#f5c542;font-size:28px}
+p{color:#ddd}
+#board{width:100%;height:65vh;min-height:350px;background:#fff;touch-action:none;display:block}
+.controls{padding:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:12px 18px;font-weight:bold;background:#f5c542;color:#171717}
+#panel{margin:12px;padding:16px;background:#202a38;border-radius:12px}
+#status{color:#f5c542;margin:12px}
 </style>
 </head>
 <body>
-
+<header>
 <h1>PIXEL TÜRKİYE</h1>
-<p>İnternette kendi yerini al!</p>
-<h3>1.000.000 KARELİK REKLAM PANOSU</h3>
-<p>Panoyu kaydır, yakınlaştır ve karelerini seç.</p>
+<p>1.000.000 bağımsız reklam karesi</p>
+<p>Her kare ayrı ayrı kiralanır. Kare başına 1 USD.</p>
+</header>
 
-<div id="board">
-<canvas id="canvas"></canvas>
+<canvas id="board"></canvas>
+
+<div class="controls">
+<button id="zoomIn">Yakınlaştır +</button>
+<button id="zoomOut">Uzaklaştır −</button>
+<button id="reset">Sıfırla</button>
 </div>
 
-<div>
-<button onclick="zoom(1.3)">Yakınlaştır +</button>
-<button onclick="zoom(0.77)">Uzaklaştır −</button>
-<button onclick="resetView()">Panoyu Sıfırla</button>
+<div id="panel">
+<h3>Reklam karesi seç</h3>
+<p id="info">Panodan bir kareye dokun.</p>
+<button id="rent" disabled>Bu kareyi kiralamak istiyorum</button>
+<div id="status"></div>
 </div>
-
-<p id="info">Seçilen kare: 0 / 1.000.000</p>
-<p>Her küçük kare ayrı bir reklam alanıdır.</p>
 
 <script>
-const board = document.getElementById("board");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const info = document.getElementById("info");
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxrAxDETgBGZHe8s9L9d85ocBcnjSqDGgrq1pU1Vbv-ykCF2jxX9kI9Ey0sJhA6JnNBVQ/exec";
 
-const TOTAL = 1000;
-const selected = new Set();
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
+const info=document.getElementById("info");
+const rent=document.getElementById("rent");
+const status=document.getElementById("status");
 
-let cellSize = 12;
-let offsetX = 20;
-let offsetY = 20;
-let dragging = false;
-let moved = false;
-let startX = 0;
-let startY = 0;
-let lastX = 0;
-let lastY = 0;
+const TOTAL=1000;
+let scale=0.35, offsetX=0, offsetY=0;
+let selected=null, dragging=false, moved=false;
+let startX=0,startY=0,lastX=0,lastY=0;
 
-function resize() {
-  const rect = board.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+function resize(){
+ const r=canvas.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=r.width*dpr;
+ canvas.height=r.height*dpr;
+ draw();
+}
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ ctx.save();
+ ctx.translate(offsetX,offsetY);
+ ctx.scale(scale,scale);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,TOTAL,TOTAL);
+ ctx.strokeStyle="#d8d8d8";
+ ctx.lineWidth=1/scale;
+ for(let i=0;i<=TOTAL;i+=10){
+  ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,TOTAL);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(TOTAL,i);ctx.stroke();
+ }
+ if(selected){
+  ctx.fillStyle="#f5c542";
+  ctx.fillRect(selected.col-1,selected.row-1,1,1);
+  ctx.strokeStyle="#111";
+  ctx.lineWidth=2/scale;
+  ctx.strokeRect(selected.col-1,selected.row-1,1,1);
+ }
+ ctx.restore();
+}
+function point(e){
+ const r=canvas.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr};
+}
+canvas.addEventListener("pointerdown",e=>{
+ dragging=true;moved=false;
+ const p=point(e);startX=lastX=p.x;startY=lastY=p.y;
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ const p=point(e);
+ if(Math.abs(p.x-startX)+Math.abs(p.y-startY)>5)moved=true;
+ if(moved){
+  offsetX+=p.x-lastX;offsetY+=p.y-lastY;
   draw();
-}
-
-function draw() {
-  const w = board.clientWidth;
-  const h = board.clientHeight;
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#26364b";
-  ctx.fillRect(0, 0, w, h);
-
-  const firstCol = Math.max(0, Math.floor(-offsetX / cellSize));
-  const firstRow = Math.max(0, Math.floor(-offsetY / cellSize));
-  const lastCol = Math.min(TOTAL, Math.ceil((w-offsetX)/cellSize));
-  const lastRow = Math.min(TOTAL, Math.ceil((h-offsetY)/cellSize));
-
-  for (let y = firstRow; y < lastRow; y++) {
-    for (let x = firstCol; x < lastCol; x++) {
-      const key = y * TOTAL + x;
-      const px = offsetX + x * cellSize;
-      const py = offsetY + y * cellSize;
-
-      if (selected.has(key)) {
-        ctx.fillStyle = "#e8bd55";
-        ctx.fillRect(px, py, cellSize, cellSize);
-      }
-
-      if (cellSize >= 5) {
-        ctx.strokeStyle = "#52647a";
-        ctx.lineWidth = 0.5;
-        ctx.strokeRect(px, py, cellSize, cellSize);
-      }
-    }
-  }
-}
-
-function updateInfo() {
-  info.textContent = "Seçilen kare: " +
-    selected.size.toLocaleString("tr-TR") +
-    " / 1.000.000";
-}
-
-function zoom(factor) {
-  const cx = board.clientWidth / 2;
-  const cy = board.clientHeight / 2;
-  const wx = (cx - offsetX) / cellSize;
-  const wy = (cy - offsetY) / cellSize;
-  cellSize = Math.max(2, Math.min(40, cellSize * factor));
-  offsetX = cx - wx * cellSize;
-  offsetY = cy - wy * cellSize;
-  draw();
-}
-
-function resetView() {
-  cellSize = 12;
-  offsetX = 20;
-  offsetY = 20;
-  draw();
-}
-
-function position(e) {
-  const r = canvas.getBoundingClientRect();
-  return { x: e.clientX-r.left, y: e.clientY-r.top };
-}
-
-canvas.addEventListener("pointerdown", e => {
-  dragging = true;
-  moved = false;
-  const p = position(e);
-  startX = lastX = p.x;
-  startY = lastY = p.y;
-  canvas.setPointerCapture(e.pointerId);
+ }
+ lastX=p.x;lastY=p.y;
 });
-
-canvas.addEventListener("pointermove", e => {
-  if (!dragging) return;
-  const p = position(e);
-  const dx = p.x-lastX;
-  const dy = p.y-lastY;
-  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) moved = true;
-  if (moved) {
-    offsetX += dx;
-    offsetY += dy;
-    draw();
-  }
-  lastX = p.x;
-  lastY = p.y;
+canvas.addEventListener("pointerup",e=>{
+ if(!dragging)return;
+ dragging=false;
+ if(moved)return;
+ const p=point(e);
+ const col=Math.floor((p.x-offsetX)/scale)+1;
+ const row=Math.floor((p.y-offsetY)/scale)+1;
+ if(row<1||row>TOTAL||col<1||col>TOTAL)return;
+ selected={row,col,square:(row-1)*TOTAL+col};
+ info.textContent="Seçilen kare: Satır "+row+", Sütun "+col+" | Kare no: "+selected.square+" | Fiyat: 1 USD";
+ rent.disabled=false;
+ status.textContent="";
+ draw();
 });
-
-canvas.addEventListener("pointerup", e => {
-  if (!dragging) return;
-  dragging = false;
-
-  if (!moved) {
-    const p = position(e);
-    const x = Math.floor((p.x-offsetX)/cellSize);
-    const y = Math.floor((p.y-offsetY)/cellSize);
-
-    if (x >= 0 && x < TOTAL && y >= 0 && y < TOTAL) {
-      const key = y * TOTAL + x;
-      if (selected.has(key)) selected.delete(key);
-      else selected.add(key);
-      updateInfo();
-      draw();
-    }
-  }
-});
-
-canvas.addEventListener("pointercancel", () => {
-  dragging = false;
-});
-
-window.addEventListener("resize", resize);
+document.getElementById("zoomIn").onclick=()=>{scale=Math.min(scale*1.5,12);draw()};
+document.getElementById("zoomOut").onclick=()=>{scale=Math.max(scale/1.5,0.08);draw()};
+document.getElementById("reset").onclick=()=>{scale=0.35;offsetX=0;offsetY=0;selected=null;rent.disabled=true;info.textContent="Panodan bir kareye dokun.";draw()};
+rent.onclick=async()=>{
+ if(!selected)return;
+ rent.disabled=true;
+ status.textContent="Talebin gönderiliyor...";
+ try{
+  await fetch(SCRIPT_URL,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(selected)
+  });
+  status.textContent="Talebin gönderildi. Bizimle iletişime geçeceğiz.";
+ }catch(error){
+  status.textContent="Gönderim başarısız. Lütfen tekrar dene.";
+  rent.disabled=false;
+ }
+};
+window.addEventListener("resize",resize);
 resize();
 </script>
-
 </body>
 </html>
