@@ -22,6 +22,7 @@ button:disabled{opacity:.5}
 .request label{display:block;margin-top:14px;margin-bottom:6px}
 .request input{width:100%;padding:12px;border-radius:6px;border:1px solid #aab5c4;font-size:16px}
 .request button{width:100%;margin-top:20px}
+#preview{display:none;max-width:100%;max-height:220px;margin:12px auto;border-radius:8px}
 </style>
 </head>
 <body>
@@ -47,7 +48,7 @@ button:disabled{opacity:.5}
 
 <section class="request">
 <h2>REKLAM BİLGİLERİ</h2>
-<p>Önce panodan bir kare seçin. Ardından reklam bilgilerinizi doldurup talebinizi gönderin.</p>
+<p>Panodan bir kare seçin ve reklam bilgilerinizi doldurun. Reklam görselinizi de yükleyin.</p>
 
 <label for="brand">Firma / Marka adı</label>
 <input id="brand" type="text" placeholder="Firma veya marka adınız" required>
@@ -61,6 +62,10 @@ button:disabled{opacity:.5}
 <label for="contact">İletişim bilgisi</label>
 <input id="contact" type="text" placeholder="Telefon veya e-posta" required>
 
+<label for="adimage">Reklam görselinizi yükleyin (JPG, PNG veya WEBP - en fazla 5 MB)</label>
+<input id="adimage" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="preview" alt="Reklam görseli önizlemesi">
+
 <button id="sendButton" onclick="sendRequest()">KAREMİ KİRALA – TALEP GÖNDER</button>
 <p id="status"></p>
 </section>
@@ -72,6 +77,7 @@ button:disabled{opacity:.5}
 <li>Aynı anda yalnızca bir kare seçebilirsiniz.</li>
 <li>Her karenin kiralama bedeli 1 USD'dir.</li>
 <li>Firma ve reklam bilgilerinizi doldurun.</li>
+<li>Reklam görselinizi yükleyin.</li>
 <li>Talep gönder düğmesine basın.</li>
 <li>Talebiniz bize e-posta ile ulaşır. Ödeme ve reklam yerleştirme için sizinle iletişime geçilir.</li>
 </ol>
@@ -86,9 +92,14 @@ const info=document.getElementById("info");
 const price=document.getElementById("price");
 const statusText=document.getElementById("status");
 const sendButton=document.getElementById("sendButton");
+const imageInput=document.getElementById("adimage");
+const preview=document.getElementById("preview");
 
 const TOTAL=1000;
 const ACCESS_KEY="da29cf76-eaf0-4d78-9af0-63f813c221a3";
+
+const CLOUD_NAME="zj8q4si5";
+const UPLOAD_PRESET="pixel_turkiye";
 
 let selected=null;
 let cellSize=12;
@@ -100,6 +111,29 @@ let startX=0;
 let startY=0;
 let lastX=0;
 let lastY=0;
+
+imageInput.addEventListener("change",()=>{
+ const file=imageInput.files[0];
+ if(!file){
+  preview.style.display="none";
+  return;
+ }
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  statusText.textContent="Lütfen JPG, PNG veya WEBP görseli seçin.";
+  imageInput.value="";
+  preview.style.display="none";
+  return;
+ }
+ if(file.size>5*1024*1024){
+  statusText.textContent="Görsel en fazla 5 MB olabilir.";
+  imageInput.value="";
+  preview.style.display="none";
+  return;
+ }
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
+ statusText.textContent="Görsel seçildi.";
+});
 
 function resize(){
  const rect=board.getBoundingClientRect();
@@ -228,9 +262,20 @@ async function sendRequest(){
  const adtitle=document.getElementById("adtitle").value.trim();
  const website=document.getElementById("website").value.trim();
  const contact=document.getElementById("contact").value.trim();
+ const file=imageInput.files[0];
 
  if(!brand||!adtitle||!contact){
   statusText.textContent="Firma adı, reklam başlığı ve iletişim bilgisi zorunludur.";
+  return;
+ }
+
+ if(!file){
+  statusText.textContent="Lütfen reklam görselinizi yükleyin.";
+  return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+  statusText.textContent="Görsel JPG, PNG veya WEBP olmalı ve 5 MB'ı geçmemelidir.";
   return;
  }
 
@@ -250,9 +295,32 @@ async function sendRequest(){
  const square=key+1;
 
  sendButton.disabled=true;
- statusText.textContent="Talep gönderiliyor...";
 
  try{
+  statusText.textContent="Reklam görseli yükleniyor...";
+
+  const uploadData=new FormData();
+  uploadData.append("file",file);
+  uploadData.append("upload_preset",UPLOAD_PRESET);
+
+  const uploadResponse=await fetch(
+   "https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/upload",
+   {
+    method:"POST",
+    body:uploadData
+   }
+  );
+
+  const uploadResult=await uploadResponse.json();
+
+  if(!uploadResponse.ok||!uploadResult.secure_url){
+   throw new Error(uploadResult.error?.message||"Görsel yüklenemedi.");
+  }
+
+  const imageUrl=uploadResult.secure_url;
+
+  statusText.textContent="Görsel yüklendi. Talep gönderiliyor...";
+
   const response=await fetch("https://api.web3forms.com/submit",{
    method:"POST",
    headers:{
@@ -270,14 +338,15 @@ async function sendRequest(){
     brand:brand,
     advertisement_title:adtitle,
     website:website||"Belirtilmedi",
-    contact:contact
+    contact:contact,
+    advertisement_image:imageUrl
    })
   });
 
   const result=await response.json();
 
   if(!response.ok||result.success!==true){
-   throw new Error(result.message||"Gönderim başarısız.");
+   throw new Error(result.message||"E-posta gönderilemedi.");
   }
 
   selected=null;
@@ -288,8 +357,10 @@ async function sendRequest(){
   document.getElementById("adtitle").value="";
   document.getElementById("website").value="";
   document.getElementById("contact").value="";
+  imageInput.value="";
+  preview.style.display="none";
 
-  statusText.textContent="Kare "+square+" için reklam talebiniz başarıyla gönderildi.";
+  statusText.textContent="Kare "+square+" için talebiniz ve görseliniz başarıyla gönderildi.";
 
  }catch(error){
   statusText.textContent="Hata: "+error.message;
