@@ -1,3 +1,11 @@
 {
-  "ads": []
+  "ads": [
+    {
+      "square": 33023,
+      "brand": "cT",
+      "title": "Sizin için",
+      "website": "https://www.google.com/",
+      "image": "https://res.cloudinary.com/zj8q4si5/image/upload/v1798580931/iqxyu7gscndu3uudfthp.png"
+    }
+  ]
 }
