@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -13,8 +14,10 @@ p{color:#ddd}
 #board{width:100%;height:65vh;min-height:350px;background:#fff;display:block;touch-action:none}
 .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}
 button{padding:12px 16px;border:0;border-radius:8px;background:#f5c542;color:#111;font-weight:bold}
+button:disabled{opacity:.5}
 #panel{margin:10px;padding:16px;background:#202a38;border-radius:12px}
 #status{color:#f5c542}
+.total{font-size:19px;color:#f5c542;font-weight:bold}
 </style>
 </head>
 <body>
@@ -34,21 +37,35 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#f5c542;color:#11
 
 <div id="panel">
 <h3>Reklam karesi seç</h3>
-<p id="info">Panodan bir kareye dokun.</p>
-<button id="rent" disabled>Bu kareyi kiralamak istiyorum</button>
+<p id="info">Panodan karelere dokun.</p>
+<p class="total" id="count">Seçilen toplam kare: 0</p>
+<p class="total" id="price">Toplam tutar: 0 USD</p>
+<button id="rent" disabled>Seçilen kareler için ayrı ayrı talep gönder</button>
 <p id="status"></p>
 </div>
 
 <script>
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxrAxDETgBGZHe8s9L9d85ocBcnjSqDGgrq1pU1Vbv-ykCF2jxX9kI9Ey0sJhA6JnNBVQ/exec";
+
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d");
 const info=document.getElementById("info");
+const count=document.getElementById("count");
+const price=document.getElementById("price");
 const rent=document.getElementById("rent");
 const status=document.getElementById("status");
+
 const TOTAL=1000;
-let scale=1,offsetX=0,offsetY=0,selected=null;
-let dragging=false,moved=false,startX=0,startY=0,lastX=0,lastY=0;
+const selected=new Map();
+let scale=1,offsetX=0,offsetY=0;
+let dragging=false,moved=false;
+let startX=0,startY=0,lastX=0,lastY=0;
+
+function updateInfo(){
+ count.textContent="Seçilen toplam kare: "+selected.size.toLocaleString("tr-TR");
+ price.textContent="Toplam tutar: "+selected.size.toLocaleString("tr-TR")+" USD";
+ rent.disabled=selected.size===0;
+}
 
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -59,81 +76,137 @@ function draw(){
  ctx.fillRect(0,0,TOTAL,TOTAL);
  ctx.strokeStyle="#ddd";
  ctx.lineWidth=1/scale;
+
  for(let i=0;i<=TOTAL;i+=10){
   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,TOTAL);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(TOTAL,i);ctx.stroke();
  }
- if(selected){
-  ctx.fillStyle="#f5c542";
-  ctx.fillRect(selected.col-1,selected.row-1,1,1);
-  ctx.strokeStyle="#111";ctx.lineWidth=2/scale;
-  ctx.strokeRect(selected.col-1,selected.row-1,1,1);
+
+ ctx.fillStyle="#f5c542";
+ for(const cell of selected.values()){
+  ctx.fillRect(cell.col-1,cell.row-1,1,1);
  }
  ctx.restore();
 }
+
 function resize(){
- const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;
- canvas.width=r.width*d;canvas.height=r.height*d;
+ const r=canvas.getBoundingClientRect();
+ const d=window.devicePixelRatio||1;
+ canvas.width=r.width*d;
+ canvas.height=r.height*d;
  scale=Math.min(canvas.width,canvas.height)/TOTAL;
  offsetX=(canvas.width-TOTAL*scale)/2;
  offsetY=(canvas.height-TOTAL*scale)/2;
  draw();
 }
+
 function point(e){
- const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;
+ const r=canvas.getBoundingClientRect();
+ const d=window.devicePixelRatio||1;
  return{x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d};
 }
+
 canvas.addEventListener("pointerdown",e=>{
- dragging=true;moved=false;
- const p=point(e);startX=lastX=p.x;startY=lastY=p.y;
+ dragging=true;
+ moved=false;
+ const p=point(e);
+ startX=lastX=p.x;
+ startY=lastY=p.y;
  canvas.setPointerCapture(e.pointerId);
 });
+
 canvas.addEventListener("pointermove",e=>{
  if(!dragging)return;
  const p=point(e);
  if(Math.abs(p.x-startX)+Math.abs(p.y-startY)>5)moved=true;
- if(moved){offsetX+=p.x-lastX;offsetY+=p.y-lastY;draw();}
- lastX=p.x;lastY=p.y;
+ if(moved){
+  offsetX+=p.x-lastX;
+  offsetY+=p.y-lastY;
+  draw();
+ }
+ lastX=p.x;
+ lastY=p.y;
 });
+
 canvas.addEventListener("pointerup",e=>{
  if(!dragging)return;
  dragging=false;
  if(moved)return;
+
  const p=point(e);
  const col=Math.floor((p.x-offsetX)/scale)+1;
  const row=Math.floor((p.y-offsetY)/scale)+1;
+
  if(row<1||row>TOTAL||col<1||col>TOTAL)return;
- selected={row,col,square:(row-1)*TOTAL+col};
- info.textContent="Satır: "+row+" | Sütun: "+col+" | Kare no: "+selected.square+" | Fiyat: 1 USD";
- rent.disabled=false;status.textContent="";draw();
+
+ const square=(row-1)*TOTAL+col;
+
+ if(selected.has(square)){
+  selected.delete(square);
+ }else{
+  selected.set(square,{row,col,square});
+ }
+
+ info.textContent="Son seçilen kare: Satır "+row+
+ " | Sütun "+col+" | Kare no: "+square;
+
+ updateInfo();
+ status.textContent="";
+ draw();
 });
+
 function zoom(f){
- const cx=canvas.width/2,cy=canvas.height/2;
+ const cx=canvas.width/2;
+ const cy=canvas.height/2;
  offsetX=cx-(cx-offsetX)*f;
  offsetY=cy-(cy-offsetY)*f;
  scale=Math.max(0.01,Math.min(12,scale*f));
  draw();
 }
+
 document.getElementById("zoomIn").onclick=()=>zoom(1.5);
 document.getElementById("zoomOut").onclick=()=>zoom(1/1.5);
-document.getElementById("reset").onclick=()=>{selected=null;rent.disabled=true;info.textContent="Panodan bir kareye dokun.";status.textContent="";resize();};
+
+document.getElementById("reset").onclick=()=>{
+ selected.clear();
+ info.textContent="Panodan karelere dokun.";
+ status.textContent="";
+ updateInfo();
+ resize();
+};
+
 rent.onclick=async()=>{
- if(!selected)return;
+ if(selected.size===0)return;
+
  rent.disabled=true;
- status.textContent="Talebin gönderiliyor...";
+ status.textContent="Kare talepleri gönderiliyor...";
+
+ const cells=Array.from(selected.values());
+ let sent=0;
+
  try{
-  await fetch(SCRIPT_URL,{
-   method:"POST",mode:"no-cors",
-   headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify(selected)
-  });
-  status.textContent="Talebin gönderildi. Talebini kontrol edeceğiz.";
- }catch(e){
-  status.textContent="Gönderim başarısız. Tekrar deneyebilirsin.";
+  for(const cell of cells){
+   await fetch(SCRIPT_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(cell)
+   });
+   sent++;
+  }
+  status.textContent=sent+" ayrı kare talebi gönderildi. E-posta bildirimleri kontrol edilecek.";
+  selected.clear();
+  info.textContent="Yeni kare seçebilirsiniz.";
+  updateInfo();
+  draw();
+ }catch(error){
+  status.textContent="Gönderim tamamlanamadı. Tekrar deneyin.";
   rent.disabled=false;
  }
 };
+
 window.addEventListener("resize",resize);
+updateInfo();
 resize();
 </script>
 </body>
