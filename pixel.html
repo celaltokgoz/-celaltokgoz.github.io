@@ -3,127 +3,206 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: 20px 12px;
+  padding: 18px 10px;
   background: #101827;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
 }
-h1 { color: #e8bd55; margin-bottom: 8px; }
+h1 { color: #e8bd55; }
 p { line-height: 1.5; }
-.panel {
-  max-width: 520px;
-  margin: 20px auto;
-  padding: 15px;
-  background: #1b293d;
-  border-radius: 12px;
-}
-#grid {
-  display: grid;
-  grid-template-columns: repeat(25, 1fr);
-  gap: 2px;
+#board {
   width: 100%;
-  max-width: 500px;
-  margin: 15px auto;
-  background: #34445a;
-  padding: 5px;
+  height: 65vh;
+  min-height: 350px;
+  overflow: hidden;
+  background: #26364b;
+  border: 2px solid #e8bd55;
   border-radius: 8px;
+  touch-action: none;
 }
-.pixel {
-  aspect-ratio: 1;
-  background: #d9e0e8;
-  border-radius: 2px;
-  cursor: pointer;
-  touch-action: manipulation;
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
-.pixel.selected { background: #e8bd55; }
 button {
-  border: 0;
-  border-radius: 8px;
   padding: 12px 18px;
   margin: 5px;
+  border: 0;
+  border-radius: 7px;
   font-weight: bold;
-  cursor: pointer;
+  background: #e8bd55;
+  color: #101827;
 }
-#clear { background: #d9e0e8; color: #101827; }
-#contact { background: #e8bd55; color: #101827; }
-#info { color: #e8bd55; font-size: 18px; font-weight: bold; }
+#info { color: #e8bd55; font-weight: bold; }
 </style>
 </head>
 <body>
 
 <h1>PIXEL TÜRKİYE</h1>
 <p>İnternette kendi yerini al!</p>
-<p>1.000.000 piksellik dijital reklam alanı</p>
+<h3>1.000.000 KARELİK REKLAM PANOSU</h3>
+<p>Panoyu kaydır, yakınlaştır ve karelerini seç.</p>
 
-<div class="panel">
-  <h3>Reklam Alanını Seç</h3>
-  <p>Karelere dokunarak alanını belirle.</p>
-  <div id="grid"></div>
-  <p id="info">Seçilen alan: 0 piksel</p>
-  <p>Her kare 40 × 40 pikseli temsil eder.</p>
-  <button id="clear" onclick="clearSelection()">Seçimi Temizle</button>
-  <br>
-  <button id="contact" onclick="contactUs()">Reklam İçin İletişime Geç</button>
+<div id="board">
+<canvas id="canvas"></canvas>
 </div>
 
-<p>Satın alınan reklam alanı 1 yıl boyunca yayında kalır.</p>
-<p>PIXEL TÜRKİYE © 2026</p>
+<div>
+<button onclick="zoom(1.3)">Yakınlaştır +</button>
+<button onclick="zoom(0.77)">Uzaklaştır −</button>
+<button onclick="resetView()">Panoyu Sıfırla</button>
+</div>
+
+<p id="info">Seçilen kare: 0 / 1.000.000</p>
+<p>Her küçük kare ayrı bir reklam alanıdır.</p>
 
 <script>
-const grid = document.getElementById("grid");
+const board = document.getElementById("board");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 const info = document.getElementById("info");
+
+const TOTAL = 1000;
 const selected = new Set();
 
-for (let i = 0; i < 625; i++) {
-  const cell = document.createElement("div");
-  cell.className = "pixel";
-  cell.addEventListener("click", () => {
-    if (selected.has(i)) {
-      selected.delete(i);
-      cell.classList.remove("selected");
-    } else {
-      selected.add(i);
-      cell.classList.add("selected");
+let cellSize = 12;
+let offsetX = 20;
+let offsetY = 20;
+let dragging = false;
+let moved = false;
+let startX = 0;
+let startY = 0;
+let lastX = 0;
+let lastY = 0;
+
+function resize() {
+  const rect = board.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function draw() {
+  const w = board.clientWidth;
+  const h = board.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#26364b";
+  ctx.fillRect(0, 0, w, h);
+
+  const firstCol = Math.max(0, Math.floor(-offsetX / cellSize));
+  const firstRow = Math.max(0, Math.floor(-offsetY / cellSize));
+  const lastCol = Math.min(TOTAL, Math.ceil((w-offsetX)/cellSize));
+  const lastRow = Math.min(TOTAL, Math.ceil((h-offsetY)/cellSize));
+
+  for (let y = firstRow; y < lastRow; y++) {
+    for (let x = firstCol; x < lastCol; x++) {
+      const key = y * TOTAL + x;
+      const px = offsetX + x * cellSize;
+      const py = offsetY + y * cellSize;
+
+      if (selected.has(key)) {
+        ctx.fillStyle = "#e8bd55";
+        ctx.fillRect(px, py, cellSize, cellSize);
+      }
+
+      if (cellSize >= 5) {
+        ctx.strokeStyle = "#52647a";
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(px, py, cellSize, cellSize);
+      }
     }
-    updateInfo();
-  });
-  grid.appendChild(cell);
+  }
 }
 
 function updateInfo() {
-  info.textContent = "Seçilen alan: " +
-    (selected.size * 1600).toLocaleString("tr-TR") + " piksel";
+  info.textContent = "Seçilen kare: " +
+    selected.size.toLocaleString("tr-TR") +
+    " / 1.000.000";
 }
 
-function clearSelection() {
-  selected.clear();
-  document.querySelectorAll(".pixel").forEach(cell =>
-    cell.classList.remove("selected")
-  );
-  updateInfo();
+function zoom(factor) {
+  const cx = board.clientWidth / 2;
+  const cy = board.clientHeight / 2;
+  const wx = (cx - offsetX) / cellSize;
+  const wy = (cy - offsetY) / cellSize;
+  cellSize = Math.max(2, Math.min(40, cellSize * factor));
+  offsetX = cx - wx * cellSize;
+  offsetY = cy - wy * cellSize;
+  draw();
 }
 
-function contactUs() {
-  const pixels = selected.size * 1600;
-  if (pixels === 0) {
-    alert("Lütfen önce reklam alanı seçin.");
-    return;
+function resetView() {
+  cellSize = 12;
+  offsetX = 20;
+  offsetY = 20;
+  draw();
+}
+
+function position(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX-r.left, y: e.clientY-r.top };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  dragging = true;
+  moved = false;
+  const p = position(e);
+  startX = lastX = p.x;
+  startY = lastY = p.y;
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const p = position(e);
+  const dx = p.x-lastX;
+  const dy = p.y-lastY;
+  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) moved = true;
+  if (moved) {
+    offsetX += dx;
+    offsetY += dy;
+    draw();
   }
-  const subject = encodeURIComponent("PIXEL TÜRKİYE Reklam Talebi");
-  const body = encodeURIComponent(
-    "Seçtiğim reklam alanı: " + pixels + " piksel"
-  );
-  window.location.href =
-    "mailto:tokgozcelal07@hotmail.com?subject=" + subject +
-    "&body=" + body;
-}
+  lastX = p.x;
+  lastY = p.y;
+});
+
+canvas.addEventListener("pointerup", e => {
+  if (!dragging) return;
+  dragging = false;
+
+  if (!moved) {
+    const p = position(e);
+    const x = Math.floor((p.x-offsetX)/cellSize);
+    const y = Math.floor((p.y-offsetY)/cellSize);
+
+    if (x >= 0 && x < TOTAL && y >= 0 && y < TOTAL) {
+      const key = y * TOTAL + x;
+      if (selected.has(key)) selected.delete(key);
+      else selected.add(key);
+      updateInfo();
+      draw();
+    }
+  }
+});
+
+canvas.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
+window.addEventListener("resize", resize);
+resize();
 </script>
 
 </body>
