@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIXEL TÜRKİYE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{padding:30px 12px;background:#17243a}
+h1{color:#ffd34e}
+main{padding:20px 10px}
+p{line-height:1.6;color:#d8e1ef}
+#grid{display:grid;grid-template-columns:repeat(100,1fr);width:min(94vw,700px);aspect-ratio:1;margin:20px auto;gap:1px;background:#26364d}
+.pixel{background:#34445a}
+.pixel:nth-child(5n){background:#52637a}
+button{padding:14px 20px;background:#ffd34e;border:0;border-radius:7px;font-weight:bold}
+footer{padding:25px;color:#b8c4d6}
+</style>
+</head>
+<body>
+<header>
+<h1>PIXEL TÜRKİYE</h1>
+<p>İnternette kendi yerini al!</p>
+<p>1.000.000 piksellik dijital reklam alanı.<br>Reklam alanınız 1 yıl boyunca yayında kalır.</p>
+</header>
+<main>
+<h2>REKLAM ALANINI SEN DE AL!</h2>
+<p>Markana özel reklam alanını ayırt. Dijital dünyada yerini al!</p>
+<h3>1.000.000 PİKSEL</h3>
+<div id="grid"></div>
+<p>Reklam başvurusu için bizimle iletişime geçin.</p>
+<a href="mailto:tokgozcelal07@hotmail.com"><button>E-POSTA İLE İLETİŞİM</button></a>
+</main>
+<footer>PIXEL TÜRKİYE © 2026</footer>
+<script>
+const grid=document.getElementById("grid");
+const fragment=document.createDocumentFragment();
+for(let i=0;i<10000;i++){
+let p=document.createElement("div");
+p.className="pixel";
+fragment.appendChild(p);
+}
+grid.appendChild(fragment);
+</script>
+</body>
+</html>
