@@ -6,85 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 18px 10px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-h1 { color: #e8bd55; }
-p { line-height: 1.5; }
-
-#board {
-  width: 100%;
-  height: 65vh;
-  min-height: 350px;
-  overflow: hidden;
-  background: #26364b;
-  border: 2px solid #e8bd55;
-  border-radius: 8px;
-  touch-action: none;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-
-button {
-  padding: 12px 18px;
-  margin: 5px;
-  border: 0;
-  border-radius: 7px;
-  font-weight: bold;
-  background: #e8bd55;
-  color: #101827;
-}
-
-button:disabled { opacity: .5; }
-
-#info, #price, #status {
-  color: #e8bd55;
-  font-weight: bold;
-}
-
-#status { min-height: 24px; }
-
-.guide {
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 24px;
-  background: #172438;
-  border: 1px solid #e8bd55;
-  border-radius: 12px;
-  text-align: left;
-}
-
-.guide h2 {
-  color: #e8bd55;
-  text-align: center;
-}
-
-.guide li {
-  margin: 12px 0;
-  line-height: 1.5;
-}
-
-.guide .note {
-  color: #e8bd55;
-  text-align: center;
-  font-weight: bold;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 10px;background:#101827;color:white;font-family:Arial,sans-serif;text-align:center}
+h1{color:#e8bd55}
+p{line-height:1.5}
+#board{width:100%;height:65vh;min-height:350px;overflow:hidden;background:#26364b;border:2px solid #e8bd55;border-radius:8px;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{padding:12px 18px;margin:5px;border:0;border-radius:7px;font-weight:bold;background:#e8bd55;color:#101827}
+button:disabled{opacity:.5}
+#info,#price,#status{color:#e8bd55;font-weight:bold}
+#status{min-height:24px}
+.guide,.request{max-width:900px;margin:25px auto;padding:22px;background:#172438;border:1px solid #e8bd55;border-radius:12px;text-align:left}
+.guide h2,.request h2{color:#e8bd55;text-align:center}
+.guide li{margin:12px 0;line-height:1.5}
+.request label{display:block;margin-top:14px;margin-bottom:6px}
+.request input{width:100%;padding:12px;border-radius:6px;border:1px solid #aab5c4;font-size:16px}
+.request button{width:100%;margin-top:20px}
 </style>
 </head>
-
 <body>
 
 <h1>PIXEL TÜRKİYE</h1>
@@ -93,265 +32,273 @@ button:disabled { opacity: .5; }
 <p>İstediğin kareyi seç. Her kare bağımsız olarak kiralanır.</p>
 
 <div id="board">
-  <canvas id="canvas"></canvas>
+<canvas id="canvas"></canvas>
 </div>
 
 <div>
-  <button onclick="zoom(1.3)">Yakınlaştır +</button>
-  <button onclick="zoom(0.77)">Uzaklaştır −</button>
-  <button onclick="resetView()">Panoyu Sıfırla</button>
+<button onclick="zoom(1.3)">Yakınlaştır +</button>
+<button onclick="zoom(0.77)">Uzaklaştır −</button>
+<button onclick="resetView()">Panoyu Sıfırla</button>
 </div>
 
 <p id="info">Seçilen toplam kare: 0</p>
 <p id="price">Toplam tutar: 0 USD</p>
 <p>Her kare 1 USD'dir.</p>
 
-<button id="sendButton" onclick="sendRequest()">
-  Seçtiğim kare için talep gönder
-</button>
+<section class="request">
+<h2>REKLAM BİLGİLERİ</h2>
+<p>Önce panodan bir kare seçin. Ardından reklam bilgilerinizi doldurup talebinizi gönderin.</p>
 
+<label for="brand">Firma / Marka adı</label>
+<input id="brand" type="text" placeholder="Firma veya marka adınız" required>
+
+<label for="adtitle">Reklam başlığı</label>
+<input id="adtitle" type="text" placeholder="Reklamınızın başlığı" required>
+
+<label for="website">İnternet sitesi bağlantısı</label>
+<input id="website" type="url" placeholder="https://ornek.com">
+
+<label for="contact">İletişim bilgisi</label>
+<input id="contact" type="text" placeholder="Telefon veya e-posta" required>
+
+<button id="sendButton" onclick="sendRequest()">KAREMİ KİRALA – TALEP GÖNDER</button>
 <p id="status"></p>
+</section>
 
-<!-- KARE KİRALAMA AÇIKLAMASI -->
 <section class="guide">
-  <h2>NASIL KARE KİRALANIR?</h2>
-
-  <ol>
-    <li>Reklam panosu üzerinde istediğiniz kareye dokunun.</li>
-    <li>Aynı anda yalnızca bir kare seçebilirsiniz.</li>
-    <li>Seçtiğiniz her karenin kiralama bedeli 1 USD'dir.</li>
-    <li>Seçiminizi yaptıktan sonra "Seçtiğim kare için talep gönder" düğmesine basın.</li>
-    <li>Talebiniz bize e-posta yoluyla ulaşır.</li>
-    <li>Talebiniz incelendikten sonra ödeme ve reklam yükleme bilgileri için sizinle iletişime geçilir.</li>
-  </ol>
-
-  <p class="note">
-    Her kare bağımsız bir reklam alanıdır.
-    Her kare için ayrı talep gönderilir.
-  </p>
+<h2>NASIL KARE KİRALANIR?</h2>
+<ol>
+<li>Reklam panosu üzerinde istediğiniz kareye dokunun.</li>
+<li>Aynı anda yalnızca bir kare seçebilirsiniz.</li>
+<li>Her karenin kiralama bedeli 1 USD'dir.</li>
+<li>Firma ve reklam bilgilerinizi doldurun.</li>
+<li>Talep gönder düğmesine basın.</li>
+<li>Talebiniz bize e-posta ile ulaşır. Ödeme ve reklam yerleştirme için sizinle iletişime geçilir.</li>
+</ol>
+<p style="color:#e8bd55;text-align:center;font-weight:bold">Her kare bağımsız bir reklam alanıdır.</p>
 </section>
 
 <script>
-const board = document.getElementById("board");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const info = document.getElementById("info");
-const price = document.getElementById("price");
-const statusText = document.getElementById("status");
-const sendButton = document.getElementById("sendButton");
+const board=document.getElementById("board");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const info=document.getElementById("info");
+const price=document.getElementById("price");
+const statusText=document.getElementById("status");
+const sendButton=document.getElementById("sendButton");
 
-const TOTAL = 1000;
-const ACCESS_KEY = "da29cf76-eaf0-4d78-9af0-63f813c221a3";
+const TOTAL=1000;
+const ACCESS_KEY="da29cf76-eaf0-4d78-9af0-63f813c221a3";
 
-let selected = null;
-let cellSize = 12;
-let offsetX = 20;
-let offsetY = 20;
-let dragging = false;
-let moved = false;
-let startX = 0;
-let startY = 0;
-let lastX = 0;
-let lastY = 0;
+let selected=null;
+let cellSize=12;
+let offsetX=20;
+let offsetY=20;
+let dragging=false;
+let moved=false;
+let startX=0;
+let startY=0;
+let lastX=0;
+let lastY=0;
 
-function resize() {
-  const rect = board.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+function resize(){
+ const rect=board.getBoundingClientRect();
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(rect.width*dpr);
+ canvas.height=Math.round(rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ draw();
+}
 
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
+function draw(){
+ const w=board.clientWidth;
+ const h=board.clientHeight;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#26364b";
+ ctx.fillRect(0,0,w,h);
 
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ const firstCol=Math.max(0,Math.floor(-offsetX/cellSize));
+ const firstRow=Math.max(0,Math.floor(-offsetY/cellSize));
+ const lastCol=Math.min(TOTAL,Math.ceil((w-offsetX)/cellSize));
+ const lastRow=Math.min(TOTAL,Math.ceil((h-offsetY)/cellSize));
+
+ for(let y=firstRow;y<lastRow;y++){
+  for(let x=firstCol;x<lastCol;x++){
+   const key=y*TOTAL+x;
+   const px=offsetX+x*cellSize;
+   const py=offsetY+y*cellSize;
+
+   if(selected===key){
+    ctx.fillStyle="#e8bd55";
+    ctx.fillRect(px,py,cellSize,cellSize);
+   }
+
+   if(cellSize>=5){
+    ctx.strokeStyle="#52647a";
+    ctx.lineWidth=.5;
+    ctx.strokeRect(px,py,cellSize,cellSize);
+   }
+  }
+ }
+}
+
+function updateInfo(){
+ info.textContent="Seçilen toplam kare: "+(selected===null?0:1);
+ price.textContent="Toplam tutar: "+(selected===null?0:1)+" USD";
+}
+
+function zoom(factor){
+ const cx=board.clientWidth/2;
+ const cy=board.clientHeight/2;
+ const wx=(cx-offsetX)/cellSize;
+ const wy=(cy-offsetY)/cellSize;
+ cellSize=Math.max(2,Math.min(40,cellSize*factor));
+ offsetX=cx-wx*cellSize;
+ offsetY=cy-wy*cellSize;
+ draw();
+}
+
+function resetView(){
+ cellSize=12;
+ offsetX=20;
+ offsetY=20;
+ draw();
+}
+
+function position(e){
+ const r=canvas.getBoundingClientRect();
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ dragging=true;
+ moved=false;
+ const p=position(e);
+ startX=lastX=p.x;
+ startY=lastY=p.y;
+ canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ const p=position(e);
+ const dx=p.x-lastX;
+ const dy=p.y-lastY;
+
+ if(Math.abs(p.x-startX)+Math.abs(p.y-startY)>5)moved=true;
+
+ if(moved){
+  offsetX+=dx;
+  offsetY+=dy;
   draw();
-}
+ }
 
-function draw() {
-  const w = board.clientWidth;
-  const h = board.clientHeight;
+ lastX=p.x;
+ lastY=p.y;
+});
 
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#26364b";
-  ctx.fillRect(0, 0, w, h);
+canvas.addEventListener("pointerup",e=>{
+ if(!dragging)return;
+ dragging=false;
 
-  const firstCol = Math.max(0, Math.floor(-offsetX / cellSize));
-  const firstRow = Math.max(0, Math.floor(-offsetY / cellSize));
-  const lastCol = Math.min(TOTAL, Math.ceil((w-offsetX)/cellSize));
-  const lastRow = Math.min(TOTAL, Math.ceil((h-offsetY)/cellSize));
+ if(!moved){
+  const p=position(e);
+  const x=Math.floor((p.x-offsetX)/cellSize);
+  const y=Math.floor((p.y-offsetY)/cellSize);
 
-  for (let y = firstRow; y < lastRow; y++) {
-    for (let x = firstCol; x < lastCol; x++) {
-      const key = y * TOTAL + x;
-      const px = offsetX + x * cellSize;
-      const py = offsetY + y * cellSize;
-
-      if (selected === key) {
-        ctx.fillStyle = "#e8bd55";
-        ctx.fillRect(px, py, cellSize, cellSize);
-      }
-
-      if (cellSize >= 5) {
-        ctx.strokeStyle = "#52647a";
-        ctx.lineWidth = 0.5;
-        ctx.strokeRect(px, py, cellSize, cellSize);
-      }
-    }
+  if(x>=0&&x<TOTAL&&y>=0&&y<TOTAL){
+   const key=y*TOTAL+x;
+   selected=selected===key?null:key;
+   updateInfo();
+   draw();
+   statusText.textContent="";
   }
-}
+ }
+});
 
-function updateInfo() {
-  info.textContent =
-    "Seçilen toplam kare: " + (selected === null ? 0 : 1);
+canvas.addEventListener("pointercancel",()=>{dragging=false});
 
-  price.textContent =
-    "Toplam tutar: " + (selected === null ? 0 : 1) + " USD";
-}
+async function sendRequest(){
+ if(selected===null){
+  statusText.textContent="Önce bir kare seçin.";
+  return;
+ }
 
-function zoom(factor) {
-  const cx = board.clientWidth / 2;
-  const cy = board.clientHeight / 2;
-  const wx = (cx - offsetX) / cellSize;
-  const wy = (cy - offsetY) / cellSize;
+ const brand=document.getElementById("brand").value.trim();
+ const adtitle=document.getElementById("adtitle").value.trim();
+ const website=document.getElementById("website").value.trim();
+ const contact=document.getElementById("contact").value.trim();
 
-  cellSize = Math.max(2, Math.min(40, cellSize * factor));
-  offsetX = cx - wx * cellSize;
-  offsetY = cy - wy * cellSize;
+ if(!brand||!adtitle||!contact){
+  statusText.textContent="Firma adı, reklam başlığı ve iletişim bilgisi zorunludur.";
+  return;
+ }
 
+ if(website){
+  try{
+   const u=new URL(website);
+   if(u.protocol!=="http:"&&u.protocol!=="https:")throw new Error();
+  }catch(e){
+   statusText.textContent="İnternet sitesi bağlantısını kontrol edin.";
+   return;
+  }
+ }
+
+ const key=selected;
+ const row=Math.floor(key/TOTAL)+1;
+ const col=(key%TOTAL)+1;
+ const square=key+1;
+
+ sendButton.disabled=true;
+ statusText.textContent="Talep gönderiliyor...";
+
+ try{
+  const response=await fetch("https://api.web3forms.com/submit",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"application/json"
+   },
+   body:JSON.stringify({
+    access_key:ACCESS_KEY,
+    subject:"PIXEL TÜRKİYE - Yeni Kare Reklam Talebi",
+    from_name:"PIXEL TÜRKİYE",
+    row:row,
+    col:col,
+    square:square,
+    price:"1 USD",
+    brand:brand,
+    advertisement_title:adtitle,
+    website:website||"Belirtilmedi",
+    contact:contact
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||result.success!==true){
+   throw new Error(result.message||"Gönderim başarısız.");
+  }
+
+  selected=null;
+  updateInfo();
   draw();
+
+  document.getElementById("brand").value="";
+  document.getElementById("adtitle").value="";
+  document.getElementById("website").value="";
+  document.getElementById("contact").value="";
+
+  statusText.textContent="Kare "+square+" için reklam talebiniz başarıyla gönderildi.";
+
+ }catch(error){
+  statusText.textContent="Hata: "+error.message;
+ }
+
+ sendButton.disabled=false;
 }
 
-function resetView() {
-  cellSize = 12;
-  offsetX = 20;
-  offsetY = 20;
-  draw();
-}
-
-function position(e) {
-  const r = canvas.getBoundingClientRect();
-
-  return {
-    x: e.clientX-r.left,
-    y: e.clientY-r.top
-  };
-}
-
-canvas.addEventListener("pointerdown", e => {
-  dragging = true;
-  moved = false;
-
-  const p = position(e);
-
-  startX = lastX = p.x;
-  startY = lastY = p.y;
-
-  canvas.setPointerCapture(e.pointerId);
-});
-
-canvas.addEventListener("pointermove", e => {
-  if (!dragging) return;
-
-  const p = position(e);
-  const dx = p.x-lastX;
-  const dy = p.y-lastY;
-
-  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) {
-    moved = true;
-  }
-
-  if (moved) {
-    offsetX += dx;
-    offsetY += dy;
-    draw();
-  }
-
-  lastX = p.x;
-  lastY = p.y;
-});
-
-canvas.addEventListener("pointerup", e => {
-  if (!dragging) return;
-
-  dragging = false;
-
-  if (!moved) {
-    const p = position(e);
-
-    const x = Math.floor((p.x-offsetX)/cellSize);
-    const y = Math.floor((p.y-offsetY)/cellSize);
-
-    if (x >= 0 && x < TOTAL && y >= 0 && y < TOTAL) {
-      const key = y * TOTAL + x;
-
-      selected = selected === key ? null : key;
-
-      updateInfo();
-      draw();
-
-      statusText.textContent = "";
-    }
-  }
-});
-
-canvas.addEventListener("pointercancel", () => {
-  dragging = false;
-});
-
-async function sendRequest() {
-  if (selected === null) {
-    statusText.textContent = "Önce bir kare seçin.";
-    return;
-  }
-
-  const key = selected;
-  const row = Math.floor(key / TOTAL) + 1;
-  const col = (key % TOTAL) + 1;
-  const square = key + 1;
-
-  sendButton.disabled = true;
-  statusText.textContent = "Talep gönderiliyor...";
-
-  try {
-    const response = await fetch(
-      "https://api.web3forms.com/submit",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          access_key: ACCESS_KEY,
-          subject: "PIXEL TÜRKİYE - Kare Kiralama Talebi",
-          from_name: "PIXEL TÜRKİYE",
-          row: row,
-          col: col,
-          square: square,
-          price: "1 USD"
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || result.success !== true) {
-      throw new Error(result.message || "Gönderim başarısız.");
-    }
-
-    selected = null;
-    updateInfo();
-    draw();
-
-    statusText.textContent =
-      "Kare " + square + " için talep başarıyla gönderildi.";
-
-  } catch (error) {
-    statusText.textContent = "Hata: " + error.message;
-  }
-
-  sendButton.disabled = false;
-}
-
-window.addEventListener("resize", resize);
+window.addEventListener("resize",resize);
 resize();
 </script>
 
