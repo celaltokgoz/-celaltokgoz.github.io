@@ -42,15 +42,12 @@ button {
   background: #e8bd55;
   color: #101827;
 }
-#info {
+button:disabled { opacity: .5; }
+#info, #price, #status {
   color: #e8bd55;
   font-weight: bold;
 }
-#status {
-  min-height: 24px;
-  color: #e8bd55;
-  font-weight: bold;
-}
+#status { min-height: 24px; }
 </style>
 </head>
 <body>
@@ -61,13 +58,13 @@ button {
 <p>Panoyu kaydır, yakınlaştır ve karelerini seç.</p>
 
 <div id="board">
-<canvas id="canvas"></canvas>
+  <canvas id="canvas"></canvas>
 </div>
 
 <div>
-<button onclick="zoom(1.3)">Yakınlaştır +</button>
-<button onclick="zoom(0.77)">Uzaklaştır −</button>
-<button onclick="resetView()">Panoyu Sıfırla</button>
+  <button onclick="zoom(1.3)">Yakınlaştır +</button>
+  <button onclick="zoom(0.77)">Uzaklaştır −</button>
+  <button onclick="resetView()">Panoyu Sıfırla</button>
 </div>
 
 <p id="info">Seçilen toplam kare: 0</p>
@@ -92,8 +89,7 @@ const sendButton = document.getElementById("sendButton");
 const TOTAL = 1000;
 const selected = new Set();
 
-const EMAIL_URL =
-"https://formsubmit.co/ajax/tokgozcelal07@hotmail.com";
+const ACCESS_KEY = "da29cf76-eaf0-4d78-9af0-63f813c221a3";
 
 let cellSize = 12;
 let offsetX = 20;
@@ -117,6 +113,7 @@ function resize() {
 function draw() {
   const w = board.clientWidth;
   const h = board.clientHeight;
+
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = "#26364b";
   ctx.fillRect(0, 0, w, h);
@@ -179,8 +176,8 @@ function resetView() {
 function position(e) {
   const r = canvas.getBoundingClientRect();
   return {
-    x: e.clientX-r.left,
-    y: e.clientY-r.top
+    x: e.clientX - r.left,
+    y: e.clientY - r.top
   };
 }
 
@@ -197,10 +194,10 @@ canvas.addEventListener("pointermove", e => {
   if (!dragging) return;
 
   const p = position(e);
-  const dx = p.x-lastX;
-  const dy = p.y-lastY;
+  const dx = p.x - lastX;
+  const dy = p.y - lastY;
 
-  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) {
+  if (Math.abs(p.x-startX) + Math.abs(p.y-startY) > 5) {
     moved = true;
   }
 
@@ -241,7 +238,7 @@ canvas.addEventListener("pointercancel", () => {
 
 async function sendRequests() {
   if (selected.size === 0) {
-    statusText.textContent = "Önce bir kare seçin.";
+    statusText.textContent = "Önce kare seçin.";
     return;
   }
 
@@ -257,25 +254,32 @@ async function sendRequests() {
       const col = (key % TOTAL) + 1;
       const square = key + 1;
 
-      const response = await fetch(EMAIL_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          _subject: "PIXEL TÜRKİYE - Kare Kiralama Talebi",
-          row: row,
-          col: col,
-          square: square,
-          price: "1 USD"
-        })
-      });
+      const response = await fetch(
+        "https://api.web3forms.com/submit",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            access_key: ACCESS_KEY,
+            subject: "PIXEL TÜRKİYE - Kare Kiralama Talebi",
+            from_name: "PIXEL TÜRKİYE",
+            row: row,
+            col: col,
+            square: square,
+            price: "1 USD"
+          })
+        }
+      );
 
       const result = await response.json();
 
-      if (!response.ok || result.success === false) {
-        throw new Error("Kare " + square + " gönderilemedi.");
+      if (!response.ok || result.success !== true) {
+        throw new Error(
+          result.message || "Gönderim başarısız."
+        );
       }
 
       sent++;
@@ -284,8 +288,9 @@ async function sendRequests() {
     selected.clear();
     updateInfo();
     draw();
+
     statusText.textContent =
-      sent + " ayrı kare talebi gönderildi.";
+      sent + " kare talebi başarıyla gönderildi.";
 
   } catch (error) {
     statusText.textContent =
