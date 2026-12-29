@@ -2,19 +2,19 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151d;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:20px 12px}
-h1{margin:0;color:#f5c542;font-size:28px}
+body{margin:0;background:#10151d;color:white;font-family:Arial;text-align:center}
+header{padding:18px 10px}
+h1{color:#f5c542;margin:0}
 p{color:#ddd}
-#board{width:100%;height:65vh;min-height:350px;background:#fff;touch-action:none;display:block}
-.controls{padding:12px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-button{border:0;border-radius:8px;padding:12px 18px;font-weight:bold;background:#f5c542;color:#171717}
-#panel{margin:12px;padding:16px;background:#202a38;border-radius:12px}
-#status{color:#f5c542;margin:12px}
+#board{width:100%;height:65vh;min-height:350px;background:#fff;display:block;touch-action:none}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#f5c542;color:#111;font-weight:bold}
+#panel{margin:10px;padding:16px;background:#202a38;border-radius:12px}
+#status{color:#f5c542}
 </style>
 </head>
 <body>
@@ -36,39 +36,28 @@ button{border:0;border-radius:8px;padding:12px 18px;font-weight:bold;background:
 <h3>Reklam karesi seç</h3>
 <p id="info">Panodan bir kareye dokun.</p>
 <button id="rent" disabled>Bu kareyi kiralamak istiyorum</button>
-<div id="status"></div>
+<p id="status"></p>
 </div>
 
 <script>
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxrAxDETgBGZHe8s9L9d85ocBcnjSqDGgrq1pU1Vbv-ykCF2jxX9kI9Ey0sJhA6JnNBVQ/exec";
-
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d");
 const info=document.getElementById("info");
 const rent=document.getElementById("rent");
 const status=document.getElementById("status");
-
 const TOTAL=1000;
-let scale=0.35, offsetX=0, offsetY=0;
-let selected=null, dragging=false, moved=false;
-let startX=0,startY=0,lastX=0,lastY=0;
+let scale=1,offsetX=0,offsetY=0,selected=null;
+let dragging=false,moved=false,startX=0,startY=0,lastX=0,lastY=0;
 
-function resize(){
- const r=canvas.getBoundingClientRect();
- const dpr=window.devicePixelRatio||1;
- canvas.width=r.width*dpr;
- canvas.height=r.height*dpr;
- draw();
-}
 function draw(){
- const w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.save();
  ctx.translate(offsetX,offsetY);
  ctx.scale(scale,scale);
  ctx.fillStyle="#fff";
  ctx.fillRect(0,0,TOTAL,TOTAL);
- ctx.strokeStyle="#d8d8d8";
+ ctx.strokeStyle="#ddd";
  ctx.lineWidth=1/scale;
  for(let i=0;i<=TOTAL;i+=10){
   ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,TOTAL);ctx.stroke();
@@ -77,16 +66,22 @@ function draw(){
  if(selected){
   ctx.fillStyle="#f5c542";
   ctx.fillRect(selected.col-1,selected.row-1,1,1);
-  ctx.strokeStyle="#111";
-  ctx.lineWidth=2/scale;
+  ctx.strokeStyle="#111";ctx.lineWidth=2/scale;
   ctx.strokeRect(selected.col-1,selected.row-1,1,1);
  }
  ctx.restore();
 }
+function resize(){
+ const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;
+ canvas.width=r.width*d;canvas.height=r.height*d;
+ scale=Math.min(canvas.width,canvas.height)/TOTAL;
+ offsetX=(canvas.width-TOTAL*scale)/2;
+ offsetY=(canvas.height-TOTAL*scale)/2;
+ draw();
+}
 function point(e){
- const r=canvas.getBoundingClientRect();
- const dpr=window.devicePixelRatio||1;
- return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr};
+ const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;
+ return{x:(e.clientX-r.left)*d,y:(e.clientY-r.top)*d};
 }
 canvas.addEventListener("pointerdown",e=>{
  dragging=true;moved=false;
@@ -97,10 +92,7 @@ canvas.addEventListener("pointermove",e=>{
  if(!dragging)return;
  const p=point(e);
  if(Math.abs(p.x-startX)+Math.abs(p.y-startY)>5)moved=true;
- if(moved){
-  offsetX+=p.x-lastX;offsetY+=p.y-lastY;
-  draw();
- }
+ if(moved){offsetX+=p.x-lastX;offsetY+=p.y-lastY;draw();}
  lastX=p.x;lastY=p.y;
 });
 canvas.addEventListener("pointerup",e=>{
@@ -112,28 +104,32 @@ canvas.addEventListener("pointerup",e=>{
  const row=Math.floor((p.y-offsetY)/scale)+1;
  if(row<1||row>TOTAL||col<1||col>TOTAL)return;
  selected={row,col,square:(row-1)*TOTAL+col};
- info.textContent="Seçilen kare: Satır "+row+", Sütun "+col+" | Kare no: "+selected.square+" | Fiyat: 1 USD";
- rent.disabled=false;
- status.textContent="";
- draw();
+ info.textContent="Satır: "+row+" | Sütun: "+col+" | Kare no: "+selected.square+" | Fiyat: 1 USD";
+ rent.disabled=false;status.textContent="";draw();
 });
-document.getElementById("zoomIn").onclick=()=>{scale=Math.min(scale*1.5,12);draw()};
-document.getElementById("zoomOut").onclick=()=>{scale=Math.max(scale/1.5,0.08);draw()};
-document.getElementById("reset").onclick=()=>{scale=0.35;offsetX=0;offsetY=0;selected=null;rent.disabled=true;info.textContent="Panodan bir kareye dokun.";draw()};
+function zoom(f){
+ const cx=canvas.width/2,cy=canvas.height/2;
+ offsetX=cx-(cx-offsetX)*f;
+ offsetY=cy-(cy-offsetY)*f;
+ scale=Math.max(0.01,Math.min(12,scale*f));
+ draw();
+}
+document.getElementById("zoomIn").onclick=()=>zoom(1.5);
+document.getElementById("zoomOut").onclick=()=>zoom(1/1.5);
+document.getElementById("reset").onclick=()=>{selected=null;rent.disabled=true;info.textContent="Panodan bir kareye dokun.";status.textContent="";resize();};
 rent.onclick=async()=>{
  if(!selected)return;
  rent.disabled=true;
  status.textContent="Talebin gönderiliyor...";
  try{
   await fetch(SCRIPT_URL,{
-   method:"POST",
-   mode:"no-cors",
+   method:"POST",mode:"no-cors",
    headers:{"Content-Type":"text/plain;charset=utf-8"},
    body:JSON.stringify(selected)
   });
-  status.textContent="Talebin gönderildi. Bizimle iletişime geçeceğiz.";
- }catch(error){
-  status.textContent="Gönderim başarısız. Lütfen tekrar dene.";
+  status.textContent="Talebin gönderildi. Talebini kontrol edeceğiz.";
+ }catch(e){
+  status.textContent="Gönderim başarısız. Tekrar deneyebilirsin.";
   rent.disabled=false;
  }
 };
