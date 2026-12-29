@@ -3,46 +3,128 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PIXEL TÜRKİYE</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
-header{padding:30px 12px;background:#17243a}
-h1{color:#ffd34e}
-main{padding:20px 10px}
-p{line-height:1.6;color:#d8e1ef}
-#grid{display:grid;grid-template-columns:repeat(100,1fr);width:min(94vw,700px);aspect-ratio:1;margin:20px auto;gap:1px;background:#26364d}
-.pixel{background:#34445a}
-.pixel:nth-child(5n){background:#52637a}
-button{padding:14px 20px;background:#ffd34e;border:0;border-radius:7px;font-weight:bold}
-footer{padding:25px;color:#b8c4d6}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px 12px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+h1 { color: #e8bd55; margin-bottom: 8px; }
+p { line-height: 1.5; }
+.panel {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 15px;
+  background: #1b293d;
+  border-radius: 12px;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 2px;
+  width: 100%;
+  max-width: 500px;
+  margin: 15px auto;
+  background: #34445a;
+  padding: 5px;
+  border-radius: 8px;
+}
+.pixel {
+  aspect-ratio: 1;
+  background: #d9e0e8;
+  border-radius: 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pixel.selected { background: #e8bd55; }
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 5px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#clear { background: #d9e0e8; color: #101827; }
+#contact { background: #e8bd55; color: #101827; }
+#info { color: #e8bd55; font-size: 18px; font-weight: bold; }
 </style>
 </head>
 <body>
-<header>
+
 <h1>PIXEL TÜRKİYE</h1>
 <p>İnternette kendi yerini al!</p>
-<p>1.000.000 piksellik dijital reklam alanı.<br>Reklam alanınız 1 yıl boyunca yayında kalır.</p>
-</header>
-<main>
-<h2>REKLAM ALANINI SEN DE AL!</h2>
-<p>Markana özel reklam alanını ayırt. Dijital dünyada yerini al!</p>
-<h3>1.000.000 PİKSEL</h3>
-<div id="grid"></div>
-<p>Reklam başvurusu için bizimle iletişime geçin.</p>
-<a href="mailto:tokgozcelal07@hotmail.com"><button>E-POSTA İLE İLETİŞİM</button></a>
-</main>
-<footer>PIXEL TÜRKİYE © 2026</footer>
+<p>1.000.000 piksellik dijital reklam alanı</p>
+
+<div class="panel">
+  <h3>Reklam Alanını Seç</h3>
+  <p>Karelere dokunarak alanını belirle.</p>
+  <div id="grid"></div>
+  <p id="info">Seçilen alan: 0 piksel</p>
+  <p>Her kare 40 × 40 pikseli temsil eder.</p>
+  <button id="clear" onclick="clearSelection()">Seçimi Temizle</button>
+  <br>
+  <button id="contact" onclick="contactUs()">Reklam İçin İletişime Geç</button>
+</div>
+
+<p>Satın alınan reklam alanı 1 yıl boyunca yayında kalır.</p>
+<p>PIXEL TÜRKİYE © 2026</p>
+
 <script>
-const grid=document.getElementById("grid");
-const fragment=document.createDocumentFragment();
-for(let i=0;i<10000;i++){
-let p=document.createElement("div");
-p.className="pixel";
-fragment.appendChild(p);
+const grid = document.getElementById("grid");
+const info = document.getElementById("info");
+const selected = new Set();
+
+for (let i = 0; i < 625; i++) {
+  const cell = document.createElement("div");
+  cell.className = "pixel";
+  cell.addEventListener("click", () => {
+    if (selected.has(i)) {
+      selected.delete(i);
+      cell.classList.remove("selected");
+    } else {
+      selected.add(i);
+      cell.classList.add("selected");
+    }
+    updateInfo();
+  });
+  grid.appendChild(cell);
 }
-grid.appendChild(fragment);
+
+function updateInfo() {
+  info.textContent = "Seçilen alan: " +
+    (selected.size * 1600).toLocaleString("tr-TR") + " piksel";
+}
+
+function clearSelection() {
+  selected.clear();
+  document.querySelectorAll(".pixel").forEach(cell =>
+    cell.classList.remove("selected")
+  );
+  updateInfo();
+}
+
+function contactUs() {
+  const pixels = selected.size * 1600;
+  if (pixels === 0) {
+    alert("Lütfen önce reklam alanı seçin.");
+    return;
+  }
+  const subject = encodeURIComponent("PIXEL TÜRKİYE Reklam Talebi");
+  const body = encodeURIComponent(
+    "Seçtiğim reklam alanı: " + pixels + " piksel"
+  );
+  window.location.href =
+    "mailto:tokgozcelal07@hotmail.com?subject=" + subject +
+    "&body=" + body;
+}
 </script>
+
 </body>
 </html>
