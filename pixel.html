@@ -80,6 +80,7 @@ button:disabled{opacity:.5}
 <li>Reklam görselinizi yükleyin.</li>
 <li>Talep gönder düğmesine basın.</li>
 <li>Talebiniz bize e-posta ile ulaşır. Ödeme ve reklam yerleştirme için sizinle iletişime geçilir.</li>
+<li>Onaylanan reklamlar panoda yayınlanır.</li>
 </ol>
 <p style="color:#e8bd55;text-align:center;font-weight:bold">Her kare bağımsız bir reklam alanıdır.</p>
 </section>
@@ -97,11 +98,13 @@ const preview=document.getElementById("preview");
 
 const TOTAL=1000;
 const ACCESS_KEY="da29cf76-eaf0-4d78-9af0-63f813c221a3";
-
 const CLOUD_NAME="zj8q4si5";
 const UPLOAD_PRESET="pixel_turkiye";
 
 let selected=null;
+let approvedAds=[];
+let adImages={};
+
 let cellSize=12;
 let offsetX=20;
 let offsetY=20;
@@ -111,6 +114,48 @@ let startX=0;
 let startY=0;
 let lastX=0;
 let lastY=0;
+
+function validWebsite(value){
+ try{
+  const u=new URL(value);
+  return u.protocol==="http:"||u.protocol==="https:";
+ }catch(e){
+  return false;
+ }
+}
+
+/* ONAYLI REKLAMLARI YÜKLE */
+async function loadApprovedAds(){
+ try{
+  const response=await fetch("./ads.json?t="+Date.now());
+  if(!response.ok)throw new Error("Reklam dosyası okunamadı.");
+
+  const data=await response.json();
+
+  approvedAds=Array.isArray(data.ads)?data.ads:[];
+
+  approvedAds.forEach(ad=>{
+   const square=Number(ad.square);
+   if(!Number.isInteger(square)||square<1||square>TOTAL*TOTAL)return;
+   if(!ad.image||!validWebsite(ad.website))return;
+
+   const img=new Image();
+   img.onload=()=>draw();
+   img.onerror=()=>console.error("Reklam görseli yüklenemedi:",ad.image);
+   img.src=ad.image;
+
+   adImages[square]=img;
+  });
+
+  draw();
+ }catch(error){
+  console.error("Onaylı reklamlar yüklenemedi:",error);
+ }
+}
+
+function getAd(square){
+ return approvedAds.find(ad=>Number(ad.square)===square&&adImages[square]?.complete&&adImages[square]?.naturalWidth);
+}
 
 imageInput.addEventListener("change",()=>{
  const file=imageInput.files[0];
@@ -147,6 +192,7 @@ function resize(){
 function draw(){
  const w=board.clientWidth;
  const h=board.clientHeight;
+
  ctx.clearRect(0,0,w,h);
  ctx.fillStyle="#26364b";
  ctx.fillRect(0,0,w,h);
@@ -159,11 +205,18 @@ function draw(){
  for(let y=firstRow;y<lastRow;y++){
   for(let x=firstCol;x<lastCol;x++){
    const key=y*TOTAL+x;
+   const square=key+1;
    const px=offsetX+x*cellSize;
    const py=offsetY+y*cellSize;
 
+   const ad=getAd(square);
+
+   if(ad){
+    ctx.drawImage(adImages[square],px,py,cellSize,cellSize);
+   }
+
    if(selected===key){
-    ctx.fillStyle="#e8bd55";
+    ctx.fillStyle="rgba(232,189,85,0.55)";
     ctx.fillRect(px,py,cellSize,cellSize);
    }
 
@@ -186,6 +239,7 @@ function zoom(factor){
  const cy=board.clientHeight/2;
  const wx=(cx-offsetX)/cellSize;
  const wy=(cy-offsetY)/cellSize;
+
  cellSize=Math.max(2,Math.min(40,cellSize*factor));
  offsetX=cx-wx*cellSize;
  offsetY=cy-wy*cellSize;
@@ -215,6 +269,7 @@ canvas.addEventListener("pointerdown",e=>{
 
 canvas.addEventListener("pointermove",e=>{
  if(!dragging)return;
+
  const p=position(e);
  const dx=p.x-lastX;
  const dy=p.y-lastY;
@@ -242,6 +297,15 @@ canvas.addEventListener("pointerup",e=>{
 
   if(x>=0&&x<TOTAL&&y>=0&&y<TOTAL){
    const key=y*TOTAL+x;
+   const square=key+1;
+   const ad=getAd(square);
+
+   /* ONAYLI REKLAMA TIKLANIRSA SİTESİNİ AÇ */
+   if(ad&&validWebsite(ad.website)){
+    window.open(ad.website,"_blank","noopener,noreferrer");
+    return;
+   }
+
    selected=selected===key?null:key;
    updateInfo();
    draw();
@@ -279,14 +343,9 @@ async function sendRequest(){
   return;
  }
 
- if(website){
-  try{
-   const u=new URL(website);
-   if(u.protocol!=="http:"&&u.protocol!=="https:")throw new Error();
-  }catch(e){
-   statusText.textContent="İnternet sitesi bağlantısını kontrol edin.";
-   return;
-  }
+ if(website&&!validWebsite(website)){
+  statusText.textContent="İnternet sitesi bağlantısını kontrol edin.";
+  return;
  }
 
  const key=selected;
@@ -305,10 +364,7 @@ async function sendRequest(){
 
   const uploadResponse=await fetch(
    "https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/upload",
-   {
-    method:"POST",
-    body:uploadData
-   }
+   {method:"POST",body:uploadData}
   );
 
   const uploadResult=await uploadResponse.json();
@@ -371,6 +427,7 @@ async function sendRequest(){
 
 window.addEventListener("resize",resize);
 resize();
+loadApprovedAds();
 </script>
 
 </body>
