@@ -7,6 +7,7 @@
 <title>PIXEL TÜRKİYE</title>
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 18px 10px;
@@ -15,8 +16,10 @@ body {
   font-family: Arial, sans-serif;
   text-align: center;
 }
+
 h1 { color: #e8bd55; }
 p { line-height: 1.5; }
+
 #board {
   width: 100%;
   height: 65vh;
@@ -27,12 +30,14 @@ p { line-height: 1.5; }
   border-radius: 8px;
   touch-action: none;
 }
+
 canvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
 }
+
 button {
   padding: 12px 18px;
   margin: 5px;
@@ -42,14 +47,44 @@ button {
   background: #e8bd55;
   color: #101827;
 }
+
 button:disabled { opacity: .5; }
+
 #info, #price, #status {
   color: #e8bd55;
   font-weight: bold;
 }
+
 #status { min-height: 24px; }
+
+.guide {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 24px;
+  background: #172438;
+  border: 1px solid #e8bd55;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.guide h2 {
+  color: #e8bd55;
+  text-align: center;
+}
+
+.guide li {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.guide .note {
+  color: #e8bd55;
+  text-align: center;
+  font-weight: bold;
+}
 </style>
 </head>
+
 <body>
 
 <h1>PIXEL TÜRKİYE</h1>
@@ -58,13 +93,13 @@ button:disabled { opacity: .5; }
 <p>İstediğin kareyi seç. Her kare bağımsız olarak kiralanır.</p>
 
 <div id="board">
-<canvas id="canvas"></canvas>
+  <canvas id="canvas"></canvas>
 </div>
 
 <div>
-<button onclick="zoom(1.3)">Yakınlaştır +</button>
-<button onclick="zoom(0.77)">Uzaklaştır −</button>
-<button onclick="resetView()">Panoyu Sıfırla</button>
+  <button onclick="zoom(1.3)">Yakınlaştır +</button>
+  <button onclick="zoom(0.77)">Uzaklaştır −</button>
+  <button onclick="resetView()">Panoyu Sıfırla</button>
 </div>
 
 <p id="info">Seçilen toplam kare: 0</p>
@@ -72,10 +107,29 @@ button:disabled { opacity: .5; }
 <p>Her kare 1 USD'dir.</p>
 
 <button id="sendButton" onclick="sendRequest()">
-Seçtiğim kare için talep gönder
+  Seçtiğim kare için talep gönder
 </button>
 
 <p id="status"></p>
+
+<!-- KARE KİRALAMA AÇIKLAMASI -->
+<section class="guide">
+  <h2>NASIL KARE KİRALANIR?</h2>
+
+  <ol>
+    <li>Reklam panosu üzerinde istediğiniz kareye dokunun.</li>
+    <li>Aynı anda yalnızca bir kare seçebilirsiniz.</li>
+    <li>Seçtiğiniz her karenin kiralama bedeli 1 USD'dir.</li>
+    <li>Seçiminizi yaptıktan sonra "Seçtiğim kare için talep gönder" düğmesine basın.</li>
+    <li>Talebiniz bize e-posta yoluyla ulaşır.</li>
+    <li>Talebiniz incelendikten sonra ödeme ve reklam yükleme bilgileri için sizinle iletişime geçilir.</li>
+  </ol>
+
+  <p class="note">
+    Her kare bağımsız bir reklam alanıdır.
+    Her kare için ayrı talep gönderilir.
+  </p>
+</section>
 
 <script>
 const board = document.getElementById("board");
@@ -103,8 +157,10 @@ let lastY = 0;
 function resize() {
   const rect = board.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
+
   canvas.width = Math.round(rect.width * dpr);
   canvas.height = Math.round(rect.height * dpr);
+
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   draw();
 }
@@ -143,8 +199,11 @@ function draw() {
 }
 
 function updateInfo() {
-  info.textContent = "Seçilen toplam kare: " + (selected === null ? 0 : 1);
-  price.textContent = "Toplam tutar: " + (selected === null ? 0 : 1) + " USD";
+  info.textContent =
+    "Seçilen toplam kare: " + (selected === null ? 0 : 1);
+
+  price.textContent =
+    "Toplam tutar: " + (selected === null ? 0 : 1) + " USD";
 }
 
 function zoom(factor) {
@@ -156,6 +215,7 @@ function zoom(factor) {
   cellSize = Math.max(2, Math.min(40, cellSize * factor));
   offsetX = cx - wx * cellSize;
   offsetY = cy - wy * cellSize;
+
   draw();
 }
 
@@ -168,15 +228,22 @@ function resetView() {
 
 function position(e) {
   const r = canvas.getBoundingClientRect();
-  return { x: e.clientX-r.left, y: e.clientY-r.top };
+
+  return {
+    x: e.clientX-r.left,
+    y: e.clientY-r.top
+  };
 }
 
 canvas.addEventListener("pointerdown", e => {
   dragging = true;
   moved = false;
+
   const p = position(e);
+
   startX = lastX = p.x;
   startY = lastY = p.y;
+
   canvas.setPointerCapture(e.pointerId);
 });
 
@@ -187,7 +254,9 @@ canvas.addEventListener("pointermove", e => {
   const dx = p.x-lastX;
   const dy = p.y-lastY;
 
-  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) moved = true;
+  if (Math.abs(p.x-startX)+Math.abs(p.y-startY)>5) {
+    moved = true;
+  }
 
   if (moved) {
     offsetX += dx;
@@ -201,10 +270,12 @@ canvas.addEventListener("pointermove", e => {
 
 canvas.addEventListener("pointerup", e => {
   if (!dragging) return;
+
   dragging = false;
 
   if (!moved) {
     const p = position(e);
+
     const x = Math.floor((p.x-offsetX)/cellSize);
     const y = Math.floor((p.y-offsetY)/cellSize);
 
@@ -215,6 +286,7 @@ canvas.addEventListener("pointerup", e => {
 
       updateInfo();
       draw();
+
       statusText.textContent = "";
     }
   }
