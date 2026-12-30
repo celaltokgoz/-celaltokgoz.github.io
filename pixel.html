@@ -16,7 +16,7 @@ button{padding:12px 16px;margin:5px;border:0;border-radius:8px;background:#0284c
 button:disabled{opacity:.45}
 .green{background:#16a34a}
 .orange{background:#b45309}
-#board{width:100%;max-width:650px;height:auto;background:#0b1220;border:1px solid #475569;border-radius:8px;touch-action:pan-y}
+#board{display:block;width:100%;max-width:650px;height:auto;margin:0 auto;background:#0b1220;border:1px solid #475569;border-radius:8px;touch-action:pan-y}
 #message{font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 #preview{max-width:180px;max-height:180px;display:none;margin:10px auto;border-radius:8px}
 .small{font-size:12px;color:#94a3b8}
@@ -34,10 +34,14 @@ button:disabled{opacity:.45}
 <div class="panel">
 <h3>1. Reklam panosu</h3>
 <p>1.000.000 karelik reklam alanı. Yeşil kare seçimini, gri kare satılmış alanları gösterir.</p>
+
 <canvas id="board" width="1000" height="1000"></canvas>
+
 <p class="small">Panoya dokunarak yaklaşık konum seçebilir veya kare numarasını aşağıya yazabilirsin.</p>
+
 <input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarası (1 - 1000000)">
 <button type="button" id="selectButton">Kareyi seç</button>
+
 <p id="selectedInfo">Henüz kare seçilmedi.</p>
 <p id="priceInfo">Kare fiyatı: 3 USDT</p>
 </div>
@@ -49,9 +53,11 @@ button:disabled{opacity:.45}
 <input id="title" maxlength="150" placeholder="Reklam başlığı" required>
 <input id="website" type="url" placeholder="Web sitesi (isteğe bağlı)">
 <input id="contact" maxlength="200" placeholder="E-posta veya telefon" required>
+
 <p class="small">Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.</p>
 <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required>
 <img id="preview" alt="Reklam görseli">
+
 <button type="submit" id="orderButton">Sipariş oluştur</button>
 </form>
 </div>
@@ -59,23 +65,33 @@ button:disabled{opacity:.45}
 <div class="panel" id="paymentPanel" style="display:none">
 <h3>3. USDT ödeme</h3>
 <p>Siparişin oluşturuldu. Ödemeyi aşağıdaki bilgilerle tamamla.</p>
+
 <div class="payment" style="display:block">
 <p class="small">ÖDENECEK TUTAR</p>
 <div class="amount" id="amount">0 USDT</div>
+
 <p><b>Ağ:</b> TRON (TRC20)</p>
 <p><b>Alıcı cüzdan:</b></p>
 <div class="wallet" id="wallet"></div>
+
 <button type="button" id="copyWallet">Cüzdan adresini kopyala</button>
+
 <p><b>Sipariş numarası:</b></p>
 <div id="orderId" class="small"></div>
+
 <p><b>Ödeme süresi:</b> 15 dakika</p>
 <p id="countdown" class="small"></p>
+
 <hr>
+
 <p><b>Cüzdan bağlantısı</b></p>
 <p class="small">TronLink yüklü olmalı. Cüzdanın TRON Mainnet üzerinde olmalı.</p>
+
 <button type="button" id="connectPay" class="green">TronLink bağla ve USDT öde</button>
+
 <p id="paymentMessage"></p>
 <p id="txid"></p>
+
 <p class="small">Ödeme blokzincirinde doğrulandıktan sonra reklam yönetici onayına gönderilir.</p>
 </div>
 </div>
@@ -144,25 +160,23 @@ function jsonp(params){
  });
 }
 
+/* PANO ÇİZİMİ VE SEÇİLEN KARE */
 function drawBoard(){
+ ctx.clearRect(0,0,1000,1000);
  ctx.fillStyle="#0b1220";
  ctx.fillRect(0,0,1000,1000);
 
+ // Satılmış ve rezerve kareler
  Object.keys(occupied).forEach(key=>{
   const n=Number(key);
   const row=Math.floor((n-1)/1000);
   const col=(n-1)%1000;
+
   ctx.fillStyle=occupied[key]==="PAID"?"#64748b":"#eab308";
   ctx.fillRect(col,row,1,1);
  });
 
- if(selectedSquare){
-  const row=Math.floor((selectedSquare-1)/1000);
-  const col=(selectedSquare-1)%1000;
-  ctx.fillStyle="#22c55e";
-  ctx.fillRect(col,row,1,1);
- }
-
+ // Pano çizgileri
  ctx.strokeStyle="rgba(148,163,184,.22)";
  ctx.lineWidth=1;
 
@@ -171,10 +185,36 @@ function drawBoard(){
   ctx.moveTo(i,0);
   ctx.lineTo(i,1000);
   ctx.stroke();
+
   ctx.beginPath();
   ctx.moveTo(0,i);
   ctx.lineTo(1000,i);
   ctx.stroke();
+ }
+
+ // Seçilen kareyi büyük ve belirgin göster
+ if(selectedSquare!==null){
+  const row=Math.floor((selectedSquare-1)/1000);
+  const col=(selectedSquare-1)%1000;
+
+  ctx.save();
+
+  // Yeşil seçim alanı
+  ctx.fillStyle="#22c55e";
+  ctx.fillRect(col-18,row-18,37,37);
+
+  // Beyaz dış çerçeve
+  ctx.strokeStyle="#ffffff";
+  ctx.lineWidth=3;
+  ctx.strokeRect(col-18,row-18,37,37);
+
+  // Merkez işareti
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();
+  ctx.arc(col,row,4,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
  }
 }
 
@@ -182,16 +222,19 @@ function updateSelection(){
  const info=document.getElementById("selectedInfo");
  const price=document.getElementById("priceInfo");
 
- if(!selectedSquare){
+ if(selectedSquare===null){
   info.textContent="Henüz kare seçilmedi.";
   price.textContent="Kare fiyatı: 3 USDT";
  }else{
   const row=Math.ceil(selectedSquare/1000);
   const col=((selectedSquare-1)%1000)+1;
+
   info.textContent="Seçilen kare: "+selectedSquare+
    " | Satır: "+row+" | Sütun: "+col;
+
   price.textContent="Toplam: 3 USDT";
  }
+
  drawBoard();
 }
 
@@ -218,18 +261,28 @@ document.getElementById("selectButton").addEventListener("click",()=>{
 
 canvas.addEventListener("click",e=>{
  const rect=canvas.getBoundingClientRect();
- const col=Math.min(999,Math.max(0,Math.floor((e.clientX-rect.left)/rect.width*1000)));
- const row=Math.min(999,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*1000)));
+
+ const col=Math.min(999,Math.max(0,
+  Math.floor((e.clientX-rect.left)/rect.width*1000)
+ ));
+
+ const row=Math.min(999,Math.max(0,
+  Math.floor((e.clientY-rect.top)/rect.height*1000)
+ ));
+
  chooseSquare(row*1000+col+1);
 });
 
 async function loadSquares(){
  const jobs=[];
+
  for(let start=1;start<=1000000;start+=100000){
   const ranges=[];
+
   for(let n=start;n<start+100000;n+=1000){
    ranges.push(n+"-"+Math.min(n+999,start+99999));
   }
+
   jobs.push(ranges.join(","));
  }
 
@@ -239,8 +292,10 @@ async function loadSquares(){
     action:"squares",
     ranges:ranges
    });
+
    Object.assign(occupied,result.squares||{});
    drawBoard();
+
   }catch(err){
    console.log("Kare durumu yüklenemedi:",err.message);
   }
@@ -286,7 +341,7 @@ async function uploadImage(file){
 document.getElementById("adForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
- if(!selectedSquare){
+ if(selectedSquare===null){
   alert("Önce bir kare seçmelisin.");
   return;
  }
@@ -314,6 +369,7 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
 
  try{
   document.getElementById("statusMessage").textContent="Görsel yükleniyor...";
+
   const image=await uploadImage(file);
 
   const data={
@@ -327,6 +383,7 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
   };
 
   document.getElementById("statusMessage").textContent="Sipariş oluşturuluyor...";
+
   const order=await jsonp(data);
 
   if(!order.orderId||!order.amount||!order.wallet){
@@ -398,8 +455,10 @@ function startStatusCheck(){
    if(status==="ÖDEME ALINDI"){
     document.getElementById("statusMessage").textContent=
      "Ödeme alındı. Reklam yönetici onayını bekliyor.";
+
     document.getElementById("paymentMessage").textContent=
      "Ödeme blokzincirinde doğrulandı.";
+
     document.getElementById("connectPay").disabled=true;
     clearInterval(statusTimer);
    }
@@ -407,8 +466,10 @@ function startStatusCheck(){
    if(status==="SÜRESİ DOLDU"){
     document.getElementById("statusMessage").textContent=
      "Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
+
     document.getElementById("paymentMessage").textContent=
      "Siparişin ödeme süresi sona erdi.";
+
     document.getElementById("connectPay").disabled=true;
     clearInterval(statusTimer);
    }
@@ -498,6 +559,7 @@ async function connectAndPay(){
  }catch(err){
   paymentStarted=false;
   button.disabled=false;
+
   paymentMessage.textContent="İşlem tamamlanamadı: "+
    (err.message||String(err));
  }
@@ -510,8 +572,10 @@ document.getElementById("copyWallet")
  .addEventListener("click",async()=>{
   try{
    await navigator.clipboard.writeText(currentOrder.wallet);
+
    document.getElementById("paymentMessage").textContent=
     "Cüzdan adresi kopyalandı.";
+
   }catch(err){
    document.getElementById("paymentMessage").textContent=
     "Adres: "+currentOrder.wallet;
