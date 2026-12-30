@@ -18,7 +18,6 @@ button{padding:12px 14px;margin:4px;border:0;border-radius:8px;background:#0284c
 button:disabled{opacity:.45;cursor:not-allowed}
 .green{background:#16a34a}
 .red{background:#b91c1c}
-.orange{background:#b45309}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0}
 .controls button{flex:1 1 105px}
 #modeButton{background:#15803d}
@@ -29,15 +28,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .payment{background:#0f172a;padding:14px;border-radius:10px;margin-top:14px;text-align:left}
 .wallet{overflow-wrap:anywhere;color:#7dd3fc;font-size:13px}
 .amount{font-size:25px;color:#4ade80;font-weight:bold;text-align:center}
-#txid{overflow-wrap:anywhere;font-size:12px}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;margin:10px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.mainWallet{width:100%;padding:17px;background:#16a34a;font-size:18px;margin:12px 0}
 .walletGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .walletChoice{background:#263449;border:1px solid #475569;color:white;margin:0;min-height:48px}
 .walletChoice.active{background:#15803d;border:2px solid #4ade80}
-.walletChoice:disabled{opacity:.35}
-.paymentAction{width:100%;margin:5px 0}
 .notice{background:#172554;border:1px solid #1d4ed8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}
+.paymentAction{width:100%;margin:5px 0}
+#walletChoices{display:none}
 @media(max-width:380px){.walletGrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -49,30 +48,22 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="panel">
 <h3>1. Reklam panosu</h3>
 <p>1.000.000 karelik reklam alanı. Yakınlaştır, panoda gez ve istediğin kareleri seç.</p>
-
 <div class="legend">
 <span><i class="dot" style="background:#22c55e"></i>Seçili</span>
 <span><i class="dot" style="background:#64748b"></i>Satılmış</span>
 <span><i class="dot" style="background:#eab308"></i>Rezerve</span>
 <span><i class="dot" style="background:#263449"></i>Boş</span>
 </div>
-
-<div id="boardWrap">
-<canvas id="board" width="1000" height="1000"></canvas>
-</div>
-
+<div id="boardWrap"><canvas id="board" width="1000" height="1000"></canvas></div>
 <div class="controls">
 <button type="button" id="zoomIn">+ Yakınlaştır</button>
 <button type="button" id="zoomOut">− Uzaklaştır</button>
 <button type="button" id="modeButton">Mod: SEÇİM</button>
 <button type="button" id="clearButton" class="red">Seçimleri temizle</button>
 </div>
-
 <p class="small">SEÇİM modunda parmağını sürükleyerek kareleri seç. PAN modunda panoyu sürükleyerek gez.</p>
-
 <input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
 <button type="button" id="goButton">Kareyi bul</button>
-
 <p id="selectedInfo">Henüz kare seçilmedi.</p>
 <p id="priceInfo">Toplam: 0 USDT</p>
 <p class="small" id="selectionLimit">En fazla 100 kare seçebilirsin.</p>
@@ -94,25 +85,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="panel" id="paymentPanel" style="display:none">
 <h3>3. USDT ödeme</h3>
-<p>Siparişin oluşturuldu. Aşağıdan kullandığın borsa veya cüzdanı seç.</p>
-
+<p>Siparişin oluşturuldu. Ödeme yapmak için cüzdanını veya borsanı seç.</p>
 <div class="payment">
 <p class="small">ÖDENECEK TUTAR</p>
 <div class="amount" id="amount">0 USDT</div>
-
 <p><b>Ağ:</b> TRON (TRC20) — USDT</p>
-
 <p><b>Alıcı cüzdan adresi:</b></p>
 <div class="wallet" id="wallet"></div>
 <button type="button" class="paymentAction" id="copyWallet">Alıcı adresini kopyala</button>
-
 <p><b>Sipariş numarası:</b></p>
 <div id="orderId" class="small"></div>
 
-<hr>
-<p><b>Hangi uygulamadan ödeme yapacaksın?</b></p>
-<p class="small">Kullandığın borsa veya cüzdanı seç. Ardından o uygulamayı açıp USDT çekim/gönderim işlemini kendin yap.</p>
+<button type="button" class="mainWallet" id="walletConnectButton">🔗 CÜZDAN BAĞLA</button>
 
+<div id="walletChoices">
+<p><b>Kullanacağın cüzdanı veya borsayı seç:</b></p>
 <div class="walletGrid">
 <button type="button" class="walletChoice" data-wallet="Binance">Binance</button>
 <button type="button" class="walletChoice" data-wallet="MEXC">MEXC</button>
@@ -121,31 +108,33 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" class="walletChoice" data-wallet="OKX">OKX</button>
 <button type="button" class="walletChoice" data-wallet="Trust Wallet">Trust Wallet</button>
 <button type="button" class="walletChoice" data-wallet="TronLink">TronLink</button>
-<button type="button" class="walletChoice" data-wallet="Diğer">Diğer cüzdan / borsa</button>
-<button type="button" class="walletChoice" disabled>MetaMask — TRC20 desteklemiyor</button>
+<button type="button" class="walletChoice" data-wallet="Diğer">Diğer</button>
+</div>
 </div>
 
-<p id="walletInstruction" class="notice">Ödeme yapmak için önce kullandığın uygulamayı seç.</p>
+<div id="walletInstruction" class="notice">
+Cüzdan Bağla butonuna basarak ödeme uygulamanı seç.
+</div>
 
-<p><b>Ödeme talimatı</b></p>
+<p><b>Ödeme tutarı:</b></p>
+<button type="button" class="paymentAction" id="copyAmount">USDT tutarını kopyala</button>
+
+<p><b>Ödeme talimatları</b></p>
 <ol class="small">
-<li>Seçtiğin borsa veya cüzdanı aç.</li>
-<li>USDT gönderme/çekme bölümüne gir.</li>
-<li>Ağ olarak mutlaka TRON (TRC20) seç.</li>
-<li>Yukarıdaki alıcı adresini yapıştır.</li>
-<li>Gösterilen tutarı eksiksiz gönder.</li>
-<li>İşlemi onayla ve blokzincir doğrulamasını bekle.</li>
+<li>Seçtiğin cüzdan veya borsa uygulamasını aç.</li>
+<li>USDT gönderme veya çekme bölümüne gir.</li>
+<li>Ağ olarak TRON (TRC20) seç.</li>
+<li>Alıcı adresini yukarıdan kopyalayıp yapıştır.</li>
+<li>Gösterilen USDT tutarını eksiksiz gönder.</li>
+<li>İşlemi onayla ve doğrulamayı bekle.</li>
 </ol>
 
-<button type="button" class="paymentAction" id="copyAmount">Ödeme tutarını kopyala</button>
-
-<p class="notice"><b>Önemli:</b> Yalnızca USDT ve TRON (TRC20) ağı kullanılmalıdır. Başka ağdan gönderilen varlıklar hesabına ulaşmayabilir. Ağ ve adresi göndermeden önce mutlaka kontrol et.</p>
-
+<p class="notice"><b>Dikkat:</b> Yalnızca USDT – TRON (TRC20) ağı kullanılmalıdır. Başka ağdan gönderim yapma. Göndermeden önce adresi, ağı ve tutarı kontrol et.</p>
 <p><b>Ödeme süresi:</b> 15 dakika</p>
 <p id="countdown" class="small"></p>
-<p id="paymentMessage">Ödeme bekleniyor. Gelen transfer otomatik kontrol edilecektir.</p>
-<p id="txid"></p>
-<p class="small">Ödeme TronGrid üzerinden doğrulandıktan sonra reklam yönetici onayına gönderilir.</p>
+<p id="paymentMessage">Ödeme bekleniyor.</p>
+<p id="txid" class="small"></p>
+<p class="small">Gelen transfer TronGrid üzerinden otomatik kontrol edilir. Ödeme doğrulandıktan sonra reklam yönetici onayına gönderilir.</p>
 </div>
 </div>
 
@@ -157,7 +146,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script>
 "use strict";
 
-const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-Ctz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
+const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
 const CLOUDINARY_URL="https://api.cloudinary.com/v1_1/zj8q4si5/image/upload";
 const CLOUDINARY_PRESET="pixel_turkiye";
 
@@ -170,8 +159,6 @@ let currentOrder=null;
 let countdownTimer=null;
 let statusTimer=null;
 let jsonpCounter=0;
-let selectedWallet="";
-
 let zoom=12;
 let offsetX=0;
 let offsetY=0;
@@ -186,7 +173,6 @@ function jsonp(params){
   const script=document.createElement("script");
   const query=new URLSearchParams({...params,callback});
   let finished=false;
-
   const timer=setTimeout(()=>{
    finish();
    reject(new Error("Sunucudan yanıt alınamadı. Tekrar deneyin."));
@@ -234,7 +220,6 @@ function screenToCell(event){
 
 function selectCell(n){
  if(occupied[n])return;
-
  if(selected.has(n)){
   selected.delete(n);
  }else{
@@ -303,7 +288,6 @@ function drawBoard(){
    ctx.fillRect(col,row,1,1);
   }
  });
-
  ctx.restore();
 }
 
@@ -311,11 +295,9 @@ function updateSelection(){
  const count=selected.size;
  document.getElementById("selectedInfo").textContent=count+" kare seçildi.";
  const unitPrice=count>=100?2:3;
- const total=count*unitPrice;
  document.getElementById("priceInfo").textContent=
-  "Kare başı: "+unitPrice+" USDT | Toplam: "+total+" USDT";
- document.getElementById("selectionLimit").textContent=
-  "Seçilen: "+count+" / 100 kare";
+  "Kare başı: "+unitPrice+" USDT | Toplam: "+(count*unitPrice)+" USDT";
+ document.getElementById("selectionLimit").textContent="Seçilen: "+count+" / 100 kare";
  drawBoard();
 }
 
@@ -325,7 +307,6 @@ canvas.addEventListener("pointerdown",e=>{
  pointerStart={x:e.clientX,y:e.clientY};
  dragged=false;
  lastCell=null;
-
  if(mode==="select"){
   const n=screenToCell(e);
   if(n!==null){
@@ -349,7 +330,6 @@ canvas.addEventListener("pointermove",e=>{
   pointerStart={x:e.clientX,y:e.clientY};
   drawBoard();
  }
-
  if(mode==="select"&&dragged)paintCell(screenToCell(e));
 });
 
@@ -357,7 +337,6 @@ function finishPointer(){
  pointerStart=null;
  lastCell=null;
 }
-
 canvas.addEventListener("pointerup",finishPointer);
 canvas.addEventListener("pointercancel",finishPointer);
 
@@ -399,14 +378,12 @@ document.getElementById("goButton").onclick=()=>{
   alert("1 ile 1.000.000 arasında kare numarası gir.");
   return;
  }
-
  const row=Math.floor((n-1)/1000);
  const col=(n-1)%1000;
  offsetX=col-canvas.width/zoom/2;
  offsetY=row-canvas.height/zoom/2;
  zoom=Math.max(zoom,15);
  clampView();
-
  if(!occupied[n]){
   selected.add(n);
   if(selected.size>100){
@@ -459,7 +436,6 @@ async function uploadImage(file){
 
 document.getElementById("adForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
  if(selected.size===0){
   alert("Önce panodan kare seçmelisin.");
   return;
@@ -492,7 +468,6 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
  try{
   document.getElementById("statusMessage").textContent="Görsel yükleniyor...";
   const image=await uploadImage(file);
-
   const data={
    action:"create",
    squares:Array.from(selected).join(","),
@@ -502,16 +477,13 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
    contact:document.getElementById("contact").value.trim(),
    image:image
   };
-
   document.getElementById("statusMessage").textContent="Sipariş oluşturuluyor...";
   const order=await jsonp(data);
   if(!order.orderId||!order.amount||!order.wallet){
    throw new Error("Sipariş yanıtı eksik geldi.");
   }
-
   currentOrder=order;
   showOrder(order);
-
  }catch(err){
   document.getElementById("statusMessage").textContent="Hata: "+err.message;
  }finally{
@@ -527,19 +499,40 @@ function showOrder(order){
  document.getElementById("orderId").textContent=order.orderId;
  document.getElementById("paymentMessage").textContent="Ödeme bekleniyor.";
  document.getElementById("statusMessage").textContent="Sipariş oluşturuldu. Ödeme bekleniyor.";
+ document.getElementById("walletChoices").style.display="none";
+ document.getElementById("walletConnectButton").style.display="block";
  document.getElementById("paymentPanel").scrollIntoView({behavior:"smooth"});
  startCountdown(order.expiresAt);
  startStatusCheck();
 }
 
+document.getElementById("walletConnectButton").onclick=()=>{
+ const choices=document.getElementById("walletChoices");
+ const open=choices.style.display==="block";
+ choices.style.display=open?"none":"block";
+ document.getElementById("walletConnectButton").textContent=
+  open?"🔗 CÜZDAN BAĞLA":"Cüzdan / Borsa seçeneklerini kapat";
+};
+
+document.querySelectorAll(".walletChoice").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".walletChoice").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  const name=button.dataset.wallet;
+  document.getElementById("walletInstruction").textContent=
+   name+" seçildi. "+name+" uygulamasını aç. USDT gönderme/çekme bölümünde TRON (TRC20) ağını seç. Alıcı adresi ve tutarı bu ekrandan kopyalayarak transferi kendi uygulamanda tamamla. Bu seçim cüzdanına doğrudan bağlantı kurmaz.";
+  document.getElementById("paymentMessage").textContent=
+   name+" seçildi. Ödeme transferini kendi uygulamandan yapabilirsin.";
+ });
+});
+
 function startCountdown(expiry){
  if(countdownTimer)clearInterval(countdownTimer);
-
  function tick(){
   const remaining=new Date(expiry).getTime()-Date.now();
   if(remaining<=0){
    document.getElementById("countdown").textContent="Ödeme süresi doldu.";
-   document.querySelectorAll(".walletChoice").forEach(b=>b.disabled=true);
+   document.getElementById("walletConnectButton").disabled=true;
    clearInterval(countdownTimer);
    return;
   }
@@ -554,24 +547,21 @@ function startCountdown(expiry){
 
 function startStatusCheck(){
  if(statusTimer)clearInterval(statusTimer);
-
  statusTimer=setInterval(async()=>{
   if(!currentOrder)return;
   try{
    const result=await jsonp({action:"status",orderId:currentOrder.orderId});
    const status=result.status;
-
    if(status==="ÖDEME ALINDI"){
     document.getElementById("statusMessage").textContent="Ödeme alındı. Reklam yönetici onayını bekliyor.";
     document.getElementById("paymentMessage").textContent="Ödeme blokzincirinde doğrulandı.";
-    document.querySelectorAll(".walletChoice").forEach(b=>b.disabled=true);
+    document.getElementById("walletConnectButton").disabled=true;
     clearInterval(statusTimer);
    }
-
    if(status==="SÜRESİ DOLDU"){
     document.getElementById("statusMessage").textContent="Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
     document.getElementById("paymentMessage").textContent="Siparişin ödeme süresi sona erdi.";
-    document.querySelectorAll(".walletChoice").forEach(b=>b.disabled=true);
+    document.getElementById("walletConnectButton").disabled=true;
     clearInterval(statusTimer);
    }
   }catch(err){
@@ -580,21 +570,7 @@ function startStatusCheck(){
  },10000);
 }
 
-document.querySelectorAll(".walletChoice[data-wallet]").forEach(button=>{
- button.addEventListener("click",()=>{
-  selectedWallet=button.dataset.wallet;
-  document.querySelectorAll(".walletChoice").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-
-  document.getElementById("walletInstruction").textContent=
-   selectedWallet+" seçildi. Bu uygulamayı aç, USDT gönderme/çekme bölümünden TRON (TRC20) ağını seç ve ekrandaki alıcı adresine belirtilen tutarı gönder. Bu site cüzdanına bağlanmaz; transferi kendi uygulamanda onaylarsın.";
-
-  document.getElementById("paymentMessage").textContent=
-   selectedWallet+" seçildi. Transferi kendi uygulamandan yapabilirsin.";
- });
-});
-
-document.getElementById("copyWallet").addEventListener("click",async()=>{
+document.getElementById("copyWallet").onclick=async()=>{
  if(!currentOrder)return;
  try{
   await navigator.clipboard.writeText(currentOrder.wallet);
@@ -602,17 +578,17 @@ document.getElementById("copyWallet").addEventListener("click",async()=>{
  }catch(err){
   document.getElementById("paymentMessage").textContent="Adres: "+currentOrder.wallet;
  }
-});
+};
 
-document.getElementById("copyAmount").addEventListener("click",async()=>{
+document.getElementById("copyAmount").onclick=async()=>{
  if(!currentOrder)return;
  try{
   await navigator.clipboard.writeText(String(currentOrder.amount));
   document.getElementById("paymentMessage").textContent="Ödeme tutarı kopyalandı.";
  }catch(err){
-  document.getElementById("paymentMessage").textContent="Ödeme tutarı: "+currentOrder.amount+" USDT";
+  document.getElementById("paymentMessage").textContent="Tutar: "+currentOrder.amount+" USDT";
  }
-});
+};
 
 drawBoard();
 loadSquares();
