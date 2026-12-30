@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -16,7 +15,6 @@ p{color:#cbd5e1;line-height:1.5}
 input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
 button{padding:12px 14px;margin:4px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
-.green{background:#16a34a}
 .red{background:#b91c1c}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0}
 .controls button{flex:1 1 105px}
@@ -37,6 +35,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .notice{background:#172554;border:1px solid #1d4ed8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}
 .paymentAction{width:100%;margin:5px 0}
 #walletChoices{display:none}
+.steps{text-align:left;max-width:600px;margin:auto}
+.steps li{padding:5px;color:#e2e8f0}
 @media(max-width:380px){.walletGrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -44,6 +44,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <h1>PIXEL TÜRKİYE</h1>
 <p>Reklamını seç. Markanı milyonlara göster.</p>
+
+<div class="panel">
+<h3>NASIL REKLAM VERİLİR?</h3>
+<ol class="steps">
+<li>Reklam vermek istediğin kareleri seç.</li>
+<li>Seçtiğin kare sayısına göre bilgilerini doldur.</li>
+<li>Siparişini onayla.</li>
+<li>Açılan ödeme seçeneklerinden cüzdanını seç.</li>
+<li>Ödemeni yap ve gönder.</li>
+</ol>
+<p class="notice"><b>Bilgi:</b> Sipariş oluşturulduğunda seçtiğin kareler 15 dakika rezerve edilir. Ödeme gerçekleşmezse rezervasyon süresi sonunda serbest bırakılır.</p>
+</div>
 
 <div class="panel">
 <h3>1. Reklam panosu</h3>
@@ -101,14 +113,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div id="walletChoices">
 <p><b>Kullanacağın cüzdanı veya borsayı seç:</b></p>
 <div class="walletGrid">
-<button type="button" class="walletChoice" data-wallet="Binance">Binance</button>
-<button type="button" class="walletChoice" data-wallet="MEXC">MEXC</button>
-<button type="button" class="walletChoice" data-wallet="Gate.io">Gate.io</button>
-<button type="button" class="walletChoice" data-wallet="HTX">HTX</button>
-<button type="button" class="walletChoice" data-wallet="OKX">OKX</button>
-<button type="button" class="walletChoice" data-wallet="Trust Wallet">Trust Wallet</button>
-<button type="button" class="walletChoice" data-wallet="TronLink">TronLink</button>
-<button type="button" class="walletChoice" data-wallet="Diğer">Diğer</button>
+<button type="button" class="walletChoice" data-wallet="Binance" data-url="https://www.binance.com/">Binance</button>
+<button type="button" class="walletChoice" data-wallet="MetaMask" data-url="https://metamask.io/">MetaMask</button>
+<button type="button" class="walletChoice" data-wallet="Trust Wallet" data-url="https://trustwallet.com/">Trust Wallet</button>
+<button type="button" class="walletChoice" data-wallet="TronLink" data-url="https://www.tronlink.org/">TronLink</button>
+<button type="button" class="walletChoice" data-wallet="OKX" data-url="https://www.okx.com/">OKX</button>
+<button type="button" class="walletChoice" data-wallet="MEXC" data-url="https://www.mexc.com/">MEXC</button>
+<button type="button" class="walletChoice" data-wallet="Gate.io" data-url="https://www.gate.com/">Gate.io</button>
+<button type="button" class="walletChoice" data-wallet="HTX" data-url="https://www.htx.com/">HTX</button>
+<button type="button" class="walletChoice" data-wallet="Diğer" data-url="https://www.google.com/">Diğer</button>
 </div>
 </div>
 
@@ -501,6 +514,7 @@ function showOrder(order){
  document.getElementById("statusMessage").textContent="Sipariş oluşturuldu. Ödeme bekleniyor.";
  document.getElementById("walletChoices").style.display="none";
  document.getElementById("walletConnectButton").style.display="block";
+ document.getElementById("walletConnectButton").disabled=false;
  document.getElementById("paymentPanel").scrollIntoView({behavior:"smooth"});
  startCountdown(order.expiresAt);
  startStatusCheck();
@@ -511,18 +525,24 @@ document.getElementById("walletConnectButton").onclick=()=>{
  const open=choices.style.display==="block";
  choices.style.display=open?"none":"block";
  document.getElementById("walletConnectButton").textContent=
-  open?"🔗 CÜZDAN BAĞLA":"Cüzdan / Borsa seçeneklerini kapat";
+  open?"🔗 CÜZDAN BAĞLA":"Cüzdan seçeneklerini kapat";
 };
 
 document.querySelectorAll(".walletChoice").forEach(button=>{
  button.addEventListener("click",()=>{
   document.querySelectorAll(".walletChoice").forEach(b=>b.classList.remove("active"));
   button.classList.add("active");
+
   const name=button.dataset.wallet;
+  const url=button.dataset.url;
+
   document.getElementById("walletInstruction").textContent=
-   name+" seçildi. "+name+" uygulamasını aç. USDT gönderme/çekme bölümünde TRON (TRC20) ağını seç. Alıcı adresi ve tutarı bu ekrandan kopyalayarak transferi kendi uygulamanda tamamla. Bu seçim cüzdanına doğrudan bağlantı kurmaz.";
+   name+" seçildi. Uygulama veya resmî site açılacak. USDT gönderiminde TRON (TRC20) ağını kullan. Alıcı adresini ve tutarı PIXEL TÜRKİYE ekranından kopyala.";
+
   document.getElementById("paymentMessage").textContent=
-   name+" seçildi. Ödeme transferini kendi uygulamandan yapabilirsin.";
+   name+" resmî sitesi yeni sekmede açılıyor.";
+
+  window.open(url,"_blank","noopener,noreferrer");
  });
 });
 
