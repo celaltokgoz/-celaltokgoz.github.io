@@ -3,41 +3,56 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px 12px;background:#101827;color:#fff;font-family:Arial,sans-serif}
-.container{max-width:650px;margin:auto}
-h1{color:#38bdf8;text-align:center}
-p{text-align:center;color:#cbd5e1}
-.card{background:#1e293b;padding:18px;border-radius:14px;margin:15px 0}
-input,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
-input{background:#f8fafc;color:#111827}
-button{background:#0284c7;color:white;font-weight:bold}
+body{margin:0;padding:14px 10px;background:#101827;color:white;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto}
+h1{text-align:center;color:#38bdf8}
+.intro{text-align:center;color:#cbd5e1}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin:14px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar button{width:auto;flex:1}
+button{border:0;border-radius:8px;padding:12px;background:#0284c7;color:white;font-weight:bold;font-size:15px}
 button:disabled{opacity:.5}
-.small{font-size:13px;color:#94a3b8}
-#selected{overflow-wrap:anywhere;color:#7dd3fc}
+#boardWrap{height:65vh;min-height:320px;max-height:600px;background:#0b1220;border:2px solid #475569;border-radius:8px;overflow:hidden;position:relative;touch-action:none}
+#board{width:100%;height:100%;display:block}
+.help{font-size:13px;color:#cbd5e1;line-height:1.5}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#7dd3fc;font-weight:bold}
+input{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+#message{white-space:pre-wrap;overflow-wrap:anywhere}
 #result{display:none;overflow-wrap:anywhere}
-#message{white-space:pre-wrap}
 </style>
 </head>
 <body>
-<div class="container">
+<main>
 <h1>PIXEL TÜRKİYE</h1>
-<p>Reklam alanını seç, markanı tanıt, dijital dünyada yerini al.</p>
+<p class="intro">Karelerini seç, reklamını yayınlamak için sipariş oluştur.</p>
 
-<div class="card">
-<h3>1. Karelerini seç</h3>
-<label>Kare numaraları (virgülle ayır)</label>
-<input id="squares" placeholder="Örn: 25015, 26016, 27017">
-<p class="small">1 ile 1.000.000 arasında kare numaraları gir.</p>
-<div id="count">Seçilen kare: 0</div>
-<div id="price">Toplam: 0 USD</div>
-<div id="selected"></div>
+<section class="card">
+<h3>1. Reklam panosundan kare seç</h3>
+<div class="toolbar">
+<button onclick="zoomIn()">Yakınlaştır +</button>
+<button onclick="zoomOut()">Uzaklaştır −</button>
+<button onclick="resetView()">Panoyu ortala</button>
 </div>
+<div id="boardWrap">
+<canvas id="board"></canvas>
+</div>
+<p class="help">
+Panoyu parmağınla sürükleyerek hareket ettir. Yakınlaştırıp karelere dokunarak seç veya seçimi kaldır.
+Her küçük kare bir reklam alanıdır.
+</p>
+<div class="stats">
+<span id="count">Seçilen: 0 kare</span>
+<span id="price">Toplam: 0 USD</span>
+</div>
+<p id="numbers" class="help">Henüz kare seçilmedi.</p>
+<button onclick="clearSelection()" style="background:#475569;width:100%">Seçimi temizle</button>
+</section>
 
-<div class="card">
+<section class="card">
 <h3>2. Reklam bilgileri</h3>
 <input id="brand" placeholder="Marka / Firma adı">
 <input id="title" placeholder="Reklam başlığı">
@@ -45,192 +60,216 @@ button:disabled{opacity:.5}
 <input id="contact" placeholder="E-posta veya iletişim bilgisi">
 <label>Reklam görseli</label>
 <input id="image" type="file" accept="image/png,image/jpeg,image/webp">
-<p class="small">JPG, PNG veya WEBP. En fazla 5 MB.</p>
-</div>
+<p class="help">JPG, PNG veya WEBP. En fazla 5 MB.</p>
+</section>
 
-<div class="card">
+<section class="card">
 <h3>3. Sipariş oluştur</h3>
-<p class="small">1–99 kare: kare başına 3 USD. 100 ve üzeri: tüm kareler için kare başına 2 USD.</p>
-<button id="submit" onclick="createOrder()">Sipariş oluştur</button>
-<div id="message"></div>
-</div>
+<p class="help">1–99 kare: kare başına 3 USD. 100 ve üzeri: kare başına 2 USD.</p>
+<button id="submit" onclick="createOrder()" style="width:100%">Sipariş oluştur</button>
+<p id="message"></p>
+</section>
 
-<div class="card" id="result">
+<section class="card" id="result">
 <h3>Sipariş bilgileri</h3>
 <p id="order"></p>
 <p id="amount"></p>
 <p id="expiry"></p>
-<p class="small">Bu aşamada ödeme alınmamıştır. Sipariş oluşturulması, USDT transferinin doğrulandığı anlamına gelmez.</p>
-</div>
-</div>
+<p class="help">Bu aşamada ödeme alınmamıştır. Sipariş oluşturulması, USDT transferinin doğrulandığı anlamına gelmez.</p>
+</section>
+</main>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
+const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
+const CLOUD_NAME="zj8q4si5";
+const UPLOAD_PRESET="pixel_turkiye";
 
-const CLOUD_NAME = "zj8q4si5";
-const UPLOAD_PRESET = "pixel_turkiye";
+const SIZE=1000;
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
+const wrap=document.getElementById("boardWrap");
+let selected=new Set();
+let zoom=8;
+let offsetX=0,offsetY=0;
+let dragging=false,moved=false;
+let startX=0,startY=0,lastX=0,lastY=0;
 
-const squaresInput = document.getElementById("squares");
-
-function getSquares(){
-  const values = squaresInput.value
-    .split(",")
-    .map(x => x.trim())
-    .filter(Boolean)
-    .map(Number);
-
-  if(!values.length) throw new Error("En az bir kare numarası gir.");
-
-  if(values.some(n => !Number.isInteger(n) || n < 1 || n > 1000000)){
-    throw new Error("Kare numaraları 1 ile 1.000.000 arasında olmalı.");
-  }
-
-  const unique = [...new Set(values)];
-
-  if(unique.length !== values.length){
-    throw new Error("Aynı kare numarasını birden fazla girmeyin.");
-  }
-
-  if(unique.length > 100){
-    throw new Error("Şimdilik tek siparişte en fazla 100 kare seçilebilir.");
-  }
-
-  return unique;
+function resize(){
+  const r=wrap.getBoundingClientRect();
+  canvas.width=Math.round(r.width*devicePixelRatio);
+  canvas.height=Math.round(r.height*devicePixelRatio);
+  draw();
 }
-
-function updatePrice(){
-  try{
-    const squares = getSquares();
-    const unit = squares.length >= 100 ? 2 : 3;
-    document.getElementById("count").textContent =
-      "Seçilen kare: " + squares.length;
-    document.getElementById("price").textContent =
-      "Toplam: " + (squares.length * unit) + " USD";
-    document.getElementById("selected").textContent =
-      "Kareler: " + squares.join(", ");
-  }catch(e){
-    document.getElementById("count").textContent = "Seçilen kare: 0";
-    document.getElementById("price").textContent = "Toplam: 0 USD";
-    document.getElementById("selected").textContent = e.message;
-  }
+function viewSize(){
+  return {
+    w:canvas.width/devicePixelRatio,
+    h:canvas.height/devicePixelRatio
+  };
 }
+function draw(){
+  const {w,h}=viewSize();
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#0b1220";
+  ctx.fillRect(0,0,w,h);
 
-squaresInput.addEventListener("input",updatePrice);
+  const cell=zoom;
+  const left=Math.max(0,Math.floor(-offsetX/cell));
+  const top=Math.max(0,Math.floor(-offsetY/cell));
+  const right=Math.min(SIZE,Math.ceil((w-offsetX)/cell));
+  const bottom=Math.min(SIZE,Math.ceil((h-offsetY)/cell));
 
+  for(let y=top;y<bottom;y++){
+    for(let x=left;x<right;x++){
+      const n=y*SIZE+x+1;
+      const px=offsetX+x*cell;
+      const py=offsetY+y*cell;
+      ctx.fillStyle=selected.has(n)?"#22c55e":"#334155";
+      ctx.fillRect(px,py,Math.max(1,cell-0.5),Math.max(1,cell-0.5));
+    }
+  }
+
+  ctx.fillStyle="#fff";
+  ctx.font="12px Arial";
+  ctx.fillText("PIXEL TÜRKİYE • 1000 × 1000",10,18);
+}
+function zoomIn(){zoom=Math.min(30,zoom*1.4);draw()}
+function zoomOut(){zoom=Math.max(2,zoom/1.4);draw()}
+function resetView(){
+  zoom=8;
+  const {w,h}=viewSize();
+  offsetX=(w-SIZE*zoom)/2;
+  offsetY=(h-SIZE*zoom)/2;
+  draw();
+}
+function updateStats(){
+  const count=selected.size;
+  const unit=count>=100?2:3;
+  document.getElementById("count").textContent="Seçilen: "+count+" kare";
+  document.getElementById("price").textContent="Toplam: "+count*unit+" USD";
+  document.getElementById("numbers").textContent=count
+    ?"Kare numaraları: "+[...selected].sort((a,b)=>a-b).join(", ")
+    :"Henüz kare seçilmedi.";
+}
+function toggleAt(clientX,clientY){
+  const r=canvas.getBoundingClientRect();
+  const x=Math.floor((clientX-r.left-offsetX)/zoom);
+  const y=Math.floor((clientY-r.top-offsetY)/zoom);
+  if(x<0||y<0||x>=SIZE||y>=SIZE)return;
+  const n=y*SIZE+x+1;
+  if(selected.has(n))selected.delete(n);
+  else{
+    if(selected.size>=100){
+      alert("Şimdilik tek siparişte en fazla 100 kare seçebilirsiniz.");
+      return;
+    }
+    selected.add(n);
+  }
+  updateStats();
+  draw();
+}
+canvas.addEventListener("pointerdown",e=>{
+  dragging=true;
+  moved=false;
+  startX=e.clientX;
+  startY=e.clientY;
+  lastX=e.clientX;
+  lastY=e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lastX;
+  const dy=e.clientY-lastY;
+  if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>5)moved=true;
+  if(moved){
+    offsetX+=dx;
+    offsetY+=dy;
+    draw();
+  }
+  lastX=e.clientX;
+  lastY=e.clientY;
+});
+canvas.addEventListener("pointerup",e=>{
+  if(!dragging)return;
+  dragging=false;
+  if(!moved)toggleAt(e.clientX,e.clientY);
+});
+canvas.addEventListener("pointercancel",()=>dragging=false);
+
+function clearSelection(){
+  selected.clear();
+  updateStats();
+  draw();
+}
 function jsonp(url){
   return new Promise((resolve,reject)=>{
-    const callback = "pixelCallback_" + Date.now() + "_" +
-      Math.floor(Math.random()*100000);
-
-    const script = document.createElement("script");
-    const timer = setTimeout(()=>{
+    const callback="pixelCallback_"+Date.now()+"_"+Math.floor(Math.random()*100000);
+    const script=document.createElement("script");
+    const timer=setTimeout(()=>{
       cleanup();
-      reject(new Error("Sunucudan cevap alınamadı. Bağlantıyı kontrol edin."));
+      reject(new Error("Sunucudan cevap alınamadı."));
     },30000);
-
     function cleanup(){
       clearTimeout(timer);
       delete window[callback];
       script.remove();
     }
-
-    window[callback] = data=>{
-      cleanup();
-      resolve(data);
-    };
-
-    script.onerror = ()=>{
-      cleanup();
-      reject(new Error("Sunucu bağlantısı başarısız."));
-    };
-
-    script.src = url + "&callback=" + callback;
+    window[callback]=data=>{cleanup();resolve(data)};
+    script.onerror=()=>{cleanup();reject(new Error("Sunucu bağlantısı başarısız."))};
+    script.src=url+"&callback="+callback;
     document.body.appendChild(script);
   });
 }
-
 async function uploadImage(file){
-  if(!file) throw new Error("Reklam görseli seçin.");
-  if(file.size > 5*1024*1024) throw new Error("Görsel 5 MB sınırını aşamaz.");
-
-  const form = new FormData();
+  if(!file)throw new Error("Reklam görseli seçin.");
+  if(file.size>5*1024*1024)throw new Error("Görsel 5 MB sınırını aşamaz.");
+  const form=new FormData();
   form.append("file",file);
   form.append("upload_preset",UPLOAD_PRESET);
-
-  const response = await fetch(
-    "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/image/upload",
-    {method:"POST",body:form}
-  );
-
-  const data = await response.json();
-
-  if(!response.ok || !data.secure_url){
-    throw new Error("Görsel yüklenemedi.");
-  }
-
+  const response=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/upload",{method:"POST",body:form});
+  const data=await response.json();
+  if(!response.ok||!data.secure_url)throw new Error("Görsel yüklenemedi.");
   return data.secure_url;
 }
-
 async function createOrder(){
-  const button = document.getElementById("submit");
-  const message = document.getElementById("message");
-
+  const button=document.getElementById("submit");
+  const message=document.getElementById("message");
   try{
-    button.disabled = true;
-    message.textContent = "Bilgiler kontrol ediliyor...";
-
-    const squares = getSquares();
-    const brand = document.getElementById("brand").value.trim();
-    const title = document.getElementById("title").value.trim();
-    const website = document.getElementById("website").value.trim();
-    const contact = document.getElementById("contact").value.trim();
-    const file = document.getElementById("image").files[0];
-
-    if(!brand || !title || !contact){
-      throw new Error("Marka, başlık ve iletişim alanlarını doldurun.");
-    }
-
-    if(!file) throw new Error("Reklam görseli seçin.");
-
-    message.textContent = "Görsel yükleniyor...";
-    const image = await uploadImage(file);
-
-    message.textContent = "Sipariş oluşturuluyor...";
-
-    const params = new URLSearchParams({
+    button.disabled=true;
+    if(!selected.size)throw new Error("Önce panodan kare seçin.");
+    const brand=document.getElementById("brand").value.trim();
+    const title=document.getElementById("title").value.trim();
+    const website=document.getElementById("website").value.trim();
+    const contact=document.getElementById("contact").value.trim();
+    const file=document.getElementById("image").files[0];
+    if(!brand||!title||!contact)throw new Error("Marka, başlık ve iletişim alanlarını doldurun.");
+    message.textContent="Görsel yükleniyor...";
+    const image=await uploadImage(file);
+    message.textContent="Sipariş oluşturuluyor...";
+    const params=new URLSearchParams({
       action:"create",
-      squares:JSON.stringify(squares),
-      brand:brand,
-      title:title,
-      website:website,
-      contact:contact,
-      image:image
+      squares:JSON.stringify([...selected]),
+      brand,title,website,contact,image
     });
-
-    const result = await jsonp(API + "?" + params.toString());
-
-    if(!result.success){
-      throw new Error(result.message || "Sipariş oluşturulamadı.");
-    }
-
-    document.getElementById("result").style.display = "block";
-    document.getElementById("order").textContent =
-      "Sipariş numarası: " + result.orderId;
-    document.getElementById("amount").textContent =
-      "Beklenen tutar: " + result.expectedUSDT + " USDT";
-    document.getElementById("expiry").textContent =
-      "Rezervasyon bitişi: " + new Date(result.expiresAt).toLocaleString("tr-TR");
-
-    message.textContent =
-      "Sipariş oluşturuldu. Henüz ödeme yapılmadı.";
+    const result=await jsonp(API+"?"+params.toString());
+    if(!result.success)throw new Error(result.message||"Sipariş oluşturulamadı.");
+    document.getElementById("result").style.display="block";
+    document.getElementById("order").textContent="Sipariş numarası: "+result.orderId;
+    document.getElementById("amount").textContent="Beklenen tutar: "+result.expectedUSDT+" USDT";
+    document.getElementById("expiry").textContent="Rezervasyon bitişi: "+new Date(result.expiresAt).toLocaleString("tr-TR");
+    message.textContent="Sipariş oluşturuldu. Henüz ödeme yapılmadı.";
   }catch(error){
-    message.textContent = "HATA: " + error.message;
+    message.textContent="HATA: "+error.message;
   }finally{
-    button.disabled = false;
+    button.disabled=false;
   }
 }
 
-updatePrice();
+window.addEventListener("resize",resize);
+resize();
+resetView();
+updateStats();
 </script>
 </body>
 </html>
