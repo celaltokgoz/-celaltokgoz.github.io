@@ -1,157 +1,265 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIXEL TÜRKİYE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:16px 10px}
-h1{color:#38bdf8;margin:10px 0}
-p{color:#cbd5e1}
-.panel{max-width:700px;margin:18px auto;background:#1e293b;padding:18px;border-radius:14px}
-.board-wrap{width:100%;overflow:auto;background:#0b1220;padding:10px;border-radius:10px}
-#board{display:grid;grid-template-columns:repeat(100,8px);gap:1px;width:max-content;margin:auto}
-.pixel{width:8px;height:8px;background:#334155;border:0;padding:0;cursor:pointer}
-.pixel.selected{background:#22c55e}
-.pixel.sold{background:#64748b;cursor:not-allowed}
-.pixel.reserved{background:#eab308;cursor:not-allowed}
-input{width:100%;padding:12px;margin:6px 0;border:1px solid #475569;border-radius:8px;background:#0f172a;color:white}
-button{padding:12px 18px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;cursor:pointer;margin:6px}
-button:disabled{opacity:.5}
+body{margin:0;padding:14px 10px;background:#101827;color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{color:#38bdf8;margin:12px 0}
+p{color:#cbd5e1;line-height:1.5}
+.panel{max-width:760px;margin:16px auto;background:#1e293b;padding:16px;border-radius:14px}
+input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
+button{padding:12px 16px;margin:5px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45}
+.green{background:#16a34a}
+.orange{background:#b45309}
+#board{width:100%;max-width:650px;height:auto;background:#0b1220;border:1px solid #475569;border-radius:8px;touch-action:pan-y}
+#message{font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 #preview{max-width:180px;max-height:180px;display:none;margin:10px auto;border-radius:8px}
-#message{font-weight:bold;line-height:1.6}
 .small{font-size:12px;color:#94a3b8}
+.payment{display:none;background:#0f172a;padding:14px;border-radius:10px;margin-top:14px;text-align:left}
+.wallet{overflow-wrap:anywhere;color:#7dd3fc;font-size:13px}
+.amount{font-size:25px;color:#4ade80;font-weight:bold;text-align:center}
+#txid{overflow-wrap:anywhere;font-size:12px}
 </style>
 </head>
 <body>
 
 <h1>PIXEL TÜRKİYE</h1>
-<p>Reklamını seç, markanı milyonlara göster.</p>
+<p>Reklamını seç. Markanı milyonlara göster.</p>
 
 <div class="panel">
-<h3>Reklam Panosu</h3>
-<p>Bir kare seçebilirsin. Yeşil renk seçtiğin kareyi gösterir.</p>
-<div class="board-wrap">
-<div id="board"></div>
-</div>
-<p id="selected">Henüz kare seçilmedi.</p>
+<h3>1. Reklam panosu</h3>
+<p>1.000.000 karelik reklam alanı. Yeşil kare seçimini, gri kare satılmış alanları gösterir.</p>
+<canvas id="board" width="1000" height="1000"></canvas>
+<p class="small">Panoya dokunarak yaklaşık konum seçebilir veya kare numarasını aşağıya yazabilirsin.</p>
+<input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarası (1 - 1000000)">
+<button type="button" id="selectButton">Kareyi seç</button>
+<p id="selectedInfo">Henüz kare seçilmedi.</p>
+<p id="priceInfo">Kare fiyatı: 3 USDT</p>
 </div>
 
 <div class="panel">
-<h3>Reklam Başvurusu</h3>
+<h3>2. Reklam bilgileri</h3>
 <form id="adForm">
-<input id="brand" placeholder="Marka / Firma adı" required>
-<input id="title" placeholder="Reklam başlığı" required>
+<input id="brand" maxlength="100" placeholder="Marka / Firma adı" required>
+<input id="title" maxlength="150" placeholder="Reklam başlığı" required>
 <input id="website" type="url" placeholder="Web sitesi (isteğe bağlı)">
-<input id="contact" placeholder="E-posta veya telefon" required>
-<label for="image">Reklam görseli (JPG, PNG veya WEBP - en fazla 5 MB)</label>
+<input id="contact" maxlength="200" placeholder="E-posta veya telefon" required>
+<p class="small">Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.</p>
 <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required>
-<img id="preview">
-<p id="price">Seçilen kare: Yok</p>
-<button id="submit" type="submit">Reklam Başvurusu Oluştur</button>
+<img id="preview" alt="Reklam görseli">
+<button type="submit" id="orderButton">Sipariş oluştur</button>
 </form>
-<p id="message"></p>
-<p class="small">Reklamınız yönetici onayından sonra yayınlanacaktır.</p>
+</div>
+
+<div class="panel" id="paymentPanel" style="display:none">
+<h3>3. USDT ödeme</h3>
+<p>Siparişin oluşturuldu. Ödemeyi aşağıdaki bilgilerle tamamla.</p>
+<div class="payment" style="display:block">
+<p class="small">ÖDENECEK TUTAR</p>
+<div class="amount" id="amount">0 USDT</div>
+<p><b>Ağ:</b> TRON (TRC20)</p>
+<p><b>Alıcı cüzdan:</b></p>
+<div class="wallet" id="wallet"></div>
+<button type="button" id="copyWallet">Cüzdan adresini kopyala</button>
+<p><b>Sipariş numarası:</b></p>
+<div id="orderId" class="small"></div>
+<p><b>Ödeme süresi:</b> 15 dakika</p>
+<p id="countdown" class="small"></p>
+<hr>
+<p><b>Cüzdan bağlantısı</b></p>
+<p class="small">TronLink yüklü olmalı. Cüzdanın TRON Mainnet üzerinde olmalı.</p>
+<button type="button" id="connectPay" class="green">TronLink bağla ve USDT öde</button>
+<p id="paymentMessage"></p>
+<p id="txid"></p>
+<p class="small">Ödeme blokzincirinde doğrulandıktan sonra reklam yönetici onayına gönderilir.</p>
+</div>
+</div>
+
+<div class="panel">
+<h3>Sipariş durumu</h3>
+<p id="statusMessage">Henüz sipariş oluşturulmadı.</p>
 </div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
-const CLOUD="https://api.cloudinary.com/v1_1/zj8q4si5/image/upload";
-const PRESET="pixel_turkiye";
+"use strict";
 
-const board=document.getElementById("board");
-const selectedText=document.getElementById("selected");
-const priceText=document.getElementById("price");
-const message=document.getElementById("message");
-const submit=document.getElementById("submit");
+const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
+const CLOUDINARY_URL="https://api.cloudinary.com/v1_1/zj8q4si5/image/upload";
+const CLOUDINARY_PRESET="pixel_turkiye";
+const RECEIVER="TXFEw72jL7j2sTsUGMvw1YsYDf1ygzbcZ1";
+const CONTRACT="TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+
+const canvas=document.getElementById("board");
+const ctx=canvas.getContext("2d");
 
 let selectedSquare=null;
-let selectedPixel=null;
 let occupied={};
+let currentOrder=null;
+let countdownTimer=null;
+let statusTimer=null;
+let jsonpCounter=0;
+let paymentStarted=false;
 
-function squareNumber(row,col){
- return (row-1)*1000+col;
+function jsonp(params){
+ return new Promise((resolve,reject)=>{
+  const callback="pixelCallback"+(++jsonpCounter);
+  const script=document.createElement("script");
+  const query=new URLSearchParams({...params,callback});
+  let finished=false;
+
+  const timer=setTimeout(()=>{
+   finish();
+   reject(new Error("Sunucudan yanıt alınamadı. Tekrar deneyin."));
+  },25000);
+
+  function finish(){
+   if(finished)return;
+   finished=true;
+   clearTimeout(timer);
+   delete window[callback];
+   script.remove();
+  }
+
+  window[callback]=(data)=>{
+   finish();
+   if(!data||data.ok===false){
+    reject(new Error(data?.error||"İşlem başarısız."));
+   }else{
+    resolve(data);
+   }
+  };
+
+  script.onerror=()=>{
+   finish();
+   reject(new Error("Sunucu bağlantı hatası."));
+  };
+
+  script.src=API+"?"+query.toString();
+  document.body.appendChild(script);
+ });
 }
 
-function makeBoard(){
- const fragment=document.createDocumentFragment();
- for(let row=1;row<=1000;row++){
-  for(let col=1;col<=1000;col++){
-   const pixel=document.createElement("button");
-   pixel.className="pixel";
-   pixel.type="button";
-   pixel.title="Kare "+squareNumber(row,col);
-   pixel.dataset.row=row;
-   pixel.dataset.col=col;
-   pixel.addEventListener("click",()=>selectPixel(pixel));
-   fragment.appendChild(pixel);
+function drawBoard(){
+ ctx.fillStyle="#0b1220";
+ ctx.fillRect(0,0,1000,1000);
+
+ Object.keys(occupied).forEach(key=>{
+  const n=Number(key);
+  const row=Math.floor((n-1)/1000);
+  const col=(n-1)%1000;
+  ctx.fillStyle=occupied[key]==="PAID"?"#64748b":"#eab308";
+  ctx.fillRect(col,row,1,1);
+ });
+
+ if(selectedSquare){
+  const row=Math.floor((selectedSquare-1)/1000);
+  const col=(selectedSquare-1)%1000;
+  ctx.fillStyle="#22c55e";
+  ctx.fillRect(col,row,1,1);
+ }
+
+ ctx.strokeStyle="rgba(148,163,184,.22)";
+ ctx.lineWidth=1;
+
+ for(let i=0;i<=1000;i+=100){
+  ctx.beginPath();
+  ctx.moveTo(i,0);
+  ctx.lineTo(i,1000);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0,i);
+  ctx.lineTo(1000,i);
+  ctx.stroke();
+ }
+}
+
+function updateSelection(){
+ const info=document.getElementById("selectedInfo");
+ const price=document.getElementById("priceInfo");
+
+ if(!selectedSquare){
+  info.textContent="Henüz kare seçilmedi.";
+  price.textContent="Kare fiyatı: 3 USDT";
+ }else{
+  const row=Math.ceil(selectedSquare/1000);
+  const col=((selectedSquare-1)%1000)+1;
+  info.textContent="Seçilen kare: "+selectedSquare+
+   " | Satır: "+row+" | Sütun: "+col;
+  price.textContent="Toplam: 3 USDT";
+ }
+ drawBoard();
+}
+
+function chooseSquare(n){
+ if(!Number.isInteger(n)||n<1||n>1000000){
+  alert("1 ile 1.000.000 arasında bir kare numarası gir.");
+  return;
+ }
+
+ if(occupied[n]){
+  alert(occupied[n]==="PAID"?
+   "Bu kare satılmış.":"Bu kare şu anda rezerve.");
+  return;
+ }
+
+ selectedSquare=n;
+ document.getElementById("squareNumber").value=n;
+ updateSelection();
+}
+
+document.getElementById("selectButton").addEventListener("click",()=>{
+ chooseSquare(Number(document.getElementById("squareNumber").value));
+});
+
+canvas.addEventListener("click",e=>{
+ const rect=canvas.getBoundingClientRect();
+ const col=Math.min(999,Math.max(0,Math.floor((e.clientX-rect.left)/rect.width*1000)));
+ const row=Math.min(999,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*1000)));
+ chooseSquare(row*1000+col+1);
+});
+
+async function loadSquares(){
+ const jobs=[];
+ for(let start=1;start<=1000000;start+=100000){
+  const ranges=[];
+  for(let n=start;n<start+100000;n+=1000){
+   ranges.push(n+"-"+Math.min(n+999,start+99999));
+  }
+  jobs.push(ranges.join(","));
+ }
+
+ for(const ranges of jobs){
+  try{
+   const result=await jsonp({
+    action:"squares",
+    ranges:ranges
+   });
+   Object.assign(occupied,result.squares||{});
+   drawBoard();
+  }catch(err){
+   console.log("Kare durumu yüklenemedi:",err.message);
   }
  }
- board.appendChild(fragment);
-}
-
-function selectPixel(pixel){
- if(pixel.classList.contains("sold")||pixel.classList.contains("reserved")){
-  message.textContent="Bu kare şu anda seçilemiyor.";
-  return;
- }
- if(selectedPixel)selectedPixel.classList.remove("selected");
- if(selectedPixel===pixel){
-  selectedPixel=null;
-  selectedSquare=null;
-  selectedText.textContent="Henüz kare seçilmedi.";
-  priceText.textContent="Seçilen kare: Yok";
-  return;
- }
- selectedPixel=pixel;
- pixel.classList.add("selected");
- const row=Number(pixel.dataset.row);
- const col=Number(pixel.dataset.col);
- selectedSquare=squareNumber(row,col);
- selectedText.textContent="Seçilen kare: "+selectedSquare+" | Satır: "+row+" | Sütun: "+col;
- priceText.textContent="Kare ücreti: 3 USDT";
- message.textContent="";
-}
-
-function loadSquares(){
- const callback="pixelSquaresCallback";
- window[callback]=function(data){
-  if(!data)return;
-  const list=data.squares||data;
-  if(!Array.isArray(list))return;
-  list.forEach(item=>{
-   const row=Number(item.row);
-   const col=Number(item.col);
-   if(!row||!col)return;
-   const index=(row-1)*1000+(col-1);
-   const pixel=board.children[index];
-   if(!pixel)return;
-   const status=String(item.status||"").toUpperCase();
-   if(status.includes("PAID")||status.includes("ONAY")){
-    pixel.classList.add("sold");
-   }else if(status.includes("RESERVED")||status.includes("BEKLİYOR")){
-    pixel.classList.add("reserved");
-   }
-  });
-  delete window[callback];
- };
- const script=document.createElement("script");
- script.src=API+"?action=squares&callback="+callback;
- script.onerror=()=>{delete window[callback];};
- document.body.appendChild(script);
 }
 
 document.getElementById("image").addEventListener("change",function(){
  const file=this.files[0];
  const preview=document.getElementById("preview");
+
  if(!file)return;
+
  if(file.size>5*1024*1024){
-  message.textContent="Görsel 5 MB sınırını aşamaz.";
+  alert("Görsel en fazla 5 MB olabilir.");
   this.value="";
   preview.style.display="none";
   return;
  }
+
  preview.src=URL.createObjectURL(file);
  preview.style.display="block";
 });
@@ -159,81 +267,258 @@ document.getElementById("image").addEventListener("change",function(){
 async function uploadImage(file){
  const data=new FormData();
  data.append("file",file);
- data.append("upload_preset",PRESET);
- const response=await fetch(CLOUD,{method:"POST",body:data});
+ data.append("upload_preset",CLOUDINARY_PRESET);
+
+ const response=await fetch(CLOUDINARY_URL,{
+  method:"POST",
+  body:data
+ });
+
  const result=await response.json();
+
  if(!response.ok||!result.secure_url){
   throw new Error("Görsel yüklenemedi.");
  }
+
  return result.secure_url;
 }
 
-document.getElementById("adForm").addEventListener("submit",async function(e){
+document.getElementById("adForm").addEventListener("submit",async e=>{
  e.preventDefault();
- message.textContent="";
+
  if(!selectedSquare){
-  message.textContent="Lütfen önce bir kare seçin.";
+  alert("Önce bir kare seçmelisin.");
   return;
  }
+
+ if(occupied[selectedSquare]){
+  alert("Seçilen kare artık müsait değil. Başka kare seç.");
+  return;
+ }
+
  const file=document.getElementById("image").files[0];
+
  if(!file){
-  message.textContent="Lütfen reklam görselinizi seçin.";
+  alert("Reklam görseli seçmelisin.");
   return;
  }
+
  if(file.size>5*1024*1024){
-  message.textContent="Görsel en fazla 5 MB olabilir.";
+  alert("Görsel en fazla 5 MB olabilir.");
   return;
  }
- const website=document.getElementById("website").value.trim();
- if(website&&!/^https?:\/\//i.test(website)){
-  message.textContent="Web sitesi http:// veya https:// ile başlamalıdır.";
-  return;
- }
- submit.disabled=true;
- submit.textContent="İşlem yapılıyor...";
+
+ const button=document.getElementById("orderButton");
+ button.disabled=true;
+ button.textContent="Sipariş hazırlanıyor...";
+
  try{
-  message.textContent="Görsel yükleniyor...";
-  const imageUrl=await uploadImage(file);
-  const row=Number(selectedPixel.dataset.row);
-  const col=Number(selectedPixel.dataset.col);
-  const payload={
-   square:selectedSquare,
-   row:row,
-   col:col,
+  document.getElementById("statusMessage").textContent="Görsel yükleniyor...";
+  const image=await uploadImage(file);
+
+  const data={
+   action:"create",
+   squares:String(selectedSquare),
    brand:document.getElementById("brand").value.trim(),
    title:document.getElementById("title").value.trim(),
-   website:website,
+   website:document.getElementById("website").value.trim(),
    contact:document.getElementById("contact").value.trim(),
-   image:imageUrl
+   image:image
   };
-  message.textContent="Başvuru gönderiliyor...";
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify(payload)
-  });
-  const result=await response.json();
-  if(!response.ok||result.success===false||result.error){
-   throw new Error(result.message||result.error||"Başvuru oluşturulamadı.");
+
+  document.getElementById("statusMessage").textContent="Sipariş oluşturuluyor...";
+  const order=await jsonp(data);
+
+  if(!order.orderId||!order.amount||!order.wallet){
+   throw new Error("Sipariş yanıtı eksik geldi.");
   }
-  message.textContent="Reklam talebiniz alınmıştır. Görseliniz yönetici onayından sonra yayınlanacaktır.";
-  document.getElementById("adForm").reset();
-  document.getElementById("preview").style.display="none";
-  selectedPixel.classList.remove("selected");
-  selectedPixel.classList.add("reserved");
-  selectedPixel=null;
-  selectedSquare=null;
-  selectedText.textContent="Henüz kare seçilmedi.";
-  priceText.textContent="Seçilen kare: Yok";
- }catch(error){
-  message.textContent="Hata: "+error.message;
+
+  currentOrder=order;
+  showOrder(order);
+
+ }catch(err){
+  document.getElementById("statusMessage").textContent="Hata: "+err.message;
  }finally{
-  submit.disabled=false;
-  submit.textContent="Reklam Başvurusu Oluştur";
+  button.disabled=false;
+  button.textContent="Sipariş oluştur";
  }
 });
 
-makeBoard();
+function showOrder(order){
+ document.getElementById("paymentPanel").style.display="block";
+ document.getElementById("amount").textContent=order.amount+" USDT";
+ document.getElementById("wallet").textContent=order.wallet;
+ document.getElementById("orderId").textContent=order.orderId;
+ document.getElementById("paymentMessage").textContent="Ödeme bekleniyor.";
+ document.getElementById("statusMessage").textContent="Sipariş oluşturuldu. Ödeme bekleniyor.";
+
+ document.getElementById("paymentPanel").scrollIntoView({behavior:"smooth"});
+ startCountdown(order.expiresAt);
+ startStatusCheck();
+}
+
+function startCountdown(expiry){
+ if(countdownTimer)clearInterval(countdownTimer);
+
+ function tick(){
+  const remaining=new Date(expiry).getTime()-Date.now();
+
+  if(remaining<=0){
+   document.getElementById("countdown").textContent="Ödeme süresi doldu. Yeni sipariş oluşturmalısın.";
+   document.getElementById("connectPay").disabled=true;
+   clearInterval(countdownTimer);
+   return;
+  }
+
+  const minutes=Math.floor(remaining/60000);
+  const seconds=Math.floor((remaining%60000)/1000);
+
+  document.getElementById("countdown").textContent=
+   "Kalan süre: "+minutes+":"+String(seconds).padStart(2,"0");
+ }
+
+ tick();
+ countdownTimer=setInterval(tick,1000);
+}
+
+function startStatusCheck(){
+ if(statusTimer)clearInterval(statusTimer);
+
+ statusTimer=setInterval(async()=>{
+  if(!currentOrder)return;
+
+  try{
+   const result=await jsonp({
+    action:"status",
+    orderId:currentOrder.orderId
+   });
+
+   const status=result.status;
+
+   if(status==="ÖDEME ALINDI"){
+    document.getElementById("statusMessage").textContent=
+     "Ödeme alındı. Reklam yönetici onayını bekliyor.";
+    document.getElementById("paymentMessage").textContent=
+     "Ödeme blokzincirinde doğrulandı.";
+    document.getElementById("connectPay").disabled=true;
+    clearInterval(statusTimer);
+   }
+
+   if(status==="SÜRESİ DOLDU"){
+    document.getElementById("statusMessage").textContent=
+     "Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
+    document.getElementById("paymentMessage").textContent=
+     "Siparişin ödeme süresi sona erdi.";
+    document.getElementById("connectPay").disabled=true;
+    clearInterval(statusTimer);
+   }
+
+  }catch(err){
+   console.log(err.message);
+  }
+ },10000);
+}
+
+function amountToMicro(amount){
+ const parts=String(amount).split(".");
+ const whole=parts[0]||"0";
+ const fraction=(parts[1]||"").padEnd(6,"0").slice(0,6);
+ return whole+fraction;
+}
+
+async function connectAndPay(){
+ if(!currentOrder){
+  alert("Önce sipariş oluşturmalısın.");
+  return;
+ }
+
+ if(paymentStarted)return;
+
+ if(Date.now()>new Date(currentOrder.expiresAt).getTime()){
+  alert("Siparişin ödeme süresi dolmuş.");
+  return;
+ }
+
+ const button=document.getElementById("connectPay");
+ const paymentMessage=document.getElementById("paymentMessage");
+
+ try{
+  if(!window.tronLink){
+   throw new Error("TronLink bulunamadı. TronLink uygulamasını yükleyip bu siteyi TronLink içinden aç.");
+  }
+
+  button.disabled=true;
+  paymentMessage.textContent="TronLink bağlantısı isteniyor...";
+
+  await window.tronLink.request({
+   method:"tron_requestAccounts"
+  });
+
+  const tronWeb=window.tronWeb;
+
+  if(!tronWeb||!tronWeb.ready){
+   throw new Error("TronLink cüzdanı hazır değil. Cüzdanı açıp tekrar dene.");
+  }
+
+  const account=tronWeb.defaultAddress.base58;
+
+  if(!account){
+   throw new Error("Cüzdan adresi okunamadı.");
+  }
+
+  const micro=amountToMicro(currentOrder.amount);
+
+  paymentMessage.textContent=
+   "Cüzdan: "+account+"\nUSDT transfer onayı bekleniyor...";
+
+  const contract=await tronWeb.contract().at(CONTRACT);
+
+  paymentStarted=true;
+
+  const txid=await contract.transfer(
+   currentOrder.wallet,
+   micro
+  ).send({
+   feeLimit:100000000,
+   callValue:0
+  });
+
+  document.getElementById("txid").textContent=
+   "İşlem kimliği: "+String(txid);
+
+  paymentMessage.textContent=
+   "Transfer cüzdan tarafından gönderildi. Blokzincir doğrulaması bekleniyor.";
+
+  document.getElementById("statusMessage").textContent=
+   "Transfer gönderildi. Ödeme doğrulaması bekleniyor.";
+
+  button.textContent="Transfer gönderildi";
+  button.disabled=true;
+
+ }catch(err){
+  paymentStarted=false;
+  button.disabled=false;
+  paymentMessage.textContent="İşlem tamamlanamadı: "+
+   (err.message||String(err));
+ }
+}
+
+document.getElementById("connectPay")
+ .addEventListener("click",connectAndPay);
+
+document.getElementById("copyWallet")
+ .addEventListener("click",async()=>{
+  try{
+   await navigator.clipboard.writeText(currentOrder.wallet);
+   document.getElementById("paymentMessage").textContent=
+    "Cüzdan adresi kopyalandı.";
+  }catch(err){
+   document.getElementById("paymentMessage").textContent=
+    "Adres: "+currentOrder.wallet;
+  }
+ });
+
+drawBoard();
 loadSquares();
 </script>
 </body>
