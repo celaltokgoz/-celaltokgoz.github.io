@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -22,53 +23,68 @@ button:disabled{opacity:.5}
 .request input{width:100%;padding:12px;border-radius:6px;border:1px solid #aab5c4;font-size:16px}
 .request button{width:100%;margin-top:20px}
 #preview{display:none;max-width:100%;max-height:220px;margin:12px auto;border-radius:8px}
+.small{font-size:13px;color:#c5cfdd}
 </style>
 </head>
 <body>
+
 <h1>PIXEL TÜRKİYE</h1>
 <p>İnternette kendi yerini al!</p>
 <h3>1.000.000 KARELİK REKLAM PANOSU</h3>
-<p>İstediğin kareyi seç. Her kare bağımsız olarak kiralanır.</p>
+<p>İstediğin kadar kare seç. Her kare bağımsız olarak kiralanır.</p>
+
 <div id="board"><canvas id="canvas"></canvas></div>
+
 <div>
 <button onclick="zoom(1.3)">Yakınlaştır +</button>
-<button onclick="zoom(0.77)">Uzaklaştır −</button>
+<button onclick="zoom(.77)">Uzaklaştır −</button>
 <button onclick="resetView()">Panoyu Sıfırla</button>
+<button onclick="clearSelection()">Seçimi Temizle</button>
 </div>
+
 <p id="info">Seçilen toplam kare: 0</p>
 <p id="price">Toplam tutar: 0 USD</p>
-<p>Her kare 1 USD'dir.</p>
+<p id="priceInfo">1–99 kare: 3 USD / kare. 100 ve üzeri: 2 USD / kare.</p>
+<p class="small">Seçmek veya seçimi kaldırmak için kareye dokunun.</p>
+
 <section class="request">
 <h2>REKLAM BİLGİLERİ</h2>
-<p>Panodan bir kare seçin ve reklam bilgilerinizi doldurun. Reklam görselinizi de yükleyin.</p>
+<p>Seçtiğiniz kareler tek başvuruda değerlendirilir.</p>
+
 <label for="brand">Firma / Marka adı</label>
-<input id="brand" type="text" placeholder="Firma veya marka adınız" required>
+<input id="brand" type="text" placeholder="Firma veya marka adınız">
+
 <label for="adtitle">Reklam başlığı</label>
-<input id="adtitle" type="text" placeholder="Reklamınızın başlığı" required>
+<input id="adtitle" type="text" placeholder="Reklamınızın başlığı">
+
 <label for="website">İnternet sitesi bağlantısı</label>
 <input id="website" type="url" placeholder="https://ornek.com">
+
 <label for="contact">İletişim bilgisi</label>
-<input id="contact" type="text" placeholder="Telefon veya e-posta" required>
+<input id="contact" type="text" placeholder="Telefon veya e-posta">
+
 <label for="adimage">Reklam görselinizi yükleyin (JPG, PNG veya WEBP - en fazla 5 MB)</label>
 <input id="adimage" type="file" accept="image/jpeg,image/png,image/webp">
 <img id="preview" alt="Reklam görseli önizlemesi">
-<button id="sendButton" onclick="sendRequest()">KAREMİ KİRALA – TALEP GÖNDER</button>
+
+<button id="sendButton" onclick="sendRequest()">TEK BAŞVURU GÖNDER</button>
 <p id="status"></p>
 </section>
+
 <section class="guide">
 <h2>NASIL KARE KİRALANIR?</h2>
 <ol>
-<li>Reklam panosu üzerinde istediğiniz kareye dokunun.</li>
-<li>Aynı anda yalnızca bir kare seçebilirsiniz.</li>
-<li>Her karenin kiralama bedeli 1 USD'dir.</li>
+<li>Panoda istediğiniz kareleri seçin.</li>
+<li>Seçtiğiniz karelerin toplam ücretini kontrol edin.</li>
 <li>Firma ve reklam bilgilerinizi doldurun.</li>
 <li>Reklam görselinizi yükleyin.</li>
-<li>Talep gönder düğmesine basın.</li>
-<li>Talebiniz bize e-posta ile ulaşır. Ödeme ve reklam yerleştirme için sizinle iletişime geçilir.</li>
+<li>Tek başvuru gönderin.</li>
+<li>Seçtiğiniz kareler yönetim tablosuna ayrı ayrı kaydedilir.</li>
 <li>Yalnızca yönetici tarafından onaylanan reklamlar yayınlanır.</li>
 </ol>
 <p style="color:#e8bd55;text-align:center;font-weight:bold">Her kare bağımsız bir reklam alanıdır.</p>
 </section>
+
 <script>
 const board=document.getElementById("board");
 const canvas=document.getElementById("canvas");
@@ -79,27 +95,46 @@ const statusText=document.getElementById("status");
 const sendButton=document.getElementById("sendButton");
 const imageInput=document.getElementById("adimage");
 const preview=document.getElementById("preview");
+
 const TOTAL=1000;
 const ACCESS_KEY="da29cf76-eaf0-4d78-9af0-63f813c221a3";
 const CLOUD_NAME="zj8q4si5";
 const UPLOAD_PRESET="pixel_turkiye";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
-let selected=null;
+
+let selected=new Set();
 let approvedAds=[];
 let adImages={};
 let cellSize=12;
-let offsetX=20;
-let offsetY=20;
-let dragging=false;
-let moved=false;
+let offsetX=20,offsetY=20;
+let dragging=false,moved=false;
 let startX=0,startY=0,lastX=0,lastY=0;
+
 function validWebsite(value){
  try{
   const u=new URL(value);
   return u.protocol==="http:"||u.protocol==="https:";
  }catch(e){return false;}
 }
-/* ONAYLI REKLAMLARI GOOGLE TABLOSUNDAN AL */
+
+function getPricePerSquare(){
+ return selected.size>=100?2:3;
+}
+
+function updateInfo(){
+ const count=selected.size;
+ const total=count*getPricePerSquare();
+ info.textContent="Seçilen toplam kare: "+count.toLocaleString("tr-TR");
+ price.textContent="Toplam tutar: "+total.toLocaleString("en-US")+" USD";
+}
+
+function clearSelection(){
+ selected.clear();
+ updateInfo();
+ draw();
+ statusText.textContent="Seçim temizlendi.";
+}
+
 function loadApprovedAds(){
  const callbackName="pixelAdsCallback";
  window[callbackName]=function(data){
@@ -107,8 +142,7 @@ function loadApprovedAds(){
   adImages={};
   approvedAds.forEach(ad=>{
    const square=Number(ad.square);
-   if(!Number.isInteger(square)||square<1||square>TOTAL*TOTAL)return;
-   if(!ad.image)return;
+   if(!Number.isInteger(square)||square<1||square>1000000||!ad.image)return;
    const img=new Image();
    img.onload=draw;
    img.src=ad.image;
@@ -124,6 +158,7 @@ function loadApprovedAds(){
  script.onerror=()=>console.error("Reklam listesi yüklenemedi.");
  document.body.appendChild(script);
 }
+
 function getAd(square){
  return approvedAds.find(ad=>
   Number(ad.square)===square&&
@@ -131,6 +166,7 @@ function getAd(square){
   adImages[square]?.naturalWidth
  );
 }
+
 imageInput.addEventListener("change",()=>{
  const file=imageInput.files[0];
  if(!file){
@@ -153,6 +189,7 @@ imageInput.addEventListener("change",()=>{
  preview.style.display="block";
  statusText.textContent="Görsel seçildi.";
 });
+
 function resize(){
  const rect=board.getBoundingClientRect();
  const dpr=window.devicePixelRatio||1;
@@ -161,15 +198,18 @@ function resize(){
  ctx.setTransform(dpr,0,0,dpr,0,0);
  draw();
 }
+
 function draw(){
  const w=board.clientWidth,h=board.clientHeight;
  ctx.clearRect(0,0,w,h);
  ctx.fillStyle="#26364b";
  ctx.fillRect(0,0,w,h);
+
  const firstCol=Math.max(0,Math.floor(-offsetX/cellSize));
  const firstRow=Math.max(0,Math.floor(-offsetY/cellSize));
  const lastCol=Math.min(TOTAL,Math.ceil((w-offsetX)/cellSize));
  const lastRow=Math.min(TOTAL,Math.ceil((h-offsetY)/cellSize));
+
  for(let y=firstRow;y<lastRow;y++){
   for(let x=firstCol;x<lastCol;x++){
    const key=y*TOTAL+x;
@@ -177,11 +217,14 @@ function draw(){
    const px=offsetX+x*cellSize;
    const py=offsetY+y*cellSize;
    const ad=getAd(square);
+
    if(ad)ctx.drawImage(adImages[square],px,py,cellSize,cellSize);
-   if(selected===key){
-    ctx.fillStyle="rgba(232,189,85,0.55)";
+
+   if(selected.has(key)){
+    ctx.fillStyle="rgba(232,189,85,0.65)";
     ctx.fillRect(px,py,cellSize,cellSize);
    }
+
    if(cellSize>=5){
     ctx.strokeStyle="#52647a";
     ctx.lineWidth=.5;
@@ -190,10 +233,7 @@ function draw(){
   }
  }
 }
-function updateInfo(){
- info.textContent="Seçilen toplam kare: "+(selected===null?0:1);
- price.textContent="Toplam tutar: "+(selected===null?0:1)+" USD";
-}
+
 function zoom(factor){
  const cx=board.clientWidth/2,cy=board.clientHeight/2;
  const wx=(cx-offsetX)/cellSize;
@@ -203,96 +243,155 @@ function zoom(factor){
  offsetY=cy-wy*cellSize;
  draw();
 }
+
 function resetView(){
- cellSize=12;offsetX=20;offsetY=20;draw();
+ cellSize=12;
+ offsetX=20;
+ offsetY=20;
+ draw();
 }
+
 function position(e){
  const r=canvas.getBoundingClientRect();
  return{x:e.clientX-r.left,y:e.clientY-r.top};
 }
+
 canvas.addEventListener("pointerdown",e=>{
- dragging=true;moved=false;
+ dragging=true;
+ moved=false;
  const p=position(e);
- startX=lastX=p.x;startY=lastY=p.y;
+ startX=lastX=p.x;
+ startY=lastY=p.y;
  canvas.setPointerCapture(e.pointerId);
 });
+
 canvas.addEventListener("pointermove",e=>{
  if(!dragging)return;
  const p=position(e);
  const dx=p.x-lastX,dy=p.y-lastY;
  if(Math.abs(p.x-startX)+Math.abs(p.y-startY)>5)moved=true;
- if(moved){offsetX+=dx;offsetY+=dy;draw();}
- lastX=p.x;lastY=p.y;
+ if(moved){
+  offsetX+=dx;
+  offsetY+=dy;
+  draw();
+ }
+ lastX=p.x;
+ lastY=p.y;
 });
+
 canvas.addEventListener("pointerup",e=>{
  if(!dragging)return;
  dragging=false;
+
  if(!moved){
   const p=position(e);
   const x=Math.floor((p.x-offsetX)/cellSize);
   const y=Math.floor((p.y-offsetY)/cellSize);
+
   if(x>=0&&x<TOTAL&&y>=0&&y<TOTAL){
    const key=y*TOTAL+x;
    const square=key+1;
    const ad=getAd(square);
+
    if(ad&&validWebsite(ad.website)){
     window.open(ad.website,"_blank","noopener,noreferrer");
     return;
    }
-   selected=selected===key?null:key;
+
+   if(selected.has(key)){
+    selected.delete(key);
+   }else{
+    selected.add(key);
+   }
+
    updateInfo();
    draw();
    statusText.textContent="";
   }
  }
 });
+
 canvas.addEventListener("pointercancel",()=>{dragging=false;});
+
 async function sendRequest(){
- if(selected===null){
-  statusText.textContent="Önce bir kare seçin.";
+ if(selected.size===0){
+  statusText.textContent="Önce istediğiniz kareleri seçin.";
   return;
  }
+
  const brand=document.getElementById("brand").value.trim();
  const adtitle=document.getElementById("adtitle").value.trim();
  const website=document.getElementById("website").value.trim();
  const contact=document.getElementById("contact").value.trim();
  const file=imageInput.files[0];
+
  if(!brand||!adtitle||!contact){
   statusText.textContent="Firma adı, reklam başlığı ve iletişim bilgisi zorunludur.";
   return;
  }
+
  if(!file){
   statusText.textContent="Lütfen reklam görselinizi yükleyin.";
   return;
  }
+
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
   statusText.textContent="Görsel JPG, PNG veya WEBP olmalı ve 5 MB'ı geçmemelidir.";
   return;
  }
+
  if(website&&!validWebsite(website)){
   statusText.textContent="İnternet sitesi bağlantısını kontrol edin.";
   return;
  }
- const key=selected;
- const row=Math.floor(key/TOTAL)+1;
- const col=(key%TOTAL)+1;
- const square=key+1;
+
+ const squares=Array.from(selected).map(key=>key+1).sort((a,b)=>a-b);
+ const count=squares.length;
+ const pricePerSquare=count>=100?2:3;
+ const totalPrice=count*pricePerSquare;
+
  sendButton.disabled=true;
+
  try{
   statusText.textContent="Reklam görseli yükleniyor...";
+
   const uploadData=new FormData();
   uploadData.append("file",file);
   uploadData.append("upload_preset",UPLOAD_PRESET);
+
   const uploadResponse=await fetch(
    "https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/image/upload",
    {method:"POST",body:uploadData}
   );
+
   const uploadResult=await uploadResponse.json();
+
   if(!uploadResponse.ok||!uploadResult.secure_url){
    throw new Error(uploadResult.error?.message||"Görsel yüklenemedi.");
   }
+
   const imageUrl=uploadResult.secure_url;
-  statusText.textContent="Başvuru gönderiliyor...";
+
+  statusText.textContent="Başvuru kaydediliyor...";
+
+  const sheetData={
+   squares:squares,
+   brand:brand,
+   title:adtitle,
+   website:website,
+   contact:contact,
+   image:imageUrl
+  };
+
+  await fetch(SCRIPT_URL,{
+   method:"POST",
+   mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(sheetData)
+  });
+
+  statusText.textContent="E-posta gönderiliyor...";
+
   const mailResponse=await fetch("https://api.web3forms.com/submit",{
    method:"POST",
    headers:{
@@ -301,12 +400,12 @@ async function sendRequest(){
    },
    body:JSON.stringify({
     access_key:ACCESS_KEY,
-    subject:"PIXEL TÜRKİYE - Yeni Kare Reklam Talebi",
+    subject:"PIXEL TÜRKİYE - Toplu Kare Reklam Başvurusu",
     from_name:"PIXEL TÜRKİYE",
-    row:row,
-    col:col,
-    square:square,
-    price:"1 USD",
+    square_numbers:squares.join(", "),
+    total_squares:count,
+    price_per_square:pricePerSquare+" USD",
+    total_price:totalPrice+" USD",
     brand:brand,
     advertisement_title:adtitle,
     website:website||"Belirtilmedi",
@@ -314,42 +413,35 @@ async function sendRequest(){
     advertisement_image:imageUrl
    })
   });
+
   const mailResult=await mailResponse.json();
+
   if(!mailResponse.ok||mailResult.success!==true){
    throw new Error(mailResult.message||"E-posta gönderilemedi.");
   }
-  /* BAŞVURUYU GOOGLE YÖNETİM TABLOSUNA GÖNDER */
-  const sheetData={
-   square:square,
-   row:row,
-   col:col,
-   brand:brand,
-   title:adtitle,
-   website:website,
-   contact:contact,
-   image:imageUrl
-  };
-  await fetch(SCRIPT_URL,{
-   method:"POST",
-   mode:"no-cors",
-   headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify(sheetData)
-  });
-  selected=null;
+
+  selected.clear();
   updateInfo();
   draw();
+
   document.getElementById("brand").value="";
   document.getElementById("adtitle").value="";
   document.getElementById("website").value="";
   document.getElementById("contact").value="";
   imageInput.value="";
   preview.style.display="none";
-  statusText.textContent="Kare "+square+" için başvurunuz alındı. Reklamınız yönetici onayından sonra yayınlanacaktır.";
+
+  statusText.textContent=
+   count+" kare için başvuru gönderildi. Toplam tutar: "+
+   totalPrice+" USD. Yönetici onayı bekleniyor.";
+
  }catch(error){
   statusText.textContent="Hata: "+error.message;
  }
+
  sendButton.disabled=false;
 }
+
 window.addEventListener("resize",resize);
 resize();
 loadApprovedAds();
