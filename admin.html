@@ -3,194 +3,199 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PIXEL TÜRKİYE - Yönetici Paneli</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL TÜRKİYE | Yönetim Paneli</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101827;color:#fff;font-family:Arial,sans-serif}
-main{max-width:850px;margin:auto}
-h1{color:#38bdf8;text-align:center}
-input,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:15px}
-input{background:#fff;color:#111}
-button{background:#2563eb;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:15px;margin:14px 0}
-.card img{max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:8px 0}
-.approve{background:#15803d}
-.reject{background:#b91c1c}
-.small{font-size:13px;color:#cbd5e1;word-break:break-word}
-#message{text-align:center;margin:15px 0;color:#facc15}
+body{margin:0;background:#10131b;color:#f4f5f7;font-family:Arial,sans-serif;padding:18px}
+.container{max-width:1100px;margin:auto}
+h1{font-size:25px;margin:8px 0}
+.sub{color:#9da5b5;margin-bottom:22px}
+.panel{background:#1b202c;border:1px solid #30394a;border-radius:13px;padding:16px;margin-bottom:18px}
+input{width:100%;padding:13px;border-radius:8px;border:1px solid #46516a;background:#101521;color:white;font-size:15px;margin:8px 0}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:bold;cursor:pointer;margin:4px}
+.primary{background:#e8b84b;color:#171717}
+.approve{background:#168b58;color:white}
+.reject{background:#b83b45;color:white}
+.refresh{background:#34445f;color:white}
+.message{padding:10px;border-radius:8px;margin-top:10px;display:none;overflow-wrap:anywhere}
+.order{background:#202838;border:1px solid #39465c;border-radius:11px;padding:15px;margin:12px 0}
+.order h3{margin:0 0 10px;font-size:17px}
+.info{color:#c3cad6;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#4b5261;font-size:12px;font-weight:bold}
+.status.paid{background:#176b4a}
+.status.wait{background:#775b24}
+img.preview{max-width:150px;max-height:100px;object-fit:contain;background:white;border-radius:6px;margin-top:10px}
+.actions{margin-top:12px}
+.empty{color:#aeb7c8;text-align:center;padding:30px}
 </style>
 </head>
 <body>
-<main>
-<h1>PIXEL TÜRKİYE</h1>
-<h2>Yönetici Paneli</h2>
+<div class="container">
+  <h1>PIXEL TÜRKİYE</h1>
+  <div class="sub">Yönetim ve reklam onay paneli</div>
 
-<input id="token" type="password" placeholder="ADMIN_TOKEN kodunu buraya gir">
-<button id="login" onclick="loadOrders()">GİRİŞ / SİPARİŞLERİ YÜKLE</button>
+  <div class="panel">
+    <strong>Yönetici erişimi</strong>
+    <input id="token" type="password" placeholder="Yönetici şifresini girin">
+    <button class="primary" onclick="loadOrders()">Siparişleri Getir</button>
+    <button class="refresh" onclick="loadOrders()">Yenile</button>
+    <div id="message" class="message"></div>
+  </div>
 
-<div id="message"></div>
-<div id="orders"></div>
-</main>
+  <div class="panel">
+    <strong>Siparişler</strong>
+    <div id="orders"><div class="empty">Siparişleri görmek için yönetici şifresini girin.</div></div>
+  </div>
+</div>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
+const API = "https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
 
-function request(params){
- return new Promise((resolve,reject)=>{
-  const cb="pixelAdmin_"+Date.now()+"_"+Math.floor(Math.random()*100000);
-  const script=document.createElement("script");
-
-  const timer=setTimeout(()=>{
-   delete window[cb];
-   script.remove();
-   reject(new Error("Sunucu yanıt vermedi. Tekrar deneyin."));
-  },20000);
-
-  window[cb]=data=>{
-   clearTimeout(timer);
-   delete window[cb];
-   script.remove();
-   resolve(data);
-  };
-
-  params.callback=cb;
-
-  script.onerror=()=>{
-   clearTimeout(timer);
-   delete window[cb];
-   script.remove();
-   reject(new Error("Bağlantı hatası."));
-  };
-
-  script.src=API+"?"+new URLSearchParams(params).toString();
-  document.body.appendChild(script);
- });
+function showMessage(text, good){
+  const el=document.getElementById("message");
+  el.style.display="block";
+  el.style.background=good?"#174b38":"#542b31";
+  el.textContent=text;
 }
 
-function message(text){
- document.getElementById("message").textContent=text;
-}
-
-async function loadOrders(){
- const token=document.getElementById("token").value.trim();
-
- if(!token){
-  message("ADMIN_TOKEN kodunu girin.");
-  return;
- }
-
- const btn=document.getElementById("login");
- btn.disabled=true;
- message("Reklamlar yükleniyor...");
-
- try{
-  const data=await request({action:"ads",token});
-
-  if(!data.ok){
-   throw new Error(data.error||"Giriş başarısız.");
-  }
-
-  renderOrders(data.ads||[]);
-  message("Listelenen reklam sayısı: "+(data.ads||[]).length);
-
- }catch(e){
-  message(e.message);
- }finally{
-  btn.disabled=false;
- }
-}
-
-function renderOrders(ads){
- const area=document.getElementById("orders");
- area.replaceChildren();
-
- if(!ads.length){
-  area.textContent="Onay bekleyen reklam bulunmuyor.";
-  return;
- }
-
- ads.forEach(ad=>{
-  const card=document.createElement("div");
-  card.className="card";
-
-  const heading=document.createElement("h3");
-  heading.textContent="Kare: "+(ad.square||"-");
-  card.appendChild(heading);
-
-  const details=[
-   ["Marka",ad.brand],
-   ["Reklam başlığı",ad.title],
-   ["Satır",ad.row],
-   ["Sütun",ad.col],
-   ["Website",ad.website],
-   ["İletişim",ad.contact],
-   ["Durum",ad.status]
-  ];
-
-  details.forEach(([label,value])=>{
-   const p=document.createElement("p");
-   p.className="small";
-   p.textContent=label+": "+(value||"-");
-   card.appendChild(p);
+function esc(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
-
-  if(ad.image){
-   try{
-    const url=new URL(ad.image);
-    if(url.protocol==="https:"){
-     const img=document.createElement("img");
-     img.src=url.href;
-     img.alt="Reklam görseli";
-     img.referrerPolicy="no-referrer";
-     card.appendChild(img);
-    }
-   }catch(e){}
-  }
-
-  const approve=document.createElement("button");
-  approve.className="approve";
-  approve.textContent="REKLAMI ONAYLA";
-  approve.onclick=()=>changeStatus(ad.square,"approve",approve);
-
-  const reject=document.createElement("button");
-  reject.className="reject";
-  reject.textContent="REKLAMI REDDET";
-  reject.onclick=()=>changeStatus(ad.square,"reject",reject);
-
-  card.appendChild(approve);
-  card.appendChild(reject);
-  area.appendChild(card);
- });
 }
 
-async function changeStatus(square,action,button){
- if(!square){
-  message("Kare numarası bulunamadı.");
-  return;
- }
+function apiCall(params){
+  return new Promise((resolve,reject)=>{
+    const callback="ptAdminCallback"+Date.now()+Math.floor(Math.random()*10000);
+    const script=document.createElement("script");
+    const query=new URLSearchParams({...params,callback});
+    let finished=false;
 
- if(!confirm("Kare "+square+" için bu işlemi yapmak istiyor musunuz?"))return;
+    const timer=setTimeout(()=>{
+      finish();
+      reject(new Error("Sunucudan yanıt alınamadı. Bağlantıyı kontrol edin."));
+    },20000);
 
- const token=document.getElementById("token").value.trim();
- button.disabled=true;
- message("İşlem yapılıyor...");
+    function finish(){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+    }
 
- try{
-  const data=await request({action,token,square});
+    window[callback]=function(data){
+      finish();
+      resolve(data);
+    };
 
-  if(!data.ok){
-   throw new Error(data.error||"İşlem başarısız.");
+    script.onerror=function(){
+      finish();
+      reject(new Error("Sunucu bağlantısı başarısız."));
+    };
+
+    script.src=API+"?"+query.toString();
+    document.body.appendChild(script);
+  });
+}
+
+function getToken(){
+  return document.getElementById("token").value.trim();
+}
+
+function loadOrders(){
+  const token=getToken();
+  if(!token){
+    showMessage("Önce yönetici şifresini girin.",false);
+    return;
   }
 
-  message("Kare "+square+" işlemi başarılı.");
-  await loadOrders();
+  document.getElementById("orders").innerHTML=
+    '<div class="empty">Siparişler yükleniyor...</div>';
 
- }catch(e){
-  message(e.message);
-  button.disabled=false;
- }
+  apiCall({action:"adminOrders",token:token})
+  .then(data=>{
+    if(!data || !data.ok){
+      throw new Error(data && data.error ? data.error : "Siparişler alınamadı.");
+    }
+    renderOrders(data.orders || []);
+    showMessage("Sipariş listesi güncellendi.",true);
+  })
+  .catch(error=>{
+    document.getElementById("orders").innerHTML=
+      '<div class="empty">Siparişler yüklenemedi.</div>';
+    showMessage(error.message,false);
+  });
+}
+
+function renderOrders(orders){
+  const area=document.getElementById("orders");
+
+  if(!orders.length){
+    area.innerHTML='<div class="empty">Bekleyen sipariş bulunmuyor.</div>';
+    return;
+  }
+
+  area.innerHTML=orders.map(order=>{
+    const id=order.orderId || order.id || "";
+    const status=order.status || order.durum || "";
+    const paid=status==="ONAY_BEKLIYOR";
+    const image=order.imageUrl || order.image || order.logo || "";
+    const amount=order.amount ?? "";
+    const squares=order.squares ?? order.count ?? "";
+    const ranges=order.ranges || "";
+    const txid=order.txid || "";
+
+    return `
+      <div class="order">
+        <h3>Sipariş: ${esc(id)}</h3>
+        <div class="info">
+          Durum: <span class="status ${paid?"paid":"wait"}">${esc(status)}</span><br>
+          Kare sayısı: ${esc(squares)}<br>
+          Ödeme tutarı: ${esc(amount)} USDT<br>
+          Kare aralıkları: ${esc(Array.isArray(ranges)?ranges.join(", "):ranges)}<br>
+          İşlem kimliği: ${esc(txid || "Henüz ödeme doğrulanmadı")}
+        </div>
+        ${image?`<img class="preview" src="${esc(image)}" alt="Reklam logosu">`:""}
+        <div class="actions">
+          ${paid?`<button class="approve" onclick="changeOrder('${esc(id)}','ONAY')">Onayla ve Yayınla</button>`:
+          `<button class="approve" disabled style="opacity:.45">Ödeme bekleniyor</button>`}
+          <button class="reject" onclick="changeOrder('${esc(id)}','RED')">Reddet</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function changeOrder(orderId,status){
+  const token=getToken();
+  if(!token){
+    showMessage("Yönetici şifresi gerekli.",false);
+    return;
+  }
+
+  const question=status==="ONAY"
+    ?"Bu siparişi onaylayıp yayınlamak istiyor musunuz?"
+    :"Bu siparişi reddetmek istiyor musunuz?";
+
+  if(!confirm(question))return;
+
+  showMessage("İşlem gönderiliyor...",true);
+
+  apiCall({
+    action:"adminAction",
+    token:token,
+    orderId:orderId,
+    status:status
+  })
+  .then(data=>{
+    if(!data || !data.ok){
+      throw new Error(data && data.error ? data.error : "İşlem tamamlanamadı.");
+    }
+    showMessage("İşlem başarılı. Liste yenileniyor.",true);
+    loadOrders();
+  })
+  .catch(error=>showMessage(error.message,false));
 }
 </script>
 </body>
