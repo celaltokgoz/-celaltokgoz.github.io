@@ -15,7 +15,7 @@ input{background:#fff;color:#111}
 button{background:#2563eb;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:15px;margin:14px 0}
-.card img{max-width:100%;max-height:180px;object-fit:contain;border-radius:8px;margin:8px 0}
+.card img{max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:8px 0}
 .approve{background:#15803d}
 .reject{background:#b91c1c}
 .small{font-size:13px;color:#cbd5e1;word-break:break-word}
@@ -35,12 +35,13 @@ button:disabled{opacity:.5}
 </main>
 
 <script>
-const API="https://script.google.com/macros/s/AKfycbxKD5Kkchmnmk-mCtz8lK1ZnKRaUw5KXHPCrxpZ-DUdAt-YhAnegKotL7Q_2mzBQxF3Kg/exec";
+const API="https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
 
 function request(params){
  return new Promise((resolve,reject)=>{
   const cb="pixelAdmin_"+Date.now()+"_"+Math.floor(Math.random()*100000);
   const script=document.createElement("script");
+
   const timer=setTimeout(()=>{
    delete window[cb];
    script.remove();
@@ -55,6 +56,7 @@ function request(params){
   };
 
   params.callback=cb;
+
   script.onerror=()=>{
    clearTimeout(timer);
    delete window[cb];
@@ -73,18 +75,26 @@ function message(text){
 
 async function loadOrders(){
  const token=document.getElementById("token").value.trim();
- if(!token){message("ADMIN_TOKEN kodunu girin.");return;}
+
+ if(!token){
+  message("ADMIN_TOKEN kodunu girin.");
+  return;
+ }
 
  const btn=document.getElementById("login");
  btn.disabled=true;
- message("Siparişler yükleniyor...");
+ message("Reklamlar yükleniyor...");
 
  try{
-  const data=await request({action:"adminOrders",token});
-  if(!data.ok) throw new Error(data.error||"Giriş başarısız.");
+  const data=await request({action:"ads",token});
+
+  if(!data.ok){
+   throw new Error(data.error||"Giriş başarısız.");
+  }
 
   renderOrders(data.ads||[]);
-  message("Bekleyen reklam sayısı: "+(data.ads||[]).length);
+  message("Listelenen reklam sayısı: "+(data.ads||[]).length);
+
  }catch(e){
   message(e.message);
  }finally{
@@ -106,7 +116,7 @@ function renderOrders(ads){
   card.className="card";
 
   const heading=document.createElement("h3");
-  heading.textContent="Kare: "+ad.square;
+  heading.textContent="Kare: "+(ad.square||"-");
   card.appendChild(heading);
 
   const details=[
@@ -156,6 +166,11 @@ function renderOrders(ads){
 }
 
 async function changeStatus(square,action,button){
+ if(!square){
+  message("Kare numarası bulunamadı.");
+  return;
+ }
+
  if(!confirm("Kare "+square+" için bu işlemi yapmak istiyor musunuz?"))return;
 
  const token=document.getElementById("token").value.trim();
@@ -164,10 +179,14 @@ async function changeStatus(square,action,button){
 
  try{
   const data=await request({action,token,square});
-  if(!data.ok)throw new Error(data.error||"İşlem başarısız.");
 
-  message("Kare "+square+": "+data.status);
+  if(!data.ok){
+   throw new Error(data.error||"İşlem başarısız.");
+  }
+
+  message("Kare "+square+" işlemi başarılı.");
   await loadOrders();
+
  }catch(e){
   message(e.message);
   button.disabled=false;
