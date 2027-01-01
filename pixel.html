@@ -1,61 +1,528 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f20">
 <title>PIXEL TÜRKİYE</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:12px 8px;background:#101827;color:white;font-family:Arial,sans-serif;text-align:center}
-h1{color:#38bdf8;margin:12px}
+
+body{
+ margin:0;
+ padding:14px 9px 30px;
+ background:
+ radial-gradient(ellipse at 50% 0%,rgba(14,165,233,.18),transparent 42%),
+ linear-gradient(145deg,#080f20,#101827 55%,#0b1220);
+ color:#fff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+
+h1{
+ color:#38bdf8;
+ margin:12px 0;
+}
+
 p{color:#cbd5e1;line-height:1.5}
-.panel{max-width:850px;margin:14px auto;background:#1e293b;padding:14px;border-radius:14px}
-#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#101827;touch-action:none;user-select:none;-webkit-user-select:none}
-#board{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
-#board:active{cursor:grabbing}
-input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
-button{padding:12px 14px;margin:4px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;font-size:14px;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
-.red{background:#b91c1c}
-.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0}
-.controls button{flex:1 1 105px}
-#modeButton{background:#15803d}
-#selectedInfo{font-weight:bold;color:#4ade80}
-#priceInfo{font-size:19px;color:#facc15;font-weight:bold}
+
+.panel{
+ max-width:850px;
+ margin:17px auto;
+ padding:17px;
+ background:linear-gradient(145deg,#1e293b,#142033);
+ border:1px solid rgba(125,211,252,.17);
+ border-radius:19px;
+ box-shadow:
+ 0 12px 28px rgba(0,0,0,.32),
+ inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.panel h3{
+ color:#7dd3fc;
+ margin-top:5px;
+}
+
+.logoArea{
+ max-width:850px;
+ margin:4px auto 12px;
+ padding:9px;
+ background:#fff;
+ border:2px solid #38bdf8;
+ border-radius:20px;
+ box-shadow:
+ 0 0 18px rgba(56,189,248,.45),
+ 0 0 40px rgba(37,99,235,.2),
+ 0 12px 25px rgba(0,0,0,.35);
+ overflow:hidden;
+}
+
+.brandLogo{
+ display:block;
+ width:100%;
+ max-height:245px;
+ object-fit:contain;
+ margin:auto;
+}
+
+.tagline{
+ font-size:16px;
+ font-weight:bold;
+ color:#7dd3fc;
+ text-shadow:0 0 12px rgba(56,189,248,.4);
+ margin:13px 0 17px;
+}
+
+.infoLaunch{
+ width:100%;
+ max-width:850px;
+ min-height:82px;
+ margin:12px auto 19px;
+ padding:15px 18px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ border:1px solid #7dd3fc;
+ border-radius:999px;
+ background:linear-gradient(135deg,#0284c7,#2563eb 55%,#7c3aed);
+ color:#fff;
+ font-size:19px;
+ font-weight:900;
+ letter-spacing:.5px;
+ box-shadow:
+ 0 7px 0 #123b75,
+ 0 12px 24px rgba(0,0,0,.35),
+ 0 0 22px rgba(56,189,248,.35),
+ inset 0 2px 2px rgba(255,255,255,.3);
+ cursor:pointer;
+ transition:transform .18s,box-shadow .18s,filter .18s;
+}
+
+.infoLaunch:active{
+ transform:translateY(5px);
+ box-shadow:0 2px 0 #123b75,0 5px 12px rgba(0,0,0,.3);
+}
+
+.infoLaunch span{
+ font-size:12px;
+ font-weight:normal;
+ letter-spacing:0;
+ opacity:.95;
+}
+
+button{
+ padding:12px 19px;
+ margin:4px;
+ border:1px solid rgba(255,255,255,.18);
+ border-radius:999px;
+ background:linear-gradient(135deg,#0284c7,#2563eb);
+ color:white;
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer;
+ box-shadow:
+ 0 4px 0 #123b75,
+ 0 7px 14px rgba(0,0,0,.25),
+ inset 0 1px 0 rgba(255,255,255,.22);
+ transition:transform .15s,filter .15s,box-shadow .15s;
+}
+
+button:active{
+ transform:translateY(3px);
+ box-shadow:0 1px 0 #123b75,0 3px 8px rgba(0,0,0,.25);
+}
+
+button:hover{filter:brightness(1.13)}
+
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+ filter:grayscale(.5);
+}
+
+.red{
+ background:linear-gradient(135deg,#dc2626,#991b1b);
+ box-shadow:0 4px 0 #641313,0 7px 14px rgba(0,0,0,.25);
+}
+
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px;
+ margin:13px 0;
+}
+
+.controls button{flex:1 1 130px}
+
+#modeButton{
+ background:linear-gradient(135deg,#16a34a,#047857);
+ box-shadow:0 4px 0 #064e3b,0 7px 14px rgba(0,0,0,.25);
+}
+
+#selectedInfo{
+ font-weight:bold;
+ color:#4ade80;
+}
+
+#priceInfo{
+ font-size:19px;
+ color:#facc15;
+ font-weight:bold;
+}
+
 .small{font-size:12px;color:#94a3b8}
-#preview{max-width:180px;max-height:180px;display:none;margin:10px auto;border-radius:8px}
-.payment{background:#0f172a;padding:14px;border-radius:10px;margin-top:14px;text-align:left}
-.wallet{overflow-wrap:anywhere;color:#7dd3fc;font-size:13px}
-.amount{font-size:25px;color:#4ade80;font-weight:bold;text-align:center}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;margin:10px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.mainWallet{width:100%;padding:17px;background:#16a34a;font-size:18px;margin:12px 0}
-.walletGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.walletChoice{background:#263449;border:1px solid #475569;color:white;margin:0;min-height:48px}
-.walletChoice.active{background:#15803d;border:2px solid #4ade80}
-.notice{background:#172554;border:1px solid #1d4ed8;padding:10px;border-radius:8px;font-size:13px;line-height:1.5}
-.paymentAction{width:100%;margin:5px 0}
+
+#boardWrap{
+ width:100%;
+ max-width:760px;
+ margin:auto;
+ overflow:hidden;
+ border:2px solid #38bdf8;
+ border-radius:15px;
+ background:#101827;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ box-shadow:
+ 0 0 12px rgba(56,189,248,.2),
+ 0 10px 25px rgba(0,0,0,.3),
+ inset 0 0 15px rgba(0,0,0,.5);
+}
+
+#board{
+ display:block;
+ width:100%;
+ height:auto;
+ touch-action:none;
+ cursor:grab;
+}
+
+#board:active{cursor:grabbing}
+
+input{
+ width:100%;
+ padding:13px 16px;
+ margin:7px 0;
+ background:#0b1425;
+ color:white;
+ border:1px solid #475569;
+ border-radius:15px;
+ font-size:15px;
+ outline:none;
+ box-shadow:inset 0 2px 5px rgba(0,0,0,.2);
+}
+
+input:focus{
+ border-color:#38bdf8;
+ box-shadow:0 0 0 3px rgba(56,189,248,.12);
+}
+
+input[type=file]{padding:11px}
+
+#preview{
+ max-width:180px;
+ max-height:180px;
+ display:none;
+ margin:10px auto;
+ border-radius:14px;
+ border:1px solid #38bdf8;
+}
+
+.payment{
+ background:linear-gradient(145deg,#0f172a,#101d32);
+ padding:15px;
+ border:1px solid #334155;
+ border-radius:17px;
+ margin-top:14px;
+ text-align:left;
+}
+
+.wallet{
+ overflow-wrap:anywhere;
+ color:#7dd3fc;
+ font-size:13px;
+}
+
+.amount{
+ font-size:25px;
+ color:#4ade80;
+ font-weight:bold;
+ text-align:center;
+ text-shadow:0 0 12px rgba(74,222,128,.25);
+}
+
+.legend{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:12px;
+ font-size:12px;
+ margin:10px;
+}
+
+.dot{
+ display:inline-block;
+ width:12px;
+ height:12px;
+ border-radius:3px;
+ margin-right:4px;
+ vertical-align:middle;
+}
+
+.mainWallet{
+ width:100%;
+ padding:17px;
+ background:linear-gradient(135deg,#16a34a,#047857);
+ font-size:17px;
+ margin:12px 0;
+ box-shadow:0 5px 0 #064e3b,0 8px 15px rgba(0,0,0,.25);
+}
+
+.walletGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ margin:12px 0;
+}
+
+.walletChoice{
+ background:linear-gradient(135deg,#263449,#334155);
+ border:1px solid #475569;
+ color:white;
+ margin:0;
+ min-height:48px;
+}
+
+.walletChoice.active{
+ background:linear-gradient(135deg,#15803d,#047857);
+ border:2px solid #4ade80;
+}
+
+.notice{
+ background:linear-gradient(135deg,#172554,#102b4d);
+ border:1px solid #2563eb;
+ padding:13px;
+ border-radius:15px;
+ font-size:13px;
+ line-height:1.6;
+ color:#e0f2fe;
+}
+
+.paymentAction{width:100%;margin:7px 0}
+
 #walletChoices{display:none}
-.steps{text-align:left;max-width:600px;margin:auto}
-#previewTimer{display:none;color:#facc15;font-size:12px;margin:5px}
-@media(max-width:380px){.walletGrid{grid-template-columns:1fr}}
+
+.steps{
+ text-align:left;
+ max-width:600px;
+ margin:auto;
+ line-height:1.8;
+}
+
+#previewTimer{
+ display:none;
+ color:#facc15;
+ font-size:12px;
+ margin:5px;
+}
+
+/* BİLGİLENDİRME PENCERESİ */
+
+.infoModal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:rgba(2,6,23,.88);
+ backdrop-filter:blur(8px);
+ padding:15px;
+ align-items:center;
+ justify-content:center;
+}
+
+.infoModal.show{display:flex}
+
+.infoBox{
+ position:relative;
+ width:100%;
+ max-width:650px;
+ max-height:88vh;
+ overflow-y:auto;
+ text-align:left;
+ padding:22px;
+ border:1px solid #38bdf8;
+ border-radius:23px;
+ background:linear-gradient(145deg,#172b46,#0d1729);
+ box-shadow:
+ 0 0 25px rgba(56,189,248,.24),
+ 0 20px 60px rgba(0,0,0,.6);
+}
+
+.infoBox h2{
+ color:#38bdf8;
+ text-align:center;
+ font-size:23px;
+ margin:8px 0 5px;
+}
+
+.infoSubtitle{
+ text-align:center;
+ color:#7dd3fc;
+ font-weight:bold;
+ font-size:13px;
+ margin-bottom:20px;
+}
+
+.infoStep{
+ padding:13px 14px;
+ margin:10px 0;
+ border:1px solid rgba(125,211,252,.2);
+ border-radius:14px;
+ background:rgba(30,64,100,.35);
+}
+
+.infoStep h3{
+ color:#7dd3fc;
+ font-size:15px;
+ margin:0 0 6px;
+}
+
+.infoStep p{
+ margin:0;
+ font-size:13px;
+ line-height:1.65;
+}
+
+.infoClose{
+ position:sticky;
+ bottom:0;
+ width:100%;
+ margin-top:15px;
+ padding:14px;
+ background:linear-gradient(135deg,#0284c7,#2563eb);
+}
+
+.infoContact{
+ text-align:center;
+ padding:14px 8px 4px;
+ color:#cbd5e1;
+ font-size:13px;
+ line-height:1.8;
+ overflow-wrap:anywhere;
+}
+
+.infoContact a{
+ color:#7dd3fc;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+@media(max-width:380px){
+ .walletGrid{grid-template-columns:1fr}
+ .infoBox{padding:16px}
+ .infoBox h2{font-size:20px}
+ .infoStep{padding:11px}
+ .infoStep p{font-size:12px}
+ .infoLaunch{font-size:16px}
+ .brandLogo{max-height:180px}
+}
 </style>
 </head>
+
 <body>
 
-<h1>PIXEL TÜRKİYE</h1>
-<p>Reklamını seç. Markanı milyonlara göster.</p>
+<!-- MARKA LOGOSU -->
+<div class="logoArea">
+ <img
+  class="brandLogo"
+  src="pixel-logo.jpeg"
+  alt="PIXEL TÜRKİYE"
+  onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';"
+ >
+ <h1 id="logoFallback" style="display:none;color:#0f172a">PIXEL TÜRKİYE</h1>
+</div>
 
-<div class="panel">
-<h3>NASIL REKLAM VERİLİR?</h3>
-<ol class="steps">
-<li>Reklam vermek istediğin kareleri seç.</li>
-<li>Seçtiğin kare sayısına göre bilgilerini doldur.</li>
-<li>Siparişini oluştur.</li>
-<li>Cüzdanını veya borsanı seç.</li>
-<li>USDT ödemeni yap ve doğrulamayı bekle.</li>
-</ol>
-<p class="notice"><b>Bilgi:</b> Sipariş oluşturulduğunda karelerin 15 dakika rezerve edilir. Süresi içinde gönderilmiş ödeme, ağda daha sonra doğrulansa bile kontrol edilir.</p>
+<p class="tagline">Reklamını seç. Markanı milyonlara göster.</p>
+
+<!-- YENİ BİLGİLENDİRME BUTONU -->
+<button type="button" class="infoLaunch" id="openInfo">
+ REKLAM NASIL VERİLİR?
+ <span>Kare seçimi, logo yükleme, ödeme ve reklam yayınlama rehberi</span>
+</button>
+
+<!-- BİLGİLENDİRME PENCERESİ -->
+<div class="infoModal" id="infoModal">
+ <div class="infoBox" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+
+  <h2 id="infoTitle">PIXEL TÜRKİYE</h2>
+  <div class="infoSubtitle">REKLAM KARELERİ NASIL SİPARİŞ VERİLİR?</div>
+
+  <div class="infoStep">
+   <h3>1. KARELERİNİ SEÇ</h3>
+   <p>Bir milyon kareden oluşan reklam panomuzdan en az 1, en fazla 100.000 kare seçebilirsin. Kareleri kendin belirleyebilir, yakınlaştırma ve kaydırma özellikleriyle istediğin alanı seçebilirsin.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>2. LOGONU VEYA GÖRSELİNİ YÜKLE</h3>
+   <p>Seçtiğin reklam alanına tek bir logo veya görsel yerleştirilir. Görselin seçtiğin karelerin toplam alanına göre ölçeklendirilir. JPG, PNG veya WEBP formatında, en fazla 5 MB büyüklüğünde görsel yükleyebilirsin.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>3. REKLAM BİLGİLERİNİ DOLDUR</h3>
+   <p>Marka veya firma adını, reklam başlığını, iletişim bilgilerini gir. İstersen web sitesi veya sosyal medya bağlantını da ekle. Ziyaretçiler logona dokunduğunda eklediğin bağlantıya yönlendirilir.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>4. ÜCRETSİZ ÖN İZLEME</h3>
+   <p>Görselini yükleyip karelerini seçtiğinde reklamının pano üzerindeki görünümünü 60 saniye ücretsiz olarak inceleyebilirsin.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>5. SİPARİŞİNİ OLUŞTUR</h3>
+   <p>Seçimini ve girdiğin bilgileri kontrol ettikten sonra Sipariş oluştur düğmesine bas. Siparişin oluşturulduğunda seçtiğin kareler 15 dakika süreyle rezerve edilir.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>6. KRİPTO CÜZDANINI VEYA BORSANI SEÇ</h3>
+   <p>Ödeme ekranındaki Cüzdan / Borsa Seç düğmesine bas. Kullanmak istediğin uygulamayı seç. Bu seçenekler ilgili cüzdan veya borsa uygulamasını açar; cüzdan bağlantısını doğrudan kurmaz.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>7. USDT ÖDEMENİ YAP</h3>
+   <p>Ödeme yalnızca USDT – TRON (TRC20) ağı üzerinden yapılmalıdır. Alıcı adresini ve ödeme tutarını kontrol et. Ödemenin 15 dakikalık rezervasyon süresi içinde gönderilmesi gerekir. Başka bir ağ kullanma.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>8. ÖDEME DOĞRULAMA VE YÖNETİCİ ONAYI</h3>
+   <p>Ödeme blokzincirinde otomatik olarak kontrol edilir. Doğrulanan sipariş yönetici onayına gönderilir. Ödemenin doğrulanması tek başına reklamın yayınlandığı anlamına gelmez; yönetici onayı da gereklidir.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>9. REKLAMIN YAYINLANSIN</h3>
+   <p>Yönetici onayından sonra logon seçtiğin reklam alanında sabitlenir ve karelerin kilitlenir. Reklam yayın süresi 1 yıldır.</p>
+  </div>
+
+  <div class="infoStep">
+   <h3>10. MÜŞTERİLERİN SANA ULAŞSIN</h3>
+   <p>Ziyaretçiler panodaki logona veya görseline dokunduğunda, sipariş sırasında eklediğin web sitesi ya da sosyal medya hesabına doğrudan yönlendirilir.</p>
+  </div>
+
+  <div class="infoContact">
+   <b>PIXEL TÜRKİYE</b><br>
+   Web sitesi:
+   <a href="https://tinyurl.com/pikselturkiye" target="_blank" rel="noopener noreferrer">tinyurl.com/pikselturkiye</a>
+   <br>
+   E-posta:
+   <a href="mailto:tokgozcelal07@hotmail.com">tokgozcelal07@hotmail.com</a>
+  </div>
+
+  <button type="button" class="infoClose" id="closeInfo">KAPAT</button>
+ </div>
 </div>
 
 <div class="panel">
@@ -81,8 +548,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <p class="small">Parmağınla sürükleyerek panoda gez. Bir kareye dokunarak seç veya seçimi kaldır. İki parmakla yakınlaştırıp uzaklaştır. Onaylı reklam logosuna dokunarak markanın bağlantısını aç.</p>
+
 <input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
 <button type="button" id="goButton">Kareyi bul</button>
+
 <p id="selectedInfo">Henüz kare seçilmedi.</p>
 <p id="priceInfo">Toplam: 0 USDT</p>
 <p class="small" id="selectionLimit">En fazla 100.000 kare seçebilirsin.</p>
@@ -90,15 +559,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="panel">
 <h3>2. Reklam bilgileri</h3>
+
 <form id="adForm">
 <input id="brand" maxlength="100" placeholder="Marka / Firma adı" required>
 <input id="title" maxlength="150" placeholder="Reklam başlığı" required>
 <input id="website" type="url" placeholder="Web sitesi veya sosyal medya bağlantısı (isteğe bağlı)">
 <input id="contact" maxlength="200" placeholder="E-posta veya telefon" required>
+
 <p class="small">Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.</p>
+
 <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required>
 <img id="preview" alt="Reklam görseli">
 <p id="previewTimer"></p>
+
 <button type="submit" id="orderButton">Sipariş oluştur</button>
 </form>
 </div>
@@ -110,16 +583,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="payment">
 <p class="small">ÖDENECEK TUTAR</p>
 <div class="amount" id="amount">0 USDT</div>
+
 <p><b>Ağ:</b> TRON (TRC20) — USDT</p>
 <p><b>Alıcı cüzdan adresi:</b></p>
 <div class="wallet" id="wallet"></div>
 <button type="button" class="paymentAction" id="copyWallet">Alıcı adresini kopyala</button>
+
 <p><b>Sipariş numarası:</b></p>
 <div id="orderId" class="small"></div>
+
 <button type="button" class="mainWallet" id="walletConnectButton">🔗 CÜZDAN / BORSA SEÇ</button>
 
 <div id="walletChoices">
 <p><b>Kullanacağın cüzdanı veya borsayı seç:</b></p>
+
 <div class="walletGrid">
 <button type="button" class="walletChoice" data-wallet="Binance" data-url="https://www.binance.com/">Binance</button>
 <button type="button" class="walletChoice" data-wallet="MetaMask" data-url="https://metamask.io/">MetaMask</button>
@@ -134,7 +611,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <div id="walletInstruction" class="notice">Bu seçenekler cüzdanı doğrudan bağlamaz; ilgili uygulama veya siteyi açar.</div>
+
 <button type="button" class="paymentAction" id="copyAmount">USDT tutarını kopyala</button>
+
 <p><b>Ödeme talimatları</b></p>
 <ol class="small">
 <li>Cüzdan veya borsa uygulamanı aç.</li>
@@ -144,7 +623,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <li>Gösterilen tutarı eksiksiz gönder.</li>
 <li>Ödeme doğrulamasını bekle.</li>
 </ol>
+
 <p class="notice"><b>Dikkat:</b> Yalnızca USDT – TRON (TRC20) ağı kullanılmalıdır. Başka ağdan gönderim yapma. Adresi, ağı ve tutarı kontrol et.</p>
+
 <p><b>Rezervasyon süresi:</b> 15 dakika</p>
 <p id="countdown" class="small"></p>
 <p id="paymentMessage">Ödeme bekleniyor.</p>
@@ -160,6 +641,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <script>
 "use strict";
+
+/* BİLGİ PENCERESİ */
+const infoModal=document.getElementById("infoModal");
+
+document.getElementById("openInfo").onclick=()=>{
+ infoModal.classList.add("show");
+ document.body.style.overflow="hidden";
+};
+
+function closeInfo(){
+ infoModal.classList.remove("show");
+ document.body.style.overflow="";
+}
+
+document.getElementById("closeInfo").onclick=closeInfo;
+
+infoModal.addEventListener("click",e=>{
+ if(e.target===infoModal)closeInfo();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&infoModal.classList.contains("show")){
+  closeInfo();
+ }
+});
 
 const API="https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
 const CLOUDINARY_URL="https://api.cloudinary.com/v1_1/zj8q4si5/image/upload";
@@ -406,14 +912,9 @@ function drawSelected(b,detail){
 }
 
 /*
- * DÜZELTME:
- * Logo sınırları artık yalnızca ekranda görünen karelerden hesaplanmıyor.
- * Bütün satın alınmış karelerden global sınır hesaplanıyor.
- * Böylece kullanıcı panoda sağa sola kaydırdığında logo boyutu ve konumu
- * değişmiyor.
- *
- * Çizim ise yalnızca ekranda görünen satın alınmış karelerin içinde
- * kırpılarak yapılıyor. Logo başka karelere taşmıyor.
+ * LOGO ÇİZİMİ:
+ * Global sınırlar bütün satın alınmış karelerden hesaplanır.
+ * Logo sadece satın alınmış karelerin içinde kırpılarak çizilir.
  */
 function drawApprovedAds(b,detail){
  approvedAds.forEach(ad=>{
@@ -430,7 +931,6 @@ function drawApprovedAds(b,detail){
   let maxX=-Infinity;
   let maxY=-Infinity;
 
-  // Global logo sınırlarını bütün satın alınmış karelerden hesapla.
   ranges.forEach(([start,end])=>{
    let n=start;
 
@@ -459,7 +959,6 @@ function drawApprovedAds(b,detail){
   ctx.save();
   ctx.beginPath();
 
-  // Kırpma alanı sadece ekranda görünen satın alınmış karelerdir.
   ranges.forEach(([start,end])=>{
    rangeVisibleSegments(
     {start:start,end:end},
@@ -472,7 +971,6 @@ function drawApprovedAds(b,detail){
 
   ctx.clip();
 
-  // Logo her zaman bütün reklam alanının global sınırına çizilir.
   ctx.drawImage(
    img,
    minX,
@@ -574,12 +1072,10 @@ function drawBoard(){
 
  drawBaseGrid(b,detail);
  drawOccupied(b,detail);
-
- // DÜZELTME: Seçili kareler önce, onaylı reklam logoları üstte çizilir.
  drawSelected(b,detail);
  drawApprovedAds(b,detail);
-
  drawTemporaryPreview(b);
+
  ctx.restore();
 }
 
@@ -694,8 +1190,8 @@ canvas.addEventListener("pointermove",e=>{
   scheduleDraw();
  }
 
- p.lastX=e.clientX;
- p.lastY=e.clientY;
+ p.lastX=p.x;
+ p.lastY=p.y;
 });
 
 function endPointer(e){
@@ -774,14 +1270,8 @@ document.getElementById("goButton").onclick=()=>{
 
  updateSelection();
  syncTemporaryPreview();
-}
+};
 
-/*
- * DÜZELTME:
- * 10 parçanın tamamı başarıyla yüklenmeden mevcut pano verisi değiştirilmez.
- * Başarılı yükleme sonrası artık dolu olan kareler seçimden çıkarılır.
- * Seçim bilgisi ve geçici logo ön izlemesi yeniden senkronize edilir.
- */
 async function loadSquares(){
  document.getElementById("statusMessage").textContent=
   "Reklam panosu yükleniyor...";
@@ -804,11 +1294,9 @@ async function loadSquares(){
    all.push(...r.occupied);
   }
 
-  // Bütün parçalar geldikten sonra tek seferde uygula.
   const newOccupiedRanges=normalizeOccupied(all);
   occupiedRanges=newOccupiedRanges;
 
-  // Başka siparişlerce alınmış kareleri kullanıcının seçiminden çıkar.
   for(const n of Array.from(selected)){
    if(isOccupied(n)){
     selected.delete(n);
