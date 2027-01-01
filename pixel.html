@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -11,7 +12,7 @@ h1{color:#38bdf8;margin:12px}
 p{color:#cbd5e1;line-height:1.5}
 .panel{max-width:850px;margin:14px auto;background:#1e293b;padding:14px;border-radius:14px}
 #boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#080e19}
-#board{display:block;width:100%;height:auto;touch-action:none}
+#board{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
 button{padding:12px 14px;margin:4px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;font-size:14px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -72,7 +73,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" id="modeButton">Mod: SEÇİM</button>
 <button type="button" id="clearButton" class="red">Seçimleri temizle</button>
 </div>
-<p class="small">SEÇİM modunda sürükleyerek kareleri seç. PAN modunda panoyu sürükleyerek gez.</p>
+<p class="small">SEÇİM modunda dokunarak veya sürükleyerek kare seç. PAN modunda panoyu parmağınla rahatça gezdir.</p>
 <input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
 <button type="button" id="goButton">Kareyi bul</button>
 <p id="selectedInfo">Henüz kare seçilmedi.</p>
@@ -166,12 +167,17 @@ let countdownTimer=null;
 let statusTimer=null;
 let jsonpCounter=0;
 let zoom=12;
-let offsetX=0;
-let offsetY=0;
+let offsetX=(1000-1000/zoom)/2;
+let offsetY=(1000-1000/zoom)/2;
 let mode="select";
 let pointerStart=null;
+let activePointer=null;
+let pointerMoved=false;
+let pointerMode=null;
+let lastPointerX=0;
+let lastPointerY=0;
 let lastCell=null;
-let dragged=false;
+let dragCell=null;
 
 const logoCache=new Map();
 
@@ -356,17 +362,20 @@ function drawBoard(){
  ctx.scale(zoom,zoom);
 
  if(zoom>=3){
-  ctx.strokeStyle="rgba(148,163,184,.25)";
-  ctx.lineWidth=1/zoom;
+  ctx.strokeStyle="rgba(249,115,22,.65)";
+  ctx.lineWidth=0.7/zoom;
   ctx.beginPath();
+
   for(let x=startCol;x<=endCol;x++){
    ctx.moveTo(x,startRow);
    ctx.lineTo(x,endRow);
   }
+
   for(let y=startRow;y<=endRow;y++){
    ctx.moveTo(startCol,y);
    ctx.lineTo(endCol,y);
   }
+
   ctx.stroke();
  }
 
@@ -414,44 +423,88 @@ function updateSelection(){
  drawBoard();
 }
 
+/* DÜZELTİLMİŞ DOKUNMATİK VE FARE HAREKETLERİ */
 canvas.addEventListener("pointerdown",e=>{
+ if(activePointer!==null)return;
+
  e.preventDefault();
- canvas.setPointerCapture(e.pointerId);
+
+ activePointer=e.pointerId;
+ pointerMoved=false;
+ pointerMode=mode;
+ lastPointerX=e.clientX;
+ lastPointerY=e.clientY;
  pointerStart={x:e.clientX,y:e.clientY};
- dragged=false;
+ dragCell=null;
  lastCell=null;
 
- if(mode==="select"){
-  const n=screenToCell(e);
-  if(n!==null){
-   selectCell(n);
-   lastCell=n;
-  }
- }
+ canvas.setPointerCapture(e.pointerId);
 });
 
 canvas.addEventListener("pointermove",e=>{
- if(!pointerStart)return;
- const dx=e.clientX-pointerStart.x;
- const dy=e.clientY-pointerStart.y;
+ if(activePointer!==e.pointerId||!pointerStart)return;
 
- if(Math.abs(dx)+Math.abs(dy)>3)dragged=true;
+ const dx=e.clientX-lastPointerX;
+ const dy=e.clientY-lastPointerY;
 
- if(mode==="pan"&&dragged){
+ const totalX=e.clientX-pointerStart.x;
+ const totalY=e.clientY-pointerStart.y;
+
+ if(Math.hypot(totalX,totalY)>8){
+  pointerMoved=true;
+ }
+
+ if(!pointerMoved){
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+  return;
+ }
+
+ if(pointerMode==="pan"){
   const r=canvas.getBoundingClientRect();
+
   offsetX-=dx*canvas.width/r.width/zoom;
   offsetY-=dy*canvas.height/r.height/zoom;
+
   clampView();
-  pointerStart={x:e.clientX,y:e.clientY};
   drawBoard();
  }
 
- if(mode==="select"&&dragged)paintCell(screenToCell(e));
+ if(pointerMode==="select"){
+  const n=screenToCell(e);
+
+  if(n!==null&&n!==lastCell){
+   if(dragCell===null){
+    dragCell=screenToCell({
+     clientX:pointerStart.x,
+     clientY:pointerStart.y
+    });
+
+    paintCell(dragCell);
+   }
+
+   paintCell(n);
+  }
+ }
+
+ lastPointerX=e.clientX;
+ lastPointerY=e.clientY;
 });
 
-function finishPointer(){
+function finishPointer(e){
+ if(activePointer!==e.pointerId)return;
+
+ if(pointerMode==="select"&&!pointerMoved){
+  const n=screenToCell(e);
+  if(n!==null)selectCell(n);
+ }
+
+ activePointer=null;
  pointerStart=null;
+ pointerMoved=false;
+ pointerMode=null;
  lastCell=null;
+ dragCell=null;
 }
 
 canvas.addEventListener("pointerup",finishPointer);
@@ -459,20 +512,28 @@ canvas.addEventListener("pointercancel",finishPointer);
 
 document.getElementById("zoomIn").onclick=()=>{
  const old=zoom;
+ const centerX=canvas.width/2;
+ const centerY=canvas.height/2;
+
  zoom=Math.min(100,zoom*1.5);
- const c=canvas.width/2;
- offsetX+=c/old-c/zoom;
- offsetY+=c/old-c/zoom;
+
+ offsetX+=(centerX/old)-(centerX/zoom);
+ offsetY+=(centerY/old)-(centerY/zoom);
+
  clampView();
  drawBoard();
 };
 
 document.getElementById("zoomOut").onclick=()=>{
  const old=zoom;
+ const centerX=canvas.width/2;
+ const centerY=canvas.height/2;
+
  zoom=Math.max(1,zoom/1.5);
- const c=canvas.width/2;
- offsetX+=c/old-c/zoom;
- offsetY+=c/old-c/zoom;
+
+ offsetX+=(centerX/old)-(centerX/zoom);
+ offsetY+=(centerY/old)-(centerY/zoom);
+
  clampView();
  drawBoard();
 };
@@ -495,8 +556,10 @@ document.getElementById("goButton").onclick=()=>{
   alert("1 ile 1.000.000 arasında kare numarası gir.");
   return;
  }
+
  const row=Math.floor((n-1)/1000);
  const col=(n-1)%1000;
+
  zoom=Math.max(zoom,15);
  offsetX=col-canvas.width/zoom/2;
  offsetY=row-canvas.height/zoom/2;
@@ -506,6 +569,7 @@ document.getElementById("goButton").onclick=()=>{
   if(selected.size<MAX_SELECTION)selected.add(n);
   else alert("En fazla 100.000 kare seçebilirsin.");
  }
+
  updateSelection();
 };
 
@@ -796,6 +860,7 @@ document.getElementById("copyAmount").onclick=()=>{
  if(currentOrder)copyText(String(currentOrder.amount),"Ödeme tutarı kopyalandı.");
 };
 
+clampView();
 drawBoard();
 updateSelection();
 loadSquares();
