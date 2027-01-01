@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -10,7 +11,7 @@ body{margin:0;padding:12px 8px;background:#101827;color:white;font-family:Arial,
 h1{color:#38bdf8;margin:12px}
 p{color:#cbd5e1;line-height:1.5}
 .panel{max-width:850px;margin:14px auto;background:#1e293b;padding:14px;border-radius:14px}
-#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#d9edf7;touch-action:none;user-select:none;-webkit-user-select:none}
+#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#101827;touch-action:none;user-select:none;-webkit-user-select:none}
 #board{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
 #board:active{cursor:grabbing}
 input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
@@ -37,6 +38,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .paymentAction{width:100%;margin:5px 0}
 #walletChoices{display:none}
 .steps{text-align:left;max-width:600px;margin:auto}
+#previewTimer{display:none;color:#facc15;font-size:12px;margin:5px}
 @media(max-width:380px){.walletGrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -60,22 +62,26 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="panel">
 <h3>1. Reklam panosu</h3>
 <p>1.000.000 karelik reklam alanı. Yakınlaştır, panoda gez ve istediğin kareleri seç.</p>
+
 <div class="legend">
 <span><i class="dot" style="background:#22c55e"></i>Seçili</span>
 <span><i class="dot" style="background:#64748b"></i>Satılmış</span>
 <span><i class="dot" style="background:#eab308"></i>Rezerve</span>
 <span><i class="dot" style="background:#263449"></i>Boş</span>
 </div>
+
 <div id="boardWrap">
 <canvas id="board" width="1000" height="1000"></canvas>
 </div>
+
 <div class="controls">
 <button type="button" id="zoomIn">+ Yakınlaştır</button>
 <button type="button" id="zoomOut">− Uzaklaştır</button>
 <button type="button" id="modeButton" disabled>Dokun: Seç · Sürükle: Kaydır</button>
 <button type="button" id="clearButton" class="red">Seçimleri temizle</button>
 </div>
-<p class="small">Parmağınla sürükleyerek panoda gez. Bir altıgene dokunarak seç veya seçimi kaldır. İki parmakla yakınlaştırıp uzaklaştır.</p>
+
+<p class="small">Parmağınla sürükleyerek panoda gez. Bir kareye dokunarak seç veya seçimi kaldır. İki parmakla yakınlaştırıp uzaklaştır.</p>
 <input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
 <button type="button" id="goButton">Kareyi bul</button>
 <p id="selectedInfo">Henüz kare seçilmedi.</p>
@@ -93,6 +99,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p class="small">Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.</p>
 <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required>
 <img id="preview" alt="Reklam görseli">
+<p id="previewTimer"></p>
 <button type="submit" id="orderButton">Sipariş oluştur</button>
 </form>
 </div>
@@ -100,6 +107,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="panel" id="paymentPanel" style="display:none">
 <h3>3. USDT ödeme</h3>
 <p>Siparişin oluşturuldu. Ödeme için cüzdanını veya borsanı seç.</p>
+
 <div class="payment">
 <p class="small">ÖDENECEK TUTAR</p>
 <div class="amount" id="amount">0 USDT</div>
@@ -110,6 +118,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <p><b>Sipariş numarası:</b></p>
 <div id="orderId" class="small"></div>
 <button type="button" class="mainWallet" id="walletConnectButton">🔗 CÜZDAN / BORSA SEÇ</button>
+
 <div id="walletChoices">
 <p><b>Kullanacağın cüzdanı veya borsayı seç:</b></p>
 <div class="walletGrid">
@@ -124,6 +133,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" class="walletChoice" data-wallet="Diğer" data-url="https://www.google.com/">Diğer</button>
 </div>
 </div>
+
 <div id="walletInstruction" class="notice">Bu seçenekler cüzdanı doğrudan bağlamaz; ilgili uygulama veya siteyi açar.</div>
 <button type="button" class="paymentAction" id="copyAmount">USDT tutarını kopyala</button>
 <p><b>Ödeme talimatları</b></p>
@@ -157,19 +167,13 @@ const CLOUDINARY_URL="https://api.cloudinary.com/v1_1/zj8q4si5/image/upload";
 const CLOUDINARY_PRESET="pixel_turkiye";
 const MAX_SELECTION=100000;
 const BOARD_SIZE=1000000;
+const GRID_SIZE=1000;
+const CELL=1;
+const CELL_GAP=0.025;
+const MAX_DETAIL_CELLS=52000;
 
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d",{alpha:false});
-
-// Kare numaraları ve sunucu veri yapısı değiştirilmedi.
-const HEX_R=0.5;
-const HEX_DX=Math.sqrt(3)*HEX_R;
-const HEX_DY=1.5*HEX_R;
-const HEX_W=HEX_DX;
-const HEX_H=2*HEX_R;
-const WORLD_W=999*HEX_DX+HEX_W+HEX_DX/2;
-const WORLD_H=999*HEX_DY+HEX_H;
-const MAX_DETAIL_CELLS=52000;
 
 let selected=new Set();
 let occupiedRanges=[];
@@ -187,6 +191,10 @@ let pinchMid=null;
 let gestureHadPinch=false;
 let renderQueued=false;
 const logoCache=new Map();
+
+let temporaryPreview=null;
+let previewTimer=null;
+let previewObjectUrl=null;
 
 function jsonp(params){
  return new Promise((resolve,reject)=>{
@@ -261,31 +269,12 @@ function normalizeOccupied(items){
 function clampView(){
  const visibleW=canvas.width/zoom;
  const visibleH=canvas.height/zoom;
- offsetX=Math.max(0,Math.min(Math.max(0,WORLD_W-visibleW),offsetX));
- offsetY=Math.max(0,Math.min(Math.max(0,WORLD_H-visibleH),offsetY));
+ offsetX=Math.max(0,Math.min(Math.max(0,GRID_SIZE-visibleW),offsetX));
+ offsetY=Math.max(0,Math.min(Math.max(0,GRID_SIZE-visibleH),offsetY));
 }
 
 function cellCenter(row,col){
- return {
-  x:col*HEX_DX+(row%2?HEX_DX/2:0)+HEX_R,
-  y:row*HEX_DY+HEX_R
- };
-}
-
-function hexPath(x,y){
- ctx.moveTo(x,y-HEX_R);
- for(let i=1;i<6;i++){
-  const a=-Math.PI/2+i*Math.PI/3;
-  ctx.lineTo(x+Math.cos(a)*HEX_R,y+Math.sin(a)*HEX_R);
- }
- ctx.closePath();
-}
-
-function pointInHex(px,py,cx,cy){
- const dx=Math.abs(px-cx);
- const dy=Math.abs(py-cy);
- return dx<=HEX_W/2 && dy<=HEX_R &&
-  dx<=HEX_W/2*(1-(dy/HEX_R)*0.5)+0.00001;
+ return {x:col+0.5,y:row+0.5};
 }
 
 function screenPoint(e){
@@ -300,21 +289,10 @@ function screenToCell(e){
  const p=screenPoint(e);
  const wx=offsetX+p.x/zoom;
  const wy=offsetY+p.y/zoom;
- const approxRow=Math.round((wy-HEX_R)/HEX_DY);
- let best=null,bestD=Infinity;
-
- for(let row=Math.max(0,approxRow-1);row<=Math.min(999,approxRow+1);row++){
-  const approxCol=Math.round((wx-HEX_R-(row%2?HEX_DX/2:0))/HEX_DX);
-  for(let col=Math.max(0,approxCol-1);col<=Math.min(999,approxCol+1);col++){
-   const c=cellCenter(row,col);
-   const dx=wx-c.x,dy=wy-c.y,d=dx*dx+dy*dy;
-   if(d<bestD&&pointInHex(wx,wy,c.x,c.y)){
-    bestD=d;
-    best=row*1000+col+1;
-   }
-  }
- }
- return best;
+ const col=Math.floor(wx);
+ const row=Math.floor(wy);
+ if(row<0||row>=GRID_SIZE||col<0||col>=GRID_SIZE)return null;
+ return row*GRID_SIZE+col+1;
 }
 
 function selectCell(n){
@@ -342,74 +320,72 @@ function getLogo(url){
 }
 
 function visibleBounds(){
- const minY=Math.max(0,offsetY-HEX_H);
- const maxY=Math.min(WORLD_H,offsetY+canvas.height/zoom+HEX_H);
- const startRow=Math.max(0,Math.floor((minY-HEX_R)/HEX_DY)-1);
- const endRow=Math.min(999,Math.ceil((maxY-HEX_R)/HEX_DY)+1);
- const minX=offsetX-HEX_W;
- const maxX=offsetX+canvas.width/zoom+HEX_W;
- return {startRow,endRow,minX,maxX};
-}
+ const minY=Math.max(0,offsetY-1);
+ const maxY=Math.min(GRID_SIZE,offsetY+canvas.height/zoom+1);
+ const minX=Math.max(0,offsetX-1);
+ const maxX=Math.min(GRID_SIZE,offsetX+canvas.width/zoom+1);
 
-function visibleColRange(row,b){
- const shift=row%2?HEX_DX/2:0;
- const start=Math.max(0,Math.floor((b.minX-HEX_R-shift)/HEX_DX)-1);
- const end=Math.min(999,Math.ceil((b.maxX-HEX_R-shift)/HEX_DX)+1);
- return [start,end];
-}
-
-function drawHex(row,col,fill,stroke=true){
- const c=cellCenter(row,col);
- ctx.beginPath();
- hexPath(c.x,c.y);
- ctx.fillStyle=fill;
- ctx.fill();
- if(stroke){
-  ctx.strokeStyle="rgba(63,94,115,.58)";
-  ctx.lineWidth=0.055;
-  ctx.stroke();
- }
+ return {
+  startRow:Math.max(0,Math.floor(minY)),
+  endRow:Math.min(999,Math.ceil(maxY)),
+  startCol:Math.max(0,Math.floor(minX)),
+  endCol:Math.min(999,Math.ceil(maxX)),
+  minX,maxX,minY,maxY
+ };
 }
 
 function rangeVisibleSegments(range,b,callback){
  let n=range.start;
+
  while(n<=range.end){
-  const row=Math.floor((n-1)/1000);
-  const rowEnd=Math.min(range.end,(row+1)*1000);
+  const row=Math.floor((n-1)/GRID_SIZE);
+  const rowEnd=Math.min(range.end,(row+1)*GRID_SIZE);
   if(row>=b.startRow&&row<=b.endRow){
-   const c0=(n-1)%1000;
-   const c1=(rowEnd-1)%1000;
-   const [v0,v1]=visibleColRange(row,b);
-   const a=Math.max(c0,v0);
-   const z=Math.min(c1,v1);
+   const c0=(n-1)%GRID_SIZE;
+   const c1=(rowEnd-1)%GRID_SIZE;
+   const a=Math.max(c0,b.startCol);
+   const z=Math.min(c1,b.endCol);
    if(z>=a)callback(row,a,z);
   }
   n=rowEnd+1;
  }
 }
 
+function drawCell(row,col,fill){
+ const x=col+CELL_GAP/2;
+ const y=row+CELL_GAP/2;
+ const size=CELL-CELL_GAP;
+ ctx.fillStyle=fill;
+ ctx.fillRect(x,y,size,size);
+ ctx.strokeStyle="rgba(100,116,139,.55)";
+ ctx.lineWidth=0.012;
+ ctx.strokeRect(x,y,size,size);
+}
+
+function drawBaseGrid(b,detail){
+ if(!detail){
+  ctx.fillStyle="#263449";
+  ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);
+  return;
+ }
+
+ for(let row=b.startRow;row<=b.endRow;row++){
+  for(let col=b.startCol;col<=b.endCol;col++){
+   drawCell(row,col,"#263449");
+  }
+ }
+}
+
 function drawOccupied(b,detail){
- let visibleCount=0;
  occupiedRanges.forEach(r=>{
-  rangeVisibleSegments(r,b,(_row,a,z)=>{
-   visibleCount+=z-a+1;
-  });
- });
+  const fill=(r.status==="ONAY"||r.status==="PAID")?"#64748b":"#eab308";
 
- const drawHexes=detail&&visibleCount<=MAX_DETAIL_CELLS;
-
- occupiedRanges.forEach(r=>{
-  const fill=(r.status==="ONAY"||r.status==="PAID")?"#718096":"#eab308";
   rangeVisibleSegments(r,b,(row,a,z)=>{
-   if(drawHexes){
-    for(let col=a;col<=z;col++)drawHex(row,col,fill,true);
+   if(detail&&z-a<=MAX_DETAIL_CELLS){
+    for(let col=a;col<=z;col++)drawCell(row,col,fill);
    }else{
-    const shift=row%2?HEX_DX/2:0;
-    const x=a*HEX_DX+shift+HEX_R-HEX_W/2;
-    const right=z*HEX_DX+shift+HEX_R+HEX_W/2;
-    const y=row*HEX_DY;
     ctx.fillStyle=fill;
-    ctx.fillRect(x,y,right-x,HEX_H);
+    ctx.fillRect(a,row,z-a+1,1);
    }
   });
  });
@@ -417,54 +393,56 @@ function drawOccupied(b,detail){
 
 function drawSelected(b,detail){
  const visible=[];
+
  selected.forEach(n=>{
-  const row=Math.floor((n-1)/1000);
-  const col=(n-1)%1000;
-  if(row>=b.startRow&&row<=b.endRow){
-   const c=cellCenter(row,col);
-   if(c.x>=b.minX-HEX_W&&c.x<=b.maxX+HEX_W)visible.push([row,col]);
+  const row=Math.floor((n-1)/GRID_SIZE);
+  const col=(n-1)%GRID_SIZE;
+  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
+   visible.push([row,col]);
   }
  });
 
  if(detail&&visible.length<=MAX_DETAIL_CELLS){
-  visible.forEach(([r,c])=>drawHex(r,c,"#22c55e",true));
-  return;
+  visible.forEach(([r,c])=>drawCell(r,c,"#22c55e"));
+ }else{
+  visible.forEach(([r,c])=>{
+   ctx.fillStyle="#22c55e";
+   ctx.fillRect(c,r,1,1);
+  });
  }
-
- visible.forEach(([r,c])=>{
-  const p=cellCenter(r,c);
-  ctx.fillStyle="#22c55e";
-  ctx.fillRect(p.x-HEX_W/2,p.y-HEX_R,HEX_W,HEX_H);
- });
 }
 
 function drawApprovedAds(b,detail){
  approvedAds.forEach(ad=>{
   if(!ad.image||!ad.ranges)return;
+
   const ranges=parseRanges(ad.ranges);
   if(!ranges.length)return;
 
   const img=getLogo(ad.image);
   if(!img.complete||!img.naturalWidth)return;
 
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,cellCount=0;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  let cellCount=0;
 
   ranges.forEach(([a,z])=>{
    let n=a;
    while(n<=z){
-    const row=Math.floor((n-1)/1000);
-    const rowEnd=Math.min(z,(row+1)*1000);
+    const row=Math.floor((n-1)/GRID_SIZE);
+    const rowEnd=Math.min(z,(row+1)*GRID_SIZE);
+
     if(row>=b.startRow&&row<=b.endRow){
-     const [v0,v1]=visibleColRange(row,b);
-     const c0=(n-1)%1000,c1=(rowEnd-1)%1000;
-     const lo=Math.max(c0,v0),hi=Math.min(c1,v1);
+     const c0=(n-1)%GRID_SIZE;
+     const c1=(rowEnd-1)%GRID_SIZE;
+     const lo=Math.max(c0,b.startCol);
+     const hi=Math.min(c1,b.endCol);
+
      if(hi>=lo){
       cellCount+=hi-lo+1;
-      const p0=cellCenter(row,lo),p1=cellCenter(row,hi);
-      minX=Math.min(minX,p0.x-HEX_W/2);
-      maxX=Math.max(maxX,p1.x+HEX_W/2);
-      minY=Math.min(minY,p0.y-HEX_R);
-      maxY=Math.max(maxY,p0.y+HEX_R);
+      minX=Math.min(minX,lo);
+      maxX=Math.max(maxX,hi+1);
+      minY=Math.min(minY,row);
+      maxY=Math.max(maxY,row+1);
      }
     }
     n=rowEnd+1;
@@ -476,43 +454,23 @@ function drawApprovedAds(b,detail){
   ctx.save();
   ctx.beginPath();
 
-  if(detail&&cellCount<=MAX_DETAIL_CELLS){
-   ranges.forEach(([a,z])=>{
-    let n=a;
-    while(n<=z){
-     const row=Math.floor((n-1)/1000);
-     const rowEnd=Math.min(z,(row+1)*1000);
-     if(row>=b.startRow&&row<=b.endRow){
-      const [v0,v1]=visibleColRange(row,b);
-      const c0=(n-1)%1000,c1=(rowEnd-1)%1000;
-      const lo=Math.max(c0,v0),hi=Math.min(c1,v1);
-      for(let col=lo;col<=hi;col++){
-       const p=cellCenter(row,col);
-       hexPath(p.x,p.y);
-      }
-     }
-     n=rowEnd+1;
+  ranges.forEach(([a,z])=>{
+   let n=a;
+   while(n<=z){
+    const row=Math.floor((n-1)/GRID_SIZE);
+    const rowEnd=Math.min(z,(row+1)*GRID_SIZE);
+
+    if(row>=b.startRow&&row<=b.endRow){
+     const c0=(n-1)%GRID_SIZE;
+     const c1=(rowEnd-1)%GRID_SIZE;
+     const lo=Math.max(c0,b.startCol);
+     const hi=Math.min(c1,b.endCol);
+
+     if(hi>=lo)ctx.rect(lo,row,hi-lo+1,1);
     }
-   });
-  }else{
-   ranges.forEach(([a,z])=>{
-    let n=a;
-    while(n<=z){
-     const row=Math.floor((n-1)/1000);
-     const rowEnd=Math.min(z,(row+1)*1000);
-     if(row>=b.startRow&&row<=b.endRow){
-      const [v0,v1]=visibleColRange(row,b);
-      const c0=(n-1)%1000,c1=(rowEnd-1)%1000;
-      const lo=Math.max(c0,v0),hi=Math.min(c1,v1);
-      if(hi>=lo){
-       const shift=row%2?HEX_DX/2:0;
-       ctx.rect(lo*HEX_DX+shift,row*HEX_DY,(hi-lo+1)*HEX_DX,HEX_H);
-      }
-     }
-     n=rowEnd+1;
-    }
-   });
-  }
+    n=rowEnd+1;
+   }
+  });
 
   ctx.clip();
   ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));
@@ -520,30 +478,79 @@ function drawApprovedAds(b,detail){
  });
 }
 
+function drawTemporaryPreview(b){
+ if(!temporaryPreview||Date.now()>temporaryPreview.expiresAt){
+  if(temporaryPreview)clearTemporaryPreview();
+  return;
+ }
+
+ const img=temporaryPreview.image;
+ if(!img.complete||!img.naturalWidth)return;
+
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ let count=0;
+
+ selected.forEach(n=>{
+  const row=Math.floor((n-1)/GRID_SIZE);
+  const col=(n-1)%GRID_SIZE;
+
+  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
+   minX=Math.min(minX,col);
+   minY=Math.min(minY,row);
+   maxX=Math.max(maxX,col+1);
+   maxY=Math.max(maxY,row+1);
+   count++;
+  }
+ });
+
+ if(!count||!Number.isFinite(minX))return;
+
+ ctx.save();
+ ctx.beginPath();
+
+ selected.forEach(n=>{
+  const row=Math.floor((n-1)/GRID_SIZE);
+  const col=(n-1)%GRID_SIZE;
+
+  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
+   ctx.rect(col,row,1,1);
+  }
+ });
+
+ ctx.clip();
+
+ ctx.globalAlpha=0.92;
+ ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));
+ ctx.globalAlpha=1;
+
+ ctx.strokeStyle="#38bdf8";
+ ctx.lineWidth=0.035;
+ ctx.strokeRect(minX,minY,maxX-minX,maxY-minY);
+
+ ctx.restore();
+}
+
 function drawBoard(){
  renderQueued=false;
+
  ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle="#d9edf7";
+ ctx.fillStyle="#101827";
  ctx.fillRect(0,0,canvas.width,canvas.height);
 
  const b=visibleBounds();
+ const visibleCols=b.endCol-b.startCol+1;
+ const visibleRows=b.endRow-b.startRow+1;
+ const detail=visibleCols*visibleRows<=MAX_DETAIL_CELLS;
+
  ctx.save();
  ctx.setTransform(zoom,0,0,zoom,-offsetX*zoom,-offsetY*zoom);
 
- const approxCols=Math.ceil(canvas.width/zoom/HEX_DX)+3;
- const approxRows=Math.ceil(canvas.height/zoom/HEX_DY)+3;
- const detail=approxCols*approxRows<=MAX_DETAIL_CELLS;
-
- if(detail){
-  for(let row=b.startRow;row<=b.endRow;row++){
-   const [a,z]=visibleColRange(row,b);
-   for(let col=a;col<=z;col++)drawHex(row,col,"#c6e3f1",true);
-  }
- }
-
+ drawBaseGrid(b,detail);
  drawOccupied(b,detail);
  drawApprovedAds(b,detail);
  drawSelected(b,detail);
+ drawTemporaryPreview(b);
+
  ctx.restore();
 }
 
@@ -555,11 +562,15 @@ function scheduleDraw(){
 
 function updateSelection(){
  const count=selected.size;
- document.getElementById("selectedInfo").textContent=count.toLocaleString("tr-TR")+" kare seçildi.";
+
+ document.getElementById("selectedInfo").textContent=
+  count.toLocaleString("tr-TR")+" kare seçildi.";
 
  const unit=count>=100?2:3;
+
  document.getElementById("priceInfo").textContent=
-  "Kare başı: "+unit+" USDT | Tahmini toplam: "+(count*unit).toLocaleString("en-US")+" USDT";
+  "Kare başı: "+unit+" USDT | Tahmini toplam: "+
+  (count*unit).toLocaleString("en-US")+" USDT";
 
  document.getElementById("selectionLimit").textContent=
   "Seçilen: "+count.toLocaleString("tr-TR")+" / 100.000 kare";
@@ -578,9 +589,6 @@ function getCanvasPoint(clientX,clientY){
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 function midpoint(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 
-// Tek parmak sürükleme yalnızca pan yapar.
-// Dokunma hareket etmediyse hücre seçilir.
-// İki parmak hareketi yakınlaştırma/uzaklaştırmadır.
 canvas.addEventListener("pointerdown",e=>{
  e.preventDefault();
  canvas.setPointerCapture(e.pointerId);
@@ -599,6 +607,7 @@ canvas.addEventListener("pointerdown",e=>{
  if(activePointers.size>=2){
   gestureHadPinch=true;
   activePointers.forEach(p=>p.pinched=true);
+
   const pts=Array.from(activePointers.values()).slice(0,2);
   pinchDistance=distance(pts[0],pts[1]);
   pinchMid=midpoint(pts[0],pts[1]);
@@ -608,6 +617,7 @@ canvas.addEventListener("pointerdown",e=>{
 canvas.addEventListener("pointermove",e=>{
  const p=activePointers.get(e.pointerId);
  if(!p)return;
+
  e.preventDefault();
  p.x=e.clientX;
  p.y=e.clientY;
@@ -622,12 +632,14 @@ canvas.addEventListener("pointermove",e=>{
    const newZoom=Math.max(1,Math.min(100,oldZoom*(d/pinchDistance)));
    const mp=getCanvasPoint(pinchMid.x,pinchMid.y);
    const np=getCanvasPoint(mid.x,mid.y);
+
    const worldX=offsetX+mp.x/oldZoom;
    const worldY=offsetY+mp.y/oldZoom;
 
    zoom=newZoom;
    offsetX=worldX-np.x/newZoom;
    offsetY=worldY-np.y/newZoom;
+
    clampView();
    scheduleDraw();
   }
@@ -644,8 +656,10 @@ canvas.addEventListener("pointermove",e=>{
 
  if(p.moved){
   const r=canvas.getBoundingClientRect();
+
   offsetX-=dx*canvas.width/r.width/zoom;
   offsetY-=dy*canvas.height/r.height/zoom;
+
   clampView();
   scheduleDraw();
  }
@@ -676,9 +690,11 @@ function endPointer(e){
 
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
+
 canvas.addEventListener("lostpointercapture",e=>{
  if(activePointers.has(e.pointerId)){
   activePointers.delete(e.pointerId);
+
   if(activePointers.size===0){
    pinchDistance=0;
    pinchMid=null;
@@ -689,13 +705,16 @@ canvas.addEventListener("lostpointercapture",e=>{
 
 function zoomAt(factor,clientX,clientY){
  const r=canvas.getBoundingClientRect();
+
  const px=clientX==null?canvas.width/2:(clientX-r.left)*canvas.width/r.width;
  const py=clientY==null?canvas.height/2:(clientY-r.top)*canvas.height/r.height;
+
  const old=zoom;
  const next=Math.max(1,Math.min(100,old*factor));
 
  offsetX+=px/old-px/next;
  offsetY+=py/old-py/next;
+
  zoom=next;
  clampView();
  scheduleDraw();
@@ -711,18 +730,19 @@ document.getElementById("clearButton").onclick=()=>{
 
 document.getElementById("goButton").onclick=()=>{
  const n=Number(document.getElementById("squareNumber").value);
+
  if(!Number.isInteger(n)||n<1||n>BOARD_SIZE){
   alert("1 ile 1.000.000 arasında kare numarası gir.");
   return;
  }
 
- const row=Math.floor((n-1)/1000);
- const col=(n-1)%1000;
- const c=cellCenter(row,col);
+ const row=Math.floor((n-1)/GRID_SIZE);
+ const col=(n-1)%GRID_SIZE;
 
  zoom=Math.max(zoom,15);
- offsetX=c.x-canvas.width/zoom/2;
- offsetY=c.y-canvas.height/zoom/2;
+ offsetX=col+0.5-canvas.width/zoom/2;
+ offsetY=row+0.5-canvas.height/zoom/2;
+
  clampView();
 
  if(!isOccupied(n)&&!selected.has(n)){
@@ -735,21 +755,25 @@ document.getElementById("goButton").onclick=()=>{
 
 async function loadSquares(){
  document.getElementById("statusMessage").textContent="Reklam panosu yükleniyor...";
+
  const all=[];
 
  for(let start=1;start<=BOARD_SIZE;start+=100000){
   const end=Math.min(start+99999,BOARD_SIZE);
+
   try{
    const r=await jsonp({action:"squares",ranges:start+"-"+end});
    if(Array.isArray(r.occupied))all.push(...r.occupied);
   }catch(err){
-   document.getElementById("statusMessage").textContent="Kare bilgileri yüklenemedi: "+err.message;
+   document.getElementById("statusMessage").textContent=
+    "Kare bilgileri yüklenemedi: "+err.message;
    return;
   }
  }
 
  occupiedRanges=normalizeOccupied(all);
  scheduleDraw();
+
  document.getElementById("statusMessage").textContent="Reklam panosu hazır.";
 }
 
@@ -757,29 +781,124 @@ async function loadApprovedAds(){
  try{
   const r=await jsonp({action:"ads"});
   approvedAds=Array.isArray(r.ads)?r.ads:[];
+
   approvedAds.forEach(a=>{
    if(a.image)getLogo(a.image);
   });
+
   scheduleDraw();
  }catch(err){
   console.warn("Onaylı reklamlar yüklenemedi:",err.message);
  }
 }
 
+function clearTemporaryPreview(){
+ if(previewTimer){
+  clearInterval(previewTimer);
+  previewTimer=null;
+ }
+
+ temporaryPreview=null;
+
+ const timerText=document.getElementById("previewTimer");
+ timerText.style.display="none";
+ timerText.textContent="";
+
+ scheduleDraw();
+}
+
+function startTemporaryPreview(file){
+ clearTemporaryPreview();
+
+ if(previewObjectUrl){
+  URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl=null;
+ }
+
+ if(!file||!selected.size)return;
+
+ previewObjectUrl=URL.createObjectURL(file);
+
+ const img=new Image();
+
+ img.onload=()=>{
+  temporaryPreview={
+   image:img,
+   expiresAt:Date.now()+60000
+  };
+
+  const timerText=document.getElementById("previewTimer");
+  timerText.style.display="block";
+
+  function tick(){
+   if(!temporaryPreview)return;
+
+   const left=temporaryPreview.expiresAt-Date.now();
+
+   if(left<=0){
+    clearTemporaryPreview();
+    return;
+   }
+
+   timerText.textContent=
+    "Pano önizlemesi: "+Math.ceil(left/1000)+" saniye kaldı.";
+  }
+
+  tick();
+  previewTimer=setInterval(tick,1000);
+  scheduleDraw();
+ };
+
+ img.onerror=()=>{
+  clearTemporaryPreview();
+  alert("Logo önizlemesi açılamadı. Başka bir görsel deneyin.");
+ };
+
+ img.src=previewObjectUrl;
+}
+
 document.getElementById("image").addEventListener("change",function(){
  const f=this.files[0];
  const p=document.getElementById("preview");
- if(!f)return;
+
+ if(!f){
+  p.style.display="none";
+  clearTemporaryPreview();
+  return;
+ }
 
  if(f.size>5*1024*1024){
   alert("Görsel en fazla 5 MB olabilir.");
   this.value="";
   p.style.display="none";
+  clearTemporaryPreview();
   return;
+ }
+
+ if(!["image/jpeg","image/png","image/webp"].includes(f.type)){
+  alert("Yalnızca JPG, PNG veya WEBP görsel seçebilirsin.");
+  this.value="";
+  p.style.display="none";
+  clearTemporaryPreview();
+  return;
+ }
+
+ if(previewObjectUrl){
+  URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl=null;
  }
 
  p.src=URL.createObjectURL(f);
  p.style.display="block";
+
+ if(selected.size){
+  startTemporaryPreview(f);
+ }else{
+  clearTemporaryPreview();
+  document.getElementById("previewTimer").style.display="block";
+  document.getElementById("previewTimer").textContent=
+   "Panoda önizleme görmek için önce reklam karelerini seç.";
+ }
 });
 
 async function uploadImage(file){
@@ -791,6 +910,7 @@ async function uploadImage(file){
  const data=await res.json();
 
  if(!res.ok||!data.secure_url)throw new Error("Görsel yüklenemedi.");
+
  return data.secure_url;
 }
 
@@ -803,6 +923,7 @@ function compressSelection(){
 
  for(let i=1;i<nums.length;i++){
   const n=nums[i];
+
   if(n===prev+1)prev=n;
   else{
    ranges.push(start===prev?String(start):start+"-"+prev);
@@ -811,6 +932,7 @@ function compressSelection(){
  }
 
  ranges.push(start===prev?String(start):start+"-"+prev);
+
  return ranges.join(",");
 }
 
@@ -830,12 +952,14 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
  }
 
  const file=document.getElementById("image").files[0];
+
  if(!file||file.size>5*1024*1024){
   alert("5 MB altında bir reklam görseli seçmelisin.");
   return;
  }
 
  const ranges=compressSelection();
+
  if(ranges.length>44000){
   alert("Seçimin çok parçalı. Daha yakın kareler seç.");
   return;
@@ -847,6 +971,7 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
 
  try{
   document.getElementById("statusMessage").textContent="Görsel yükleniyor...";
+
   const image=await uploadImage(file);
 
   document.getElementById("statusMessage").textContent="Sipariş oluşturuluyor...";
@@ -890,13 +1015,16 @@ function showOrder(o){
  document.getElementById("paymentPanel").scrollIntoView({behavior:"smooth"});
 
  if(o.expiresAt)startCountdown(o.expiresAt);
+
  startStatusCheck();
 }
 
 document.getElementById("walletConnectButton").onclick=()=>{
  const el=document.getElementById("walletChoices");
  const open=el.style.display==="block";
+
  el.style.display=open?"none":"block";
+
  document.getElementById("walletConnectButton").textContent=
   open?"🔗 CÜZDAN / BORSA SEÇ":"Seçenekleri kapat";
 };
@@ -905,8 +1033,10 @@ document.querySelectorAll(".walletChoice").forEach(b=>{
  b.addEventListener("click",()=>{
   document.querySelectorAll(".walletChoice").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");
+
   document.getElementById("walletInstruction").textContent=
    b.dataset.wallet+" seçildi. Bu buton ilgili siteyi açar; doğrudan cüzdan bağlantısı kurmaz. TRON (TRC20) ağını seç.";
+
   window.open(b.dataset.url,"_blank","noopener,noreferrer");
  });
 });
@@ -926,6 +1056,7 @@ function startCountdown(expiry){
   if(left<=0){
    document.getElementById("countdown").textContent=
     "15 dakikalık rezervasyon süresi doldu. Ödeme daha önce gönderildiyse doğrulama devam edebilir.";
+
    clearInterval(countdownTimer);
    return;
   }
@@ -956,8 +1087,11 @@ function startStatusCheck(){
       ?"Ödeme alındı ve reklamın onaylandı."
       :"Ödeme doğrulandı. Reklam yönetici onayını bekliyor.";
 
-    document.getElementById("paymentMessage").textContent="Ödeme blokzincirinde doğrulandı.";
-    document.getElementById("txid").textContent=r.txid?"İşlem kimliği: "+r.txid:"";
+    document.getElementById("paymentMessage").textContent=
+     "Ödeme blokzincirinde doğrulandı.";
+
+    document.getElementById("txid").textContent=
+     r.txid?"İşlem kimliği: "+r.txid:"";
 
     if(s==="ONAY"){
      clearInterval(statusTimer);
@@ -967,14 +1101,23 @@ function startStatusCheck(){
      clearInterval(statusTimer);
      statusTimer=setInterval(checkPaidStatus,15000);
     }
+
    }else if(s==="SURE_DOLDU"){
-    document.getElementById("statusMessage").textContent="Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
-    document.getElementById("paymentMessage").textContent="Siparişin süresi sona erdi.";
+    document.getElementById("statusMessage").textContent=
+     "Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
+
+    document.getElementById("paymentMessage").textContent=
+     "Siparişin süresi sona erdi.";
+
     clearInterval(statusTimer);
+
    }else if(s==="RED"){
-    document.getElementById("statusMessage").textContent="Sipariş reddedildi. Yöneticiyle iletişime geç.";
+    document.getElementById("statusMessage").textContent=
+     "Sipariş reddedildi. Yöneticiyle iletişime geç.";
+
     clearInterval(statusTimer);
    }
+
   }catch(err){
    console.warn("Sipariş durumu kontrol edilemedi:",err.message);
   }
@@ -991,13 +1134,16 @@ async function checkPaidStatus(){
   if(s==="ONAY"){
    document.getElementById("statusMessage").textContent=
     "Reklamın yönetici tarafından onaylandı ve panoya eklendi.";
+
    clearInterval(statusTimer);
    await loadSquares();
    await loadApprovedAds();
+
   }else if(s==="RED"){
    document.getElementById("statusMessage").textContent="Sipariş reddedildi.";
    clearInterval(statusTimer);
   }
+
  }catch(e){
   console.warn(e.message);
  }
