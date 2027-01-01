@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -464,7 +463,6 @@ function drawApprovedAds(b,detail){
  });
 }
 
-/* Onaylı reklam karesine dokunulunca bağlantıyı açar. */
 function openApprovedAdAtCell(n){
  if(n===null)return false;
 
@@ -493,7 +491,6 @@ function openApprovedAdAtCell(n){
  }
 }
 
-/* Seçilen karelerin sınırları içinde geçici logo gösterir. */
 function drawTemporaryPreview(b){
  if(!temporaryPreview||Date.now()>temporaryPreview.expiresAt){
   if(temporaryPreview)clearTemporaryPreview();
@@ -582,7 +579,6 @@ function updateSelection(){
  scheduleDraw();
 }
 
-/* Logo seçimi ve kare seçimi hangi sırada yapılırsa yapılsın ön izlemeyi başlatır. */
 function syncTemporaryPreview(){
  const file=document.getElementById("image").files[0];
 
@@ -698,6 +694,7 @@ function endPointer(e){
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
 
+/* DÜZELTİLDİ: Eksik kapatma parantezi eklendi. */
 canvas.addEventListener("lostpointercapture",e=>{
  if(activePointers.has(e.pointerId)){
   activePointers.delete(e.pointerId);
@@ -706,6 +703,7 @@ canvas.addEventListener("lostpointercapture",e=>{
    pinchMid=null;
    gestureHadPinch=false;
   }
+ }
 });
 
 function zoomAt(factor,clientX,clientY){
