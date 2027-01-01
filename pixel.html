@@ -405,60 +405,82 @@ function drawSelected(b,detail){
  }
 }
 
+/*
+ * DÜZELTME:
+ * Logo sınırları artık yalnızca ekranda görünen karelerden hesaplanmıyor.
+ * Bütün satın alınmış karelerden global sınır hesaplanıyor.
+ * Böylece kullanıcı panoda sağa sola kaydırdığında logo boyutu ve konumu
+ * değişmiyor.
+ *
+ * Çizim ise yalnızca ekranda görünen satın alınmış karelerin içinde
+ * kırpılarak yapılıyor. Logo başka karelere taşmıyor.
+ */
 function drawApprovedAds(b,detail){
  approvedAds.forEach(ad=>{
   if(!ad.image||!ad.ranges)return;
+
   const ranges=parseRanges(ad.ranges);
   if(!ranges.length)return;
+
   const img=getLogo(ad.image);
   if(!img.complete||!img.naturalWidth)return;
 
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  let cellCount=0;
+  let minX=Infinity;
+  let minY=Infinity;
+  let maxX=-Infinity;
+  let maxY=-Infinity;
 
-  ranges.forEach(([a,z])=>{
-   let n=a;
-   while(n<=z){
+  // Global logo sınırlarını bütün satın alınmış karelerden hesapla.
+  ranges.forEach(([start,end])=>{
+   let n=start;
+
+   while(n<=end){
     const row=Math.floor((n-1)/GRID_SIZE);
-    const rowEnd=Math.min(z,(row+1)*GRID_SIZE);
-    if(row>=b.startRow&&row<=b.endRow){
-     const c0=(n-1)%GRID_SIZE;
-     const c1=(rowEnd-1)%GRID_SIZE;
-     const lo=Math.max(c0,b.startCol);
-     const hi=Math.min(c1,b.endCol);
-     if(hi>=lo){
-      cellCount+=hi-lo+1;
-      minX=Math.min(minX,lo);
-      maxX=Math.max(maxX,hi+1);
-      minY=Math.min(minY,row);
-      maxY=Math.max(maxY,row+1);
-     }
-    }
+    const rowEnd=Math.min(end,(row+1)*GRID_SIZE);
+    const colStart=(n-1)%GRID_SIZE;
+    const colEnd=(rowEnd-1)%GRID_SIZE;
+
+    minX=Math.min(minX,colStart);
+    maxX=Math.max(maxX,colEnd+1);
+    minY=Math.min(minY,row);
+    maxY=Math.max(maxY,row+1);
+
     n=rowEnd+1;
    }
   });
 
-  if(!Number.isFinite(minX)||cellCount===0)return;
+  if(
+   !Number.isFinite(minX)||
+   !Number.isFinite(minY)||
+   !Number.isFinite(maxX)||
+   !Number.isFinite(maxY)
+  )return;
 
   ctx.save();
   ctx.beginPath();
-  ranges.forEach(([a,z])=>{
-   let n=a;
-   while(n<=z){
-    const row=Math.floor((n-1)/GRID_SIZE);
-    const rowEnd=Math.min(z,(row+1)*GRID_SIZE);
-    if(row>=b.startRow&&row<=b.endRow){
-     const c0=(n-1)%GRID_SIZE;
-     const c1=(rowEnd-1)%GRID_SIZE;
-     const lo=Math.max(c0,b.startCol);
-     const hi=Math.min(c1,b.endCol);
-     if(hi>=lo)ctx.rect(lo,row,hi-lo+1,1);
+
+  // Kırpma alanı sadece ekranda görünen satın alınmış karelerdir.
+  ranges.forEach(([start,end])=>{
+   rangeVisibleSegments(
+    {start:start,end:end},
+    b,
+    (row,a,z)=>{
+     ctx.rect(a,row,z-a+1,1);
     }
-    n=rowEnd+1;
-   }
+   );
   });
+
   ctx.clip();
-  ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));
+
+  // Logo her zaman bütün reklam alanının global sınırına çizilir.
+  ctx.drawImage(
+   img,
+   minX,
+   minY,
+   Math.max(1,maxX-minX),
+   Math.max(1,maxY-minY)
+  );
+
   ctx.restore();
  });
 }
@@ -549,10 +571,14 @@ function drawBoard(){
 
  ctx.save();
  ctx.setTransform(zoom,0,0,zoom,-offsetX*zoom,-offsetY*zoom);
+
  drawBaseGrid(b,detail);
  drawOccupied(b,detail);
- drawApprovedAds(b,detail);
+
+ // DÜZELTME: Seçili kareler önce, onaylı reklam logoları üstte çizilir.
  drawSelected(b,detail);
+ drawApprovedAds(b,detail);
+
  drawTemporaryPreview(b);
  ctx.restore();
 }
@@ -694,7 +720,6 @@ function endPointer(e){
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
 
-/* DÜZELTİLDİ: Eksik kapatma parantezi eklendi. */
 canvas.addEventListener("lostpointercapture",e=>{
  if(activePointers.has(e.pointerId)){
   activePointers.delete(e.pointerId);
@@ -749,27 +774,62 @@ document.getElementById("goButton").onclick=()=>{
 
  updateSelection();
  syncTemporaryPreview();
-};
+}
 
+/*
+ * DÜZELTME:
+ * 10 parçanın tamamı başarıyla yüklenmeden mevcut pano verisi değiştirilmez.
+ * Başarılı yükleme sonrası artık dolu olan kareler seçimden çıkarılır.
+ * Seçim bilgisi ve geçici logo ön izlemesi yeniden senkronize edilir.
+ */
 async function loadSquares(){
- document.getElementById("statusMessage").textContent="Reklam panosu yükleniyor...";
+ document.getElementById("statusMessage").textContent=
+  "Reklam panosu yükleniyor...";
+
  const all=[];
 
- for(let start=1;start<=BOARD_SIZE;start+=100000){
-  const end=Math.min(start+99999,BOARD_SIZE);
-  try{
-   const r=await jsonp({action:"squares",ranges:start+"-"+end});
-   if(Array.isArray(r.occupied))all.push(...r.occupied);
-  }catch(err){
-   document.getElementById("statusMessage").textContent=
-    "Kare bilgileri yüklenemedi: "+err.message;
-   return;
-  }
- }
+ try{
+  for(let start=1;start<=BOARD_SIZE;start+=100000){
+   const end=Math.min(start+99999,BOARD_SIZE);
 
- occupiedRanges=normalizeOccupied(all);
- scheduleDraw();
- document.getElementById("statusMessage").textContent="Reklam panosu hazır.";
+   const r=await jsonp({
+    action:"squares",
+    ranges:start+"-"+end
+   });
+
+   if(!r||!Array.isArray(r.occupied)){
+    throw new Error("Sunucudan geçerli kare bilgisi alınamadı.");
+   }
+
+   all.push(...r.occupied);
+  }
+
+  // Bütün parçalar geldikten sonra tek seferde uygula.
+  const newOccupiedRanges=normalizeOccupied(all);
+  occupiedRanges=newOccupiedRanges;
+
+  // Başka siparişlerce alınmış kareleri kullanıcının seçiminden çıkar.
+  for(const n of Array.from(selected)){
+   if(isOccupied(n)){
+    selected.delete(n);
+   }
+  }
+
+  updateSelection();
+  syncTemporaryPreview();
+
+  document.getElementById("statusMessage").textContent=
+   "Reklam panosu hazır.";
+
+  scheduleDraw();
+  return true;
+
+ }catch(err){
+  document.getElementById("statusMessage").textContent=
+   "Kare bilgileri yüklenemedi: "+err.message;
+
+  return false;
+ }
 }
 
 async function loadApprovedAds(){
