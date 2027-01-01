@@ -11,7 +11,7 @@ body{margin:0;padding:12px 8px;background:#101827;color:white;font-family:Arial,
 h1{color:#38bdf8;margin:12px}
 p{color:#cbd5e1;line-height:1.5}
 .panel{max-width:850px;margin:14px auto;background:#1e293b;padding:14px;border-radius:14px}
-#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#080e19}
+#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #64748b;border-radius:9px;background:#d9f1ff}
 #board{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 input{width:100%;padding:12px;margin:7px 0;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;font-size:15px}
 button{padding:12px 14px;margin:4px;border:0;border-radius:8px;background:#0284c7;color:white;font-weight:bold;font-size:14px;cursor:pointer}
@@ -48,23 +48,23 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="panel">
 <h3>NASIL REKLAM VERİLİR?</h3>
 <ol class="steps">
-<li>Reklam vermek istediğin kareleri seç.</li>
-<li>Seçtiğin kare sayısına göre bilgilerini doldur.</li>
+<li>Reklam vermek istediğin petekleri seç.</li>
+<li>Seçtiğin petek sayısına göre bilgilerini doldur.</li>
 <li>Siparişini oluştur.</li>
 <li>Cüzdanını veya borsanı seç.</li>
 <li>USDT ödemeni yap ve doğrulamayı bekle.</li>
 </ol>
-<p class="notice"><b>Bilgi:</b> Sipariş oluşturulduğunda karelerin 15 dakika rezerve edilir. Süresi içinde gönderilmiş ödeme, ağda daha sonra doğrulansa bile kontrol edilir.</p>
+<p class="notice"><b>Bilgi:</b> Sipariş oluşturulduğunda peteklerin 15 dakika rezerve edilir. Süresi içinde gönderilmiş ödeme, ağda daha sonra doğrulansa bile kontrol edilir.</p>
 </div>
 
 <div class="panel">
 <h3>1. Reklam panosu</h3>
-<p>1.000.000 karelik reklam alanı. Yakınlaştır, panoda gez ve istediğin kareleri seç.</p>
+<p>1.000.000 peteklik reklam alanı. Yakınlaştır, panoda gez ve istediğin peteklere dokun.</p>
 <div class="legend">
 <span><i class="dot" style="background:#22c55e"></i>Seçili</span>
 <span><i class="dot" style="background:#64748b"></i>Satılmış</span>
 <span><i class="dot" style="background:#eab308"></i>Rezerve</span>
-<span><i class="dot" style="background:#263449"></i>Boş</span>
+<span><i class="dot" style="background:#a8dcf5"></i>Boş</span>
 </div>
 <div id="boardWrap"><canvas id="board" width="1000" height="1000"></canvas></div>
 <div class="controls">
@@ -73,12 +73,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <button type="button" id="modeButton">Mod: SEÇİM</button>
 <button type="button" id="clearButton" class="red">Seçimleri temizle</button>
 </div>
-<p class="small">SEÇİM modunda dokunarak veya sürükleyerek kare seç. PAN modunda panoyu parmağınla rahatça gezdir.</p>
-<input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
-<button type="button" id="goButton">Kareyi bul</button>
-<p id="selectedInfo">Henüz kare seçilmedi.</p>
+<p class="small">Panoyu parmağınla sürükleyerek gez. Tek dokunuşla petek seç. İki parmakla yakınlaştırıp uzaklaştır.</p>
+<input id="squareNumber" type="number" min="1" max="1000000" placeholder="Petek numarasına git (1 - 1000000)">
+<button type="button" id="goButton">Peteği bul</button>
+<p id="selectedInfo">Henüz petek seçilmedi.</p>
 <p id="priceInfo">Toplam: 0 USDT</p>
-<p class="small" id="selectionLimit">En fazla 100.000 kare seçebilirsin.</p>
+<p class="small" id="selectionLimit">En fazla 100.000 petek seçebilirsin.</p>
 </div>
 
 <div class="panel">
@@ -159,6 +159,10 @@ const BOARD_SIZE=1000000;
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d");
 
+const SQRT3=Math.sqrt(3);
+const HEX_W=1.5;
+const HEX_H=SQRT3;
+
 let selected=new Set();
 let occupiedRanges=[];
 let approvedAds=[];
@@ -166,20 +170,80 @@ let currentOrder=null;
 let countdownTimer=null;
 let statusTimer=null;
 let jsonpCounter=0;
-let zoom=12;
-let offsetX=(1000-1000/zoom)/2;
-let offsetY=(1000-1000/zoom)/2;
+
+/* Altıgen pano koordinatları */
+let zoom=0.55;
+let offsetX=0;
+let offsetY=0;
 let mode="select";
-let pointerStart=null;
-let activePointer=null;
-let pointerMoved=false;
-let pointerMode=null;
-let lastPointerX=0;
-let lastPointerY=0;
-let lastCell=null;
-let dragCell=null;
+let pointers=new Map();
+let gesture=null;
+let pinchStart=null;
+let moved=false;
+let lastTapTime=0;
+let lastTapCell=null;
 
 const logoCache=new Map();
+
+function worldWidth(){return 1501}
+function worldHeight(){return 1732}
+
+function clampView(){
+ const vw=canvas.width/zoom;
+ const vh=canvas.height/zoom;
+ offsetX=Math.max(0,Math.min(Math.max(0,worldWidth()-vw),offsetX));
+ offsetY=Math.max(0,Math.min(Math.max(0,worldHeight()-vh),offsetY));
+}
+
+function hexCenter(col,row){
+ return {
+  x:1+col*1.5,
+  y:SQRT3/2+row*SQRT3+(col%2)*SQRT3/2
+ };
+}
+
+function hexPath(x,y){
+ ctx.beginPath();
+ for(let i=0;i<6;i++){
+  const a=Math.PI/3*i;
+  const px=x+Math.cos(a);
+  const py=y+Math.sin(a);
+  if(i===0)ctx.moveTo(px,py);
+  else ctx.lineTo(px,py);
+ }
+ ctx.closePath();
+}
+
+function pointInHex(px,py,cx,cy){
+ const x=Math.abs(px-cx);
+ const y=Math.abs(py-cy);
+ if(x>1||y>SQRT3/2)return false;
+ return y<=SQRT3/2&&x<=1-y/SQRT3;
+}
+
+function screenToCell(e){
+ const r=canvas.getBoundingClientRect();
+ const x=offsetX+(e.clientX-r.left)*canvas.width/r.width/zoom;
+ const y=offsetY+(e.clientY-r.top)*canvas.height/r.height/zoom;
+
+ const approxCol=Math.round((x-1)/1.5);
+ let best=null,bestDist=Infinity;
+
+ for(let col=Math.max(0,approxCol-2);col<=Math.min(999,approxCol+2);col++){
+  const approxRow=Math.round((y-SQRT3/2-(col%2)*SQRT3/2)/SQRT3);
+  for(let row=Math.max(0,approxRow-2);row<=Math.min(999,approxRow+2);row++){
+   const c=hexCenter(col,row);
+   if(pointInHex(x,y,c.x,c.y)){
+    const d=(x-c.x)**2+(y-c.y)**2;
+    if(d<bestDist){
+     bestDist=d;
+     best=row*1000+col+1;
+    }
+   }
+  }
+ }
+ return best;
+}
 
 function jsonp(params){
  return new Promise((resolve,reject)=>{
@@ -252,22 +316,6 @@ function normalizeOccupied(items){
  return a;
 }
 
-function clampView(){
- const visible=canvas.width/zoom;
- offsetX=Math.max(0,Math.min(1000-visible,offsetX));
- offsetY=Math.max(0,Math.min(1000-visible,offsetY));
-}
-
-function screenToCell(e){
- const r=canvas.getBoundingClientRect();
- const x=(e.clientX-r.left)*canvas.width/r.width;
- const y=(e.clientY-r.top)*canvas.height/r.height;
- const col=Math.floor(offsetX+x/zoom);
- const row=Math.floor(offsetY+y/zoom);
- if(col<0||col>999||row<0||row>999)return null;
- return row*1000+col+1;
-}
-
 function selectCell(n){
  if(isOccupied(n))return;
  if(selected.has(n))selected.delete(n);
@@ -279,26 +327,12 @@ function selectCell(n){
 }
 
 function paintCell(n){
- if(n===null||n===lastCell)return;
- lastCell=n;
+ if(n===null||n===gesture?.lastCell)return;
+ if(gesture)gesture.lastCell=n;
  if(isOccupied(n))return;
  if(!selected.has(n)&&selected.size>=MAX_SELECTION)return;
  selected.add(n);
  updateSelection();
-}
-
-function adBounds(ranges){
- let min=BOARD_SIZE,max=1;
- ranges.forEach(r=>{
-  min=Math.min(min,r[0]);
-  max=Math.max(max,r[1]);
- });
- return {
-  minRow:Math.floor((min-1)/1000),
-  maxRow:Math.floor((max-1)/1000),
-  minCol:0,
-  maxCol:999
- };
 }
 
 function getLogo(url){
@@ -312,98 +346,111 @@ function getLogo(url){
  return img;
 }
 
-function drawApprovedAds(startCol,endCol,startRow,endRow){
- approvedAds.forEach(ad=>{
-  const ranges=parseRanges(ad.ranges);
-  if(!ranges.length||!ad.image)return;
-
-  const b=adBounds(ranges);
-  if(b.maxRow<startRow||b.minRow>=endRow)return;
-
-  const img=getLogo(ad.image);
-  if(!img.complete||!img.naturalWidth)return;
-
-  const width=b.maxCol-b.minCol+1;
-  const height=b.maxRow-b.minRow+1;
-
-  ctx.save();
-  ctx.beginPath();
-
-  ranges.forEach(([a,z])=>{
-   for(let n=a;n<=z;){
-    const row=Math.floor((n-1)/1000);
-    const col=(n-1)%1000;
-    const rowEnd=Math.min(z,(row+1)*1000);
-    const runWidth=rowEnd-n+1;
-    ctx.rect(col,row,runWidth,1);
-    n=rowEnd+1;
-   }
-  });
-
-  ctx.clip();
-  ctx.drawImage(img,b.minCol,b.minRow,width,height);
-  ctx.restore();
- });
-}
-
 function drawBoard(){
  ctx.clearRect(0,0,1000,1000);
- ctx.fillStyle="#0b1220";
+ ctx.fillStyle="#c9eafa";
  ctx.fillRect(0,0,1000,1000);
 
- const visible=canvas.width/zoom;
- const startCol=Math.max(0,Math.floor(offsetX));
- const startRow=Math.max(0,Math.floor(offsetY));
- const endCol=Math.min(1000,Math.ceil(offsetX+visible));
- const endRow=Math.min(1000,Math.ceil(offsetY+visible));
+ const left=offsetX;
+ const top=offsetY;
+ const right=offsetX+canvas.width/zoom;
+ const bottom=offsetY+canvas.height/zoom;
+
+ const minCol=Math.max(0,Math.floor((left-2)/1.5));
+ const maxCol=Math.min(999,Math.ceil((right+2)/1.5));
+ const minRow=Math.max(0,Math.floor(top/SQRT3)-2);
+ const maxRow=Math.min(999,Math.ceil(bottom/SQRT3)+2);
 
  ctx.save();
  ctx.translate(-offsetX*zoom,-offsetY*zoom);
  ctx.scale(zoom,zoom);
 
- if(zoom>=3){
-  ctx.strokeStyle="rgba(249,115,22,.65)";
-  ctx.lineWidth=0.7/zoom;
-  ctx.beginPath();
-
-  for(let x=startCol;x<=endCol;x++){
-   ctx.moveTo(x,startRow);
-   ctx.lineTo(x,endRow);
+ /* Yumuşak gölgeli açık mavi petek zemini */
+ for(let col=minCol;col<=maxCol;col++){
+  for(let row=minRow;row<=maxRow;row++){
+   const c=hexCenter(col,row);
+   hexPath(c.x,c.y);
+   ctx.fillStyle="#b8e1f5";
+   ctx.shadowColor="rgba(30,80,110,.22)";
+   ctx.shadowBlur=.18;
+   ctx.shadowOffsetX=.08;
+   ctx.shadowOffsetY=.10;
+   ctx.fill();
+   ctx.shadowColor="transparent";
+   ctx.shadowBlur=0;
+   ctx.shadowOffsetX=0;
+   ctx.shadowOffsetY=0;
+   ctx.strokeStyle="#719db8";
+   ctx.lineWidth=.055;
+   ctx.stroke();
   }
-
-  for(let y=startRow;y<=endRow;y++){
-   ctx.moveTo(startCol,y);
-   ctx.lineTo(endCol,y);
-  }
-
-  ctx.stroke();
  }
 
- occupiedRanges.forEach(x=>{
-  const first=Math.floor((x.start-1)/1000);
-  const last=Math.floor((x.end-1)/1000);
-  if(last<startRow||first>=endRow)return;
-
-  ctx.fillStyle=(x.status==="ONAY"||x.status==="PAID")?"#64748b":"#eab308";
-
-  for(let n=x.start;n<=x.end;n++){
-   const row=Math.floor((n-1)/1000);
-   const col=(n-1)%1000;
-   if(row>=startRow&&row<endRow&&col>=startCol&&col<endCol){
-    ctx.fillRect(col,row,1,1);
-   }
+ /* Satılmış ve rezerve edilmiş petekler */
+ for(let col=minCol;col<=maxCol;col++){
+  for(let row=minRow;row<=maxRow;row++){
+   const n=row*1000+col+1;
+   const status=isOccupied(n);
+   if(!status)continue;
+   const c=hexCenter(col,row);
+   hexPath(c.x,c.y);
+   ctx.fillStyle=(status==="ONAY"||status==="PAID")?"#64748b":"#eab308";
+   ctx.fill();
+   ctx.strokeStyle="#55758b";
+   ctx.lineWidth=.055;
+   ctx.stroke();
   }
+ }
+
+ /* Onaylı reklam görselleri */
+ approvedAds.forEach(ad=>{
+  const ranges=parseRanges(ad.ranges);
+  if(!ranges.length||!ad.image)return;
+  const img=getLogo(ad.image);
+  if(!img.complete||!img.naturalWidth)return;
+
+  let minR=999,maxR=0,minC=999,maxC=0;
+  ranges.forEach(([a,b])=>{
+   minR=Math.min(minR,Math.floor((a-1)/1000));
+   maxR=Math.max(maxR,Math.floor((b-1)/1000));
+   minC=Math.min(minC,(a-1)%1000);
+   maxC=Math.max(maxC,(b-1)%1000);
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ranges.forEach(([a,b])=>{
+   for(let n=a;n<=b;){
+    const row=Math.floor((n-1)/1000);
+    const col=(n-1)%1000;
+    if(col>=minCol&&col<=maxCol&&row>=minRow&&row<=maxRow){
+     const c=hexCenter(col,row);
+     hexPath(c.x,c.y);
+    }
+    n++;
+   }
+  });
+  ctx.clip();
+
+  const p1=hexCenter(minC,minR);
+  const p2=hexCenter(maxC,maxR);
+  ctx.drawImage(img,p1.x-1,p1.y-1,
+   Math.max(2,p2.x-p1.x+2),Math.max(2,p2.y-p1.y+2));
+  ctx.restore();
  });
 
- drawApprovedAds(startCol,endCol,startRow,endRow);
-
- ctx.fillStyle="#22c55e";
+ /* Seçili petekler */
  selected.forEach(n=>{
   const row=Math.floor((n-1)/1000);
   const col=(n-1)%1000;
-  if(col>=startCol&&col<endCol&&row>=startRow&&row<endRow){
-   ctx.fillRect(col,row,1,1);
-  }
+  if(col<minCol||col>maxCol||row<minRow||row>maxRow)return;
+  const c=hexCenter(col,row);
+  hexPath(c.x,c.y);
+  ctx.fillStyle="#22c55e";
+  ctx.fill();
+  ctx.strokeStyle="#eafff0";
+  ctx.lineWidth=.07;
+  ctx.stroke();
  });
 
  ctx.restore();
@@ -411,129 +458,166 @@ function drawBoard(){
 
 function updateSelection(){
  const count=selected.size;
- document.getElementById("selectedInfo").textContent=count.toLocaleString("tr-TR")+" kare seçildi.";
+ document.getElementById("selectedInfo").textContent=count.toLocaleString("tr-TR")+" petek seçildi.";
 
  const unit=count>=100?2:3;
  document.getElementById("priceInfo").textContent=
-  "Kare başı: "+unit+" USDT | Tahmini toplam: "+(count*unit).toLocaleString("en-US")+" USDT";
+  "Petek başı: "+unit+" USDT | Tahmini toplam: "+(count*unit).toLocaleString("en-US")+" USDT";
 
  document.getElementById("selectionLimit").textContent=
-  "Seçilen: "+count.toLocaleString("tr-TR")+" / 100.000 kare";
+  "Seçilen: "+count.toLocaleString("tr-TR")+" / 100.000 petek";
 
  drawBoard();
 }
 
-/* DÜZELTİLMİŞ DOKUNMATİK VE FARE HAREKETLERİ */
+/* Tek parmak sürükleme: pano hareket eder.
+   Tek dokunuş: petek seçer.
+   İki parmak: yakınlaştırma / uzaklaştırma. */
 canvas.addEventListener("pointerdown",e=>{
- if(activePointer!==null)return;
-
  e.preventDefault();
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ moved=false;
 
- activePointer=e.pointerId;
- pointerMoved=false;
- pointerMode=mode;
- lastPointerX=e.clientX;
- lastPointerY=e.clientY;
- pointerStart={x:e.clientX,y:e.clientY};
- dragCell=null;
- lastCell=null;
-
- canvas.setPointerCapture(e.pointerId);
+ if(pointers.size===1){
+  gesture={
+   id:e.pointerId,
+   startX:e.clientX,
+   startY:e.clientY,
+   lastX:e.clientX,
+   lastY:e.clientY,
+   startTime:Date.now(),
+   lastCell:null
+  };
+  pinchStart=null;
+ }else if(pointers.size===2){
+  const pts=Array.from(pointers.values());
+  const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  const midX=(pts[0].x+pts[1].x)/2;
+  const midY=(pts[0].y+pts[1].y)/2;
+  pinchStart={dist,zoom,midX,midY,offsetX,offsetY};
+  gesture=null;
+ }
 });
 
 canvas.addEventListener("pointermove",e=>{
- if(activePointer!==e.pointerId||!pointerStart)return;
+ if(!pointers.has(e.pointerId))return;
+ e.preventDefault();
 
- const dx=e.clientX-lastPointerX;
- const dy=e.clientY-lastPointerY;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 
- const totalX=e.clientX-pointerStart.x;
- const totalY=e.clientY-pointerStart.y;
+ if(pointers.size>=2&&pinchStart){
+  const pts=Array.from(pointers.values());
+  const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  const midX=(pts[0].x+pts[1].x)/2;
+  const midY=(pts[0].y+pts[1].y)/2;
+  const rect=canvas.getBoundingClientRect();
 
- if(Math.hypot(totalX,totalY)>8){
-  pointerMoved=true;
- }
+  const worldX=pinchStart.offsetX+
+   (pinchStart.midX-rect.left)*canvas.width/rect.width/pinchStart.zoom;
+  const worldY=pinchStart.offsetY+
+   (pinchStart.midY-rect.top)*canvas.height/rect.height/pinchStart.zoom;
 
- if(!pointerMoved){
-  lastPointerX=e.clientX;
-  lastPointerY=e.clientY;
+  zoom=Math.max(.35,Math.min(25,pinchStart.zoom*dist/Math.max(1,pinchStart.dist)));
+  offsetX=worldX-(midX-rect.left)*canvas.width/rect.width/zoom;
+  offsetY=worldY-(midY-rect.top)*canvas.height/rect.height/zoom;
+  clampView();
+  drawBoard();
+  moved=true;
   return;
  }
 
- if(pointerMode==="pan"){
-  const r=canvas.getBoundingClientRect();
+ if(!gesture||gesture.id!==e.pointerId)return;
 
+ const dx=e.clientX-gesture.lastX;
+ const dy=e.clientY-gesture.lastY;
+ const total=Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY);
+
+ if(total>7)moved=true;
+
+ if(moved){
+  const r=canvas.getBoundingClientRect();
   offsetX-=dx*canvas.width/r.width/zoom;
   offsetY-=dy*canvas.height/r.height/zoom;
-
   clampView();
   drawBoard();
  }
 
- if(pointerMode==="select"){
-  const n=screenToCell(e);
-
-  if(n!==null&&n!==lastCell){
-   if(dragCell===null){
-    dragCell=screenToCell({
-     clientX:pointerStart.x,
-     clientY:pointerStart.y
-    });
-
-    paintCell(dragCell);
-   }
-
-   paintCell(n);
-  }
- }
-
- lastPointerX=e.clientX;
- lastPointerY=e.clientY;
+ gesture.lastX=e.clientX;
+ gesture.lastY=e.clientY;
 });
 
 function finishPointer(e){
- if(activePointer!==e.pointerId)return;
+ if(!pointers.has(e.pointerId))return;
+ const wasSingle=pointers.size===1;
+ const wasMoved=moved;
+ const g=gesture;
 
- if(pointerMode==="select"&&!pointerMoved){
+ if(wasSingle&&g&&!wasMoved){
   const n=screenToCell(e);
-  if(n!==null)selectCell(n);
+  if(n!==null){
+   const now=Date.now();
+   if(lastTapCell===n&&now-lastTapTime<350){
+    lastTapCell=null;
+    lastTapTime=0;
+   }else{
+    selectCell(n);
+    lastTapCell=n;
+    lastTapTime=now;
+   }
+  }
  }
 
- activePointer=null;
- pointerStart=null;
- pointerMoved=false;
- pointerMode=null;
- lastCell=null;
- dragCell=null;
+ pointers.delete(e.pointerId);
+ if(pointers.size<2)pinchStart=null;
+ if(pointers.size===0){
+  gesture=null;
+  moved=false;
+ }else{
+  const p=Array.from(pointers.entries())[0];
+  gesture={
+   id:p[0],startX:p[1].x,startY:p[1].y,
+   lastX:p[1].x,lastY:p[1].y,
+   startTime:Date.now(),lastCell:null
+  };
+  moved=true;
+ }
+ try{canvas.releasePointerCapture(e.pointerId)}catch(_){}
 }
 
 canvas.addEventListener("pointerup",finishPointer);
 canvas.addEventListener("pointercancel",finishPointer);
+canvas.addEventListener("lostpointercapture",finishPointer);
+
+/* Fare tekerleğiyle yakınlaştırma */
+canvas.addEventListener("wheel",e=>{
+ e.preventDefault();
+ const r=canvas.getBoundingClientRect();
+ const sx=(e.clientX-r.left)*canvas.width/r.width;
+ const sy=(e.clientY-r.top)*canvas.height/r.height;
+ const wx=offsetX+sx/zoom;
+ const wy=offsetY+sy/zoom;
+ zoom=Math.max(.35,Math.min(25,zoom*(e.deltaY<0?1.15:.87)));
+ offsetX=wx-sx/zoom;
+ offsetY=wy-sy/zoom;
+ clampView();
+ drawBoard();
+},{passive:false});
 
 document.getElementById("zoomIn").onclick=()=>{
  const old=zoom;
- const centerX=canvas.width/2;
- const centerY=canvas.height/2;
-
- zoom=Math.min(100,zoom*1.5);
-
- offsetX+=(centerX/old)-(centerX/zoom);
- offsetY+=(centerY/old)-(centerY/zoom);
-
+ zoom=Math.min(25,zoom*1.5);
+ offsetX+=(canvas.width/2/old)-(canvas.width/2/zoom);
+ offsetY+=(canvas.height/2/old)-(canvas.height/2/zoom);
  clampView();
  drawBoard();
 };
 
 document.getElementById("zoomOut").onclick=()=>{
  const old=zoom;
- const centerX=canvas.width/2;
- const centerY=canvas.height/2;
-
- zoom=Math.max(1,zoom/1.5);
-
- offsetX+=(centerX/old)-(centerX/zoom);
- offsetY+=(centerY/old)-(centerY/zoom);
-
+ zoom=Math.max(.35,zoom/1.5);
+ offsetX+=(canvas.width/2/old)-(canvas.width/2/zoom);
+ offsetY+=(canvas.height/2/old)-(canvas.height/2/zoom);
  clampView();
  drawBoard();
 };
@@ -553,23 +637,21 @@ document.getElementById("clearButton").onclick=()=>{
 document.getElementById("goButton").onclick=()=>{
  const n=Number(document.getElementById("squareNumber").value);
  if(!Number.isInteger(n)||n<1||n>BOARD_SIZE){
-  alert("1 ile 1.000.000 arasında kare numarası gir.");
+  alert("1 ile 1.000.000 arasında petek numarası gir.");
   return;
  }
-
  const row=Math.floor((n-1)/1000);
  const col=(n-1)%1000;
-
- zoom=Math.max(zoom,15);
- offsetX=col-canvas.width/zoom/2;
- offsetY=row-canvas.height/zoom/2;
+ const c=hexCenter(col,row);
+ zoom=Math.max(zoom,2.5);
+ offsetX=c.x-canvas.width/zoom/2;
+ offsetY=c.y-canvas.height/zoom/2;
  clampView();
 
  if(!isOccupied(n)&&!selected.has(n)){
   if(selected.size<MAX_SELECTION)selected.add(n);
-  else alert("En fazla 100.000 kare seçebilirsin.");
+  else alert("En fazla 100.000 petek seçebilirsin.");
  }
-
  updateSelection();
 };
 
@@ -583,7 +665,7 @@ async function loadSquares(){
    const r=await jsonp({action:"squares",ranges:start+"-"+end});
    if(Array.isArray(r.occupied))all.push(...r.occupied);
   }catch(err){
-   document.getElementById("statusMessage").textContent="Kare bilgileri yüklenemedi: "+err.message;
+   document.getElementById("statusMessage").textContent="Petek bilgileri yüklenemedi: "+err.message;
    return;
   }
  }
@@ -658,13 +740,13 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  if(!selected.size){
-  alert("Önce panodan kare seçmelisin.");
+  alert("Önce panodan petek seçmelisin.");
   return;
  }
 
  for(const n of selected){
   if(isOccupied(n)){
-   alert("Seçtiğin karelerden biri artık müsait değil. Panoyu yenile.");
+   alert("Seçtiğin peteklerden biri artık müsait değil. Panoyu yenile.");
    return;
   }
  }
@@ -677,7 +759,7 @@ document.getElementById("adForm").addEventListener("submit",async e=>{
 
  const ranges=compressSelection();
  if(ranges.length>44000){
-  alert("Seçimin çok parçalı. Daha yakın kareler seç.");
+  alert("Seçimin çok parçalı. Daha yakın petekler seç.");
   return;
  }
 
@@ -860,6 +942,7 @@ document.getElementById("copyAmount").onclick=()=>{
  if(currentOrder)copyText(String(currentOrder.amount),"Ödeme tutarı kopyalandı.");
 };
 
+/* İlk açılışta panonun tamamını ekrana sığdır */
 clampView();
 drawBoard();
 updateSelection();
