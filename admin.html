@@ -18,14 +18,21 @@ button{border:0;background:#2878e8;color:white;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#46536a}
 .reject{background:#a83242}
+.cancel{background:#b45309}
 .order{background:#202a3a;border:1px solid #3b4960;border-radius:10px;padding:14px;margin:12px 0}
 .order h3{margin:0 0 10px;font-size:17px}
 .info{font-size:14px;line-height:1.7;color:#d2d8e2;overflow-wrap:anywhere}
-.actions{display:flex;gap:8px;margin-top:12px}
-.actions button{flex:1}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions button{flex:1 1 150px}
 .status{font-weight:bold;color:#ffd36b}
+.status.approved{color:#4ade80}
 #message{margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
-.small{font-size:12px;color:#aeb6c5}
+.small{font-size:12px;color:#aeb6c5;line-height:1.5}
+.orderImage{display:block;max-width:180px;max-height:180px;object-fit:contain;margin-top:10px;border-radius:8px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.filters button{width:auto;flex:1 1 110px;margin:0;padding:10px}
+.filters button.active{outline:2px solid #7dd3fc;background:#075985}
+.empty{padding:18px;text-align:center;color:#aeb6c5}
 </style>
 </head>
 <body>
@@ -35,20 +42,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="panel">
 <strong>Yönetici erişimi</strong>
-<input id="token" type="password" placeholder="Yönetici anahtarını girin">
-<button onclick="loadOrders()">Siparişleri Getir</button>
-<button class="secondary" onclick="loadOrders()">Yenile</button>
-<div id="message"></div>
+<input id="token" type="password" placeholder="Yönetici anahtarını girin" autocomplete="current-password">
+<button id="loadButton" type="button">Siparişleri Getir</button>
+<button class="secondary" id="refreshButton" type="button">Yenile</button>
+<div id="message" role="status"></div>
 </div>
 
 <div class="panel">
 <h2>Siparişler</h2>
-<div id="orders">Siparişleri görmek için yönetici şifresini girin.</div>
+<div class="filters">
+<button type="button" class="active" data-filter="ALL">TÜMÜ</button>
+<button type="button" data-filter="BEKLIYOR">REZERVASYON</button>
+<button type="button" data-filter="ONAY_BEKLIYOR">ÖDEME BEKLİYOR</button>
+<button type="button" data-filter="ONAY">ONAYLI REKLAMLAR</button>
+</div>
+<div id="orders">Siparişleri görmek için yönetici anahtarını girin.</div>
 </div>
 </div>
 
 <script>
+"use strict";
+
 const API="https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
+
+let allOrders=[];
+let currentFilter="ALL";
+let busy=false;
+let callbackCounter=0;
 
 function message(t){
  document.getElementById("message").textContent=t;
@@ -56,47 +76,69 @@ function message(t){
 
 function escapeHTML(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  }[c]));
 }
 
 function request(params){
  return new Promise((resolve,reject)=>{
-  const callback="ptCallback"+Date.now()+Math.floor(Math.random()*100000);
+  const callback="ptCallback"+Date.now()+"_"+(++callbackCounter);
   const script=document.createElement("script");
+  const query=new URLSearchParams({...params,callback});
+  let finished=false;
+
   const timer=setTimeout(()=>{
    cleanup();
    reject(new Error("Sunucu yanıt vermedi. Bağlantıyı kontrol edin."));
-  },20000);
+  },30000);
 
   function cleanup(){
+   if(finished)return;
+   finished=true;
    clearTimeout(timer);
    delete window[callback];
-   if(script.parentNode)script.parentNode.removeChild(script);
+   script.remove();
   }
 
   window[callback]=data=>{
    cleanup();
+   if(!data||data.ok===false){
+    reject(new Error(data?.error||data?.message||"İşlem başarısız."));
+    return;
+   }
    resolve(data);
   };
 
-  const query=new URLSearchParams({...params,callback});
-  script.src=API+"?"+query.toString();
   script.onerror=()=>{
    cleanup();
    reject(new Error("Sunucu bağlantısı kurulamadı."));
   };
+
+  script.src=API+"?"+query.toString();
   document.body.appendChild(script);
  });
 }
 
+function setBusy(value){
+ busy=value;
+ document.getElementById("loadButton").disabled=value;
+ document.getElementById("refreshButton").disabled=value;
+}
+
 async function loadOrders(){
+ if(busy)return;
+
  const token=document.getElementById("token").value.trim();
  if(!token){
   message("Yönetici anahtarını girin.");
   return;
  }
 
+ setBusy(true);
  message("Siparişler yükleniyor...");
  document.getElementById("orders").textContent="Yükleniyor...";
 
@@ -106,63 +148,131 @@ async function loadOrders(){
    token:token
   });
 
-  if(!data || data.ok!==true){
-   throw new Error(data?.error||data?.message||"Siparişler alınamadı. Anahtarı kontrol edin.");
+  if(!Array.isArray(data.orders)){
+   throw new Error("Sunucudan geçerli sipariş listesi alınamadı.");
   }
 
-  const orders=Array.isArray(data.orders)?data.orders:[];
-  renderOrders(orders);
-  message("Sipariş listesi güncellendi. Toplam: "+orders.length);
+  allOrders=data.orders;
+  renderOrders();
+  message("Sipariş listesi güncellendi. Toplam: "+allOrders.length);
  }catch(e){
   document.getElementById("orders").textContent="Siparişler yüklenemedi.";
   message(e.message);
+ }finally{
+  setBusy(false);
  }
 }
 
-function renderOrders(orders){
+function renderOrders(){
  const box=document.getElementById("orders");
 
+ const orders=currentFilter==="ALL"
+  ?allOrders
+  :allOrders.filter(o=>String(o.status||"").toUpperCase()===currentFilter);
+
  if(!orders.length){
-  box.textContent="Bekleyen sipariş bulunmuyor.";
+  box.innerHTML='<div class="empty">Bu kategoride sipariş bulunmuyor.</div>';
   return;
  }
 
  box.innerHTML=orders.map(o=>{
-  const paid=o.status==="ONAY_BEKLIYOR";
-  const canReject=o.status==="BEKLIYOR"||paid;
+  const status=String(o.status||"").toUpperCase();
+  const canApprove=status==="BEKLIYOR"||status==="ONAY_BEKLIYOR";
+  const canReject=status==="BEKLIYOR"||status==="ONAY_BEKLIYOR";
+  const canCancel=status==="ONAY";
+  const approved=status==="ONAY";
+
+  const safeId=encodeURIComponent(String(o.orderId||""));
+
+  let actionHTML="";
+
+  if(canApprove){
+   actionHTML+=`
+    <button type="button" data-action="approve" data-id="${escapeHTML(safeId)}">
+     ONAYLA
+    </button>`;
+  }
+
+  if(canReject){
+   actionHTML+=`
+    <button type="button" class="reject" data-action="reject" data-id="${escapeHTML(safeId)}">
+     REDDET
+    </button>`;
+  }
+
+  if(canCancel){
+   actionHTML+=`
+    <button type="button" class="cancel" data-action="cancel" data-id="${escapeHTML(safeId)}">
+     REKLAMI İPTAL ET
+    </button>`;
+  }
+
+  const note=status==="BEKLIYOR"
+   ?'<div class="small">Aktif rezervasyon. Ödeme gelmeden manuel onay verebilirsiniz.</div>'
+   :status==="ONAY_BEKLIYOR"
+   ?'<div class="small">Ödeme doğrulanmış. Yönetici onayı bekleniyor.</div>'
+   :status==="ONAY"
+   ?'<div class="small">Reklam yayında. İptal edildiğinde kareler yeniden satışa açılır.</div>'
+   :'';
 
   return `
-  <div class="order">
-   <h3>Sipariş: ${escapeHTML(o.orderId)}</h3>
-   <div class="info">
-    <b>Durum:</b> <span class="status">${escapeHTML(o.status)}</span><br>
-    <b>Reklam:</b> ${escapeHTML(o.brand)} ${escapeHTML(o.title)}<br>
-    <b>Kareler:</b> ${escapeHTML(o.squares)}<br>
-    <b>Aralıklar:</b> ${escapeHTML(o.ranges)}<br>
-    <b>Tutar:</b> ${escapeHTML(o.amount)} USDT<br>
-    <b>Web sitesi:</b> ${escapeHTML(o.website)}<br>
-    <b>İletişim:</b> ${escapeHTML(o.contact)}<br>
-    <b>İşlem kimliği:</b> ${escapeHTML(o.txid)}<br>
-    <b>Oluşturulma:</b> ${escapeHTML(o.createdAt)}<br>
-    <b>Bitiş:</b> ${escapeHTML(o.expiresAt)}<br>
-    <b>Not:</b> ${escapeHTML(o.adminNote)}
-   </div>
-   ${o.image?`<p><a href="${escapeHTML(o.image)}" target="_blank" rel="noopener" style="color:#7eb5ff">Reklam görselini aç</a></p>`:""}
-   <div class="actions">
-    <button ${paid?"":"disabled"} onclick="changeOrder('${escapeHTML(o.orderId)}','approve')">ONAYLA</button>
-    <button class="reject" ${canReject?"":"disabled"} onclick="changeOrder('${escapeHTML(o.orderId)}','reject')">REDDET</button>
-   </div>
-   ${!paid?'<div class="small">Ödeme doğrulanmadan onay verilemez.</div>':""}
-  </div>`;
+   <div class="order">
+    <h3>Sipariş: ${escapeHTML(o.orderId)}</h3>
+    <div class="info">
+     <b>Durum:</b>
+     <span class="status ${approved?"approved":""}">${escapeHTML(status)}</span><br>
+     <b>Reklam:</b> ${escapeHTML(o.brand)} ${escapeHTML(o.title)}<br>
+     <b>Kare sayısı:</b> ${escapeHTML(o.squares)}<br>
+     <b>Aralıklar:</b> ${escapeHTML(o.ranges)}<br>
+     <b>Tutar:</b> ${escapeHTML(o.amount)} USDT<br>
+     <b>Web sitesi:</b> ${escapeHTML(o.website)}<br>
+     <b>İletişim:</b> ${escapeHTML(o.contact)}<br>
+     <b>İşlem kimliği:</b> ${escapeHTML(o.txid)}<br>
+     <b>Oluşturulma:</b> ${escapeHTML(o.createdAt)}<br>
+     <b>Bitiş:</b> ${escapeHTML(o.expiresAt)}<br>
+     <b>Not:</b> ${escapeHTML(o.adminNote)}
+    </div>
+    ${o.image?`
+     <a href="${escapeHTML(o.image)}" target="_blank" rel="noopener noreferrer">
+      <img class="orderImage" src="${escapeHTML(o.image)}" alt="Reklam görseli">
+     </a>
+     <p><a href="${escapeHTML(o.image)}" target="_blank" rel="noopener noreferrer" style="color:#7eb5ff">Reklam görselini aç</a></p>
+    `:""}
+    ${actionHTML?'<div class="actions">'+actionHTML+'</div>':""}
+    ${note}
+   </div>`;
  }).join("");
 }
 
 async function changeOrder(orderId,action){
+ if(busy)return;
+
  const token=document.getElementById("token").value.trim();
- const label=action==="approve"?"onaylamak":"reddetmek";
+ if(!token){
+  message("Yönetici anahtarını girin.");
+  return;
+ }
 
- if(!confirm("Bu siparişi "+label+" istediğinize emin misiniz?"))return;
+ const labels={
+  approve:"onaylamak",
+  reject:"reddetmek",
+  cancel:"iptal etmek"
+ };
 
+ const prompts={
+  approve:"Bu siparişi onaylamak istiyor musunuz?",
+  reject:"Bu siparişi reddetmek istiyor musunuz?",
+  cancel:"Bu onaylı reklamı iptal etmek istiyor musunuz? İptal edilen reklamın kareleri yeniden satışa açılacak."
+ };
+
+ if(!labels[action]){
+  message("Geçersiz işlem.");
+  return;
+ }
+
+ if(!confirm(prompts[action]))return;
+
+ setBusy(true);
  message("İşlem gönderiliyor...");
 
  try{
@@ -172,16 +282,77 @@ async function changeOrder(orderId,action){
    orderId:orderId
   });
 
-  if(!data || data.ok!==true){
+  if(!data||data.ok!==true){
    throw new Error(data?.error||data?.message||"İşlem başarısız.");
   }
 
-  message("İşlem başarılı.");
-  await loadOrders();
+  message(
+   action==="approve"?"Sipariş başarıyla onaylandı.":
+   action==="reject"?"Sipariş reddedildi.":
+   "Reklam iptal edildi."
+  );
+
+  // İşlem sonrası sipariş listesini yeniden getir.
+  const refreshed=await request({
+   action:"adminOrders",
+   token:token
+  });
+
+  if(!Array.isArray(refreshed.orders)){
+   throw new Error("İşlem yapıldı ancak liste yenilenemedi. Yenile düğmesine basın.");
+  }
+
+  allOrders=refreshed.orders;
+  renderOrders();
+
  }catch(e){
   message(e.message);
+ }finally{
+  setBusy(false);
  }
 }
+
+document.getElementById("loadButton").addEventListener("click",loadOrders);
+document.getElementById("refreshButton").addEventListener("click",loadOrders);
+
+document.getElementById("token").addEventListener("keydown",e=>{
+ if(e.key==="Enter")loadOrders();
+});
+
+document.querySelector(".filters").addEventListener("click",e=>{
+ const button=e.target.closest("button[data-filter]");
+ if(!button)return;
+
+ currentFilter=button.dataset.filter;
+
+ document.querySelectorAll(".filters button").forEach(b=>{
+  b.classList.toggle("active",b===button);
+ });
+
+ renderOrders();
+});
+
+document.getElementById("orders").addEventListener("click",e=>{
+ const button=e.target.closest("button[data-action]");
+ if(!button)return;
+
+ const action=button.dataset.action;
+ let orderId;
+
+ try{
+  orderId=decodeURIComponent(button.dataset.id||"");
+ }catch(err){
+  message("Sipariş numarası okunamadı.");
+  return;
+ }
+
+ if(!orderId){
+  message("Sipariş numarası bulunamadı.");
+  return;
+ }
+
+ changeOrder(orderId,action);
+});
 </script>
 </body>
 </html>
