@@ -1,602 +1,184 @@
-
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080f20">
-<title>PIXEL TÜRKİYE</title>
+<title>PIXEL GLOBAL</title>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- padding:14px 9px 30px;
- background:
- radial-gradient(ellipse at 50% 0%,rgba(14,165,233,.18),transparent 42%),
- linear-gradient(145deg,#080f20,#101827 55%,#0b1220);
- color:#fff;
- font-family:Arial,sans-serif;
- text-align:center;
-}
-
-h1{
- color:#38bdf8;
- margin:12px 0;
-}
-
+body{margin:0;padding:14px 9px 30px;background:radial-gradient(ellipse at 50% 0%,rgba(14,165,233,.18),transparent 42%),linear-gradient(145deg,#080f20,#101827 55%,#0b1220);color:#fff;font-family:Arial,sans-serif;text-align:center}
+h1{color:#38bdf8;margin:12px 0}
 p{color:#cbd5e1;line-height:1.5}
-
-.panel{
- max-width:850px;
- margin:17px auto;
- padding:17px;
- background:linear-gradient(145deg,#1e293b,#142033);
- border:1px solid rgba(125,211,252,.17);
- border-radius:19px;
- box-shadow:
- 0 12px 28px rgba(0,0,0,.32),
- inset 0 1px 0 rgba(255,255,255,.06);
-}
-
-.panel h3{
- color:#7dd3fc;
- margin-top:5px;
-}
-
-.logoArea{
- max-width:850px;
- margin:4px auto 12px;
- padding:9px;
- background:transparent;
- border:2px solid #38bdf8;
- border-radius:20px;
- box-shadow:
- 0 0 18px rgba(56,189,248,.45),
- 0 0 40px rgba(37,99,235,.2),
- 0 12px 25px rgba(0,0,0,.35);
- overflow:hidden;
-}
-
-.brandLogo{
- display:block;
- width:100%;
- max-height:245px;
- object-fit:contain;
- margin:auto;
-}
-
-.tagline{
- font-size:16px;
- font-weight:bold;
- color:#7dd3fc;
- text-shadow:0 0 12px rgba(56,189,248,.4);
- margin:13px 0 17px;
-}
-
-.infoLaunch{
- width:100%;
- max-width:850px;
- min-height:82px;
- margin:12px auto 19px;
- padding:15px 18px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:7px;
- border:1px solid #7dd3fc;
- border-radius:999px;
- background:linear-gradient(135deg,#0284c7,#2563eb 55%,#7c3aed);
- color:#fff;
- font-size:19px;
- font-weight:900;
- letter-spacing:.5px;
- box-shadow:
- 0 7px 0 #123b75,
- 0 12px 24px rgba(0,0,0,.35),
- 0 0 22px rgba(56,189,248,.35),
- inset 0 2px 2px rgba(255,255,255,.3);
- cursor:pointer;
- transition:transform .18s,box-shadow .18s,filter .18s;
-}
-
-.infoLaunch:active{
- transform:translateY(5px);
- box-shadow:0 2px 0 #123b75,0 5px 12px rgba(0,0,0,.3);
-}
-
-.infoLaunch span{
- font-size:12px;
- font-weight:normal;
- letter-spacing:0;
- opacity:.95;
-}
-
-button{
- padding:12px 19px;
- margin:4px;
- border:1px solid rgba(255,255,255,.18);
- border-radius:999px;
- background:linear-gradient(135deg,#0284c7,#2563eb);
- color:white;
- font-weight:bold;
- font-size:14px;
- cursor:pointer;
- box-shadow:
- 0 4px 0 #123b75,
- 0 7px 14px rgba(0,0,0,.25),
- inset 0 1px 0 rgba(255,255,255,.22);
- transition:transform .15s,filter .15s,box-shadow .15s;
-}
-
-button:active{
- transform:translateY(3px);
- box-shadow:0 1px 0 #123b75,0 3px 8px rgba(0,0,0,.25);
-}
-
+.panel{max-width:850px;margin:17px auto;padding:17px;background:linear-gradient(145deg,#1e293b,#142033);border:1px solid rgba(125,211,252,.17);border-radius:19px;box-shadow:0 12px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06)}
+.panel h3{color:#7dd3fc;margin-top:5px}
+.logoArea{max-width:850px;margin:4px auto 12px;padding:9px;background:transparent;border:2px solid #38bdf8;border-radius:20px;box-shadow:0 0 18px rgba(56,189,248,.45),0 0 40px rgba(37,99,235,.2),0 12px 25px rgba(0,0,0,.35);overflow:hidden}
+.brandLogo{display:block;width:100%;max-height:245px;object-fit:contain;margin:auto}
+.tagline{font-size:16px;font-weight:bold;color:#7dd3fc;text-shadow:0 0 12px rgba(56,189,248,.4);margin:13px 0 17px}
+.infoLaunch{width:100%;max-width:850px;min-height:82px;margin:12px auto 19px;padding:15px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #7dd3fc;border-radius:999px;background:linear-gradient(135deg,#0284c7,#2563eb 55%,#7c3aed);color:#fff;font-size:19px;font-weight:900;letter-spacing:.5px;box-shadow:0 7px 0 #123b75,0 12px 24px rgba(0,0,0,.35),0 0 22px rgba(56,189,248,.35),inset 0 2px 2px rgba(255,255,255,.3);cursor:pointer;transition:transform .18s,box-shadow .18s,filter .18s}
+.infoLaunch:active{transform:translateY(5px);box-shadow:0 2px 0 #123b75,0 5px 12px rgba(0,0,0,.3)}
+.infoLaunch span{font-size:12px;font-weight:normal;letter-spacing:0;opacity:.95}
+button{padding:12px 19px;margin:4px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:linear-gradient(135deg,#0284c7,#2563eb);color:white;font-weight:bold;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #123b75,0 7px 14px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .15s,filter .15s,box-shadow .15s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #123b75,0 3px 8px rgba(0,0,0,.25)}
 button:hover{filter:brightness(1.13)}
-
-button:disabled{
- opacity:.45;
- cursor:not-allowed;
- filter:grayscale(.5);
-}
-
-.red{
- background:linear-gradient(135deg,#dc2626,#991b1b);
- box-shadow:0 4px 0 #641313,0 7px 14px rgba(0,0,0,.25);
-}
-
-.controls{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:8px;
- margin:13px 0;
-}
-
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.red{background:linear-gradient(135deg,#dc2626,#991b1b);box-shadow:0 4px 0 #641313,0 7px 14px rgba(0,0,0,.25)}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:13px 0}
 .controls button{flex:1 1 130px}
-
-#modeButton{
- background:linear-gradient(135deg,#16a34a,#047857);
- box-shadow:0 4px 0 #064e3b,0 7px 14px rgba(0,0,0,.25);
-}
-
-#selectedInfo{
- font-weight:bold;
- color:#4ade80;
-}
-
-#priceInfo{
- font-size:19px;
- color:#facc15;
- font-weight:bold;
-}
-
+#modeButton{background:linear-gradient(135deg,#16a34a,#047857);box-shadow:0 4px 0 #064e3b,0 7px 14px rgba(0,0,0,.25)}
+#selectedInfo{font-weight:bold;color:#4ade80}
+#priceInfo{font-size:19px;color:#facc15;font-weight:bold}
 .small{font-size:12px;color:#94a3b8}
-
-#boardWrap{
- width:100%;
- max-width:760px;
- margin:auto;
- overflow:hidden;
- border:2px solid #38bdf8;
- border-radius:15px;
- background:#101827;
- touch-action:none;
- user-select:none;
- -webkit-user-select:none;
- box-shadow:
- 0 0 12px rgba(56,189,248,.2),
- 0 10px 25px rgba(0,0,0,.3),
- inset 0 0 15px rgba(0,0,0,.5);
-}
-
-#board{
- display:block;
- width:100%;
- height:auto;
- touch-action:none;
- cursor:grab;
-}
-
+#boardWrap{width:100%;max-width:760px;margin:auto;overflow:hidden;border:2px solid #38bdf8;border-radius:15px;background:#101827;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 12px rgba(56,189,248,.2),0 10px 25px rgba(0,0,0,.3),inset 0 0 15px rgba(0,0,0,.5)}
+#board{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
 #board:active{cursor:grabbing}
-
-input{
- width:100%;
- padding:13px 16px;
- margin:7px 0;
- background:#0b1425;
- color:white;
- border:1px solid #475569;
- border-radius:15px;
- font-size:15px;
- outline:none;
- box-shadow:inset 0 2px 5px rgba(0,0,0,.2);
-}
-
-input:focus{
- border-color:#38bdf8;
- box-shadow:0 0 0 3px rgba(56,189,248,.12);
-}
-
+input{width:100%;padding:13px 16px;margin:7px 0;background:#0b1425;color:white;border:1px solid #475569;border-radius:15px;font-size:15px;outline:none;box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
+input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
 input[type=file]{padding:11px}
-
-#preview{
- max-width:180px;
- max-height:180px;
- display:none;
- margin:10px auto;
- border-radius:14px;
- border:1px solid #38bdf8;
-}
-
-.payment{
- background:linear-gradient(145deg,#0f172a,#101d32);
- padding:15px;
- border:1px solid #334155;
- border-radius:17px;
- margin-top:14px;
- text-align:left;
-}
-
-.wallet{
- overflow-wrap:anywhere;
- color:#7dd3fc;
- font-size:13px;
-}
-
-.amount{
- font-size:25px;
- color:#4ade80;
- font-weight:bold;
- text-align:center;
- text-shadow:0 0 12px rgba(74,222,128,.25);
-}
-
-.legend{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:12px;
- font-size:12px;
- margin:10px;
-}
-
-.dot{
- display:inline-block;
- width:12px;
- height:12px;
- border-radius:3px;
- margin-right:4px;
- vertical-align:middle;
-}
-
-.mainWallet{
- width:100%;
- padding:17px;
- background:linear-gradient(135deg,#16a34a,#047857);
- font-size:17px;
- margin:12px 0;
- box-shadow:0 5px 0 #064e3b,0 8px 15px rgba(0,0,0,.25);
-}
-
-.walletGrid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;
- margin:12px 0;
-}
-
-.walletChoice{
- background:linear-gradient(135deg,#263449,#334155);
- border:1px solid #475569;
- color:white;
- margin:0;
- min-height:48px;
-}
-
-.walletChoice.active{
- background:linear-gradient(135deg,#15803d,#047857);
- border:2px solid #4ade80;
-}
-
-.notice{
- background:linear-gradient(135deg,#172554,#102b4d);
- border:1px solid #2563eb;
- padding:13px;
- border-radius:15px;
- font-size:13px;
- line-height:1.6;
- color:#e0f2fe;
-}
-
+#preview{max-width:180px;max-height:180px;display:none;margin:10px auto;border-radius:14px;border:1px solid #38bdf8}
+.payment{background:linear-gradient(145deg,#0f172a,#101d32);padding:15px;border:1px solid #334155;border-radius:17px;margin-top:14px;text-align:left}
+.wallet{overflow-wrap:anywhere;color:#7dd3fc;font-size:13px}
+.amount{font-size:25px;color:#4ade80;font-weight:bold;text-align:center;text-shadow:0 0 12px rgba(74,222,128,.25)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;margin:10px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.mainWallet{width:100%;padding:17px;background:linear-gradient(135deg,#16a34a,#047857);font-size:17px;margin:12px 0;box-shadow:0 5px 0 #064e3b,0 8px 15px rgba(0,0,0,.25)}
+.walletGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.walletChoice{background:linear-gradient(135deg,#263449,#334155);border:1px solid #475569;color:white;margin:0;min-height:48px}
+.walletChoice.active{background:linear-gradient(135deg,#15803d,#047857);border:2px solid #4ade80}
+.notice{background:linear-gradient(135deg,#172554,#102b4d);border:1px solid #2563eb;padding:13px;border-radius:15px;font-size:13px;line-height:1.6;color:#e0f2fe}
 .paymentAction{width:100%;margin:7px 0}
-
 #walletChoices{display:none}
-
-.steps{
- text-align:left;
- max-width:600px;
- margin:auto;
- line-height:1.8;
-}
-
-#previewTimer{
- display:none;
- color:#facc15;
- font-size:12px;
- margin:5px;
-}
-
-/* BİLGİLENDİRME PENCERESİ */
-
-.infoModal{
- display:none;
- position:fixed;
- inset:0;
- z-index:9999;
- background:rgba(2,6,23,.88);
- backdrop-filter:blur(8px);
- padding:15px;
- align-items:center;
- justify-content:center;
-}
-
+.steps{text-align:left;max-width:600px;margin:auto;line-height:1.8}
+#previewTimer{display:none;color:#facc15;font-size:12px;margin:5px}
+.infoModal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.88);backdrop-filter:blur(8px);padding:15px;align-items:center;justify-content:center}
 .infoModal.show{display:flex}
-
-.infoBox{
- position:relative;
- width:100%;
- max-width:650px;
- max-height:88vh;
- overflow-y:auto;
- text-align:left;
- padding:22px;
- border:1px solid #38bdf8;
- border-radius:23px;
- background:linear-gradient(145deg,#172b46,#0d1729);
- box-shadow:
- 0 0 25px rgba(56,189,248,.24),
- 0 20px 60px rgba(0,0,0,.6);
-}
-
-.infoBox h2{
- color:#38bdf8;
- text-align:center;
- font-size:23px;
- margin:8px 0 5px;
-}
-
-.infoSubtitle{
- text-align:center;
- color:#7dd3fc;
- font-weight:bold;
- font-size:13px;
- margin-bottom:20px;
-}
-
-.infoStep{
- padding:13px 14px;
- margin:10px 0;
- border:1px solid rgba(125,211,252,.2);
- border-radius:14px;
- background:rgba(30,64,100,.35);
-}
-
-.infoStep h3{
- color:#7dd3fc;
- font-size:15px;
- margin:0 0 6px;
-}
-
-.infoStep p{
- margin:0;
- font-size:13px;
- line-height:1.65;
-}
-
-.infoClose{
- position:sticky;
- bottom:0;
- width:100%;
- margin-top:15px;
- padding:14px;
- background:linear-gradient(135deg,#0284c7,#2563eb);
-}
-
-.infoContact{
- text-align:center;
- padding:14px 8px 4px;
- color:#cbd5e1;
- font-size:13px;
- line-height:1.8;
- overflow-wrap:anywhere;
-}
-
-.infoContact a{
- color:#7dd3fc;
- text-decoration:none;
- font-weight:bold;
-}
-
-@media(max-width:380px){
- .walletGrid{grid-template-columns:1fr}
- .infoBox{padding:16px}
- .infoBox h2{font-size:20px}
- .infoStep{padding:11px}
- .infoStep p{font-size:12px}
- .infoLaunch{font-size:16px}
- .brandLogo{max-height:180px}
-}
+.infoBox{position:relative;width:100%;max-width:650px;max-height:88vh;overflow-y:auto;text-align:left;padding:22px;border:1px solid #38bdf8;border-radius:23px;background:linear-gradient(145deg,#172b46,#0d1729);box-shadow:0 0 25px rgba(56,189,248,.24),0 20px 60px rgba(0,0,0,.6)}
+.infoBox h2{color:#38bdf8;text-align:center;font-size:23px;margin:8px 0 5px}
+.infoSubtitle{text-align:center;color:#7dd3fc;font-weight:bold;font-size:13px;margin-bottom:20px}
+.infoStep{padding:13px 14px;margin:10px 0;border:1px solid rgba(125,211,252,.2);border-radius:14px;background:rgba(30,64,100,.35)}
+.infoStep h3{color:#7dd3fc;font-size:15px;margin:0 0 6px}
+.infoStep p{margin:0;font-size:13px;line-height:1.65}
+.infoClose{position:sticky;bottom:0;width:100%;margin-top:15px;padding:14px;background:linear-gradient(135deg,#0284c7,#2563eb)}
+.infoContact{text-align:center;padding:14px 8px 4px;color:#cbd5e1;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.infoContact a{color:#7dd3fc;text-decoration:none;font-weight:bold}
+.languageBar{max-width:850px;margin:0 auto 14px;text-align:right}
+.languageBar select{background:#142033;color:#fff;border:1px solid #38bdf8;border-radius:10px;padding:10px 13px;font-size:14px;font-weight:bold;min-width:150px}
+@media(max-width:380px){.walletGrid{grid-template-columns:1fr}.infoBox{padding:16px}.infoBox h2{font-size:20px}.infoStep{padding:11px}.infoStep p{font-size:12px}.infoLaunch{font-size:16px}.brandLogo{max-height:180px}}
 </style>
 </head>
 
 <body>
 
-<!-- MARKA LOGOSU -->
-<div class="logoArea">
- <img
-  class="brandLogo"
-  src="pixel-logo.jpeg.PNG"
-  alt="PIXEL TÜRKİYE"
-  onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';"
- >
- <h1 id="logoFallback" style="display:none;color:#0f172a">PIXEL TÜRKİYE</h1>
+<div class="languageBar">
+<select id="languageSelect" aria-label="Select language">
+<option value="en">🌐 English</option>
+<option value="tr">🇹🇷 Türkçe</option>
+<option value="de">🇩🇪 Deutsch</option>
+<option value="zh">🇨🇳 中文</option>
+<option value="ru">🇷🇺 Русский</option>
+</select>
 </div>
 
-<p class="tagline">Reklamını seç. Markanı milyonlara göster.</p>
+<div class="logoArea">
+<img class="brandLogo" src="pixel-logo.jpeg.PNG" alt="PIXEL GLOBAL" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';">
+<h1 id="logoFallback" style="display:none;color:#0f172a">PIXEL GLOBAL</h1>
+</div>
 
-<!-- YENİ BİLGİLENDİRME BUTONU -->
+<p class="tagline" data-i18n="tagline">Choose your advertising space. Show your brand to the world.</p>
+
 <button type="button" class="infoLaunch" id="openInfo">
- REKLAM NASIL VERİLİR?
- <span>Kare seçimi, logo yükleme, ödeme ve reklam yayınlama rehberi</span>
+<span data-i18n="how">HOW TO ADVERTISE?</span>
+<span data-i18n="guide">Pixel selection, logo upload, payment and advertising guide</span>
 </button>
 
-<!-- BİLGİLENDİRME PENCERESİ -->
 <div class="infoModal" id="infoModal">
- <div class="infoBox" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+<div class="infoBox" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+<h2 id="infoTitle">PIXEL GLOBAL</h2>
+<div class="infoSubtitle" data-i18n="guideTitle">HOW TO ORDER ADVERTISING PIXELS?</div>
 
-  <h2 id="infoTitle">PIXEL TÜRKİYE</h2>
-  <div class="infoSubtitle">REKLAM KARELERİ NASIL SİPARİŞ VERİLİR?</div>
+<div class="infoStep"><h3 data-i18n="step1">1. SELECT YOUR PIXELS</h3><p data-i18n="step1p">Choose between 1 and 100,000 pixels on our advertising board consisting of one million pixels. Select your own area using zoom and pan.</p></div>
+<div class="infoStep"><h3 data-i18n="step2">2. UPLOAD YOUR LOGO OR IMAGE</h3><p data-i18n="step2p">A single logo or image will be placed in your selected advertising area. The image is scaled to fit the total area of your selected pixels. JPG, PNG or WEBP files up to 5 MB are accepted.</p></div>
+<div class="infoStep"><h3 data-i18n="step3">3. ENTER YOUR ADVERTISING DETAILS</h3><p data-i18n="step3p">Enter your brand or company name, advertising title and contact details. You can also add your website or social media link. Visitors will be directed to your link when they click your logo.</p></div>
+<div class="infoStep"><h3 data-i18n="step4">4. FREE PREVIEW</h3><p data-i18n="step4p">After uploading your image and selecting your pixels, you can preview your advertisement on the board free of charge for 60 seconds.</p></div>
+<div class="infoStep"><h3 data-i18n="step5">5. CREATE YOUR ORDER</h3><p data-i18n="step5p">Check your selection and details, then click Create Order. Once your order is created, your selected pixels are reserved for 15 minutes.</p></div>
+<div class="infoStep"><h3 data-i18n="step6">6. SELECT YOUR CRYPTO WALLET OR EXCHANGE</h3><p data-i18n="step6p">Click the Select Wallet / Exchange button on the payment screen and choose your preferred application. These options open the relevant wallet or exchange; they do not establish a direct wallet connection.</p></div>
+<div class="infoStep"><h3 data-i18n="step7">7. MAKE YOUR USDT PAYMENT</h3><p data-i18n="step7p">Payment must be made only in USDT on the TRON (TRC20) network. Check the recipient address and payment amount. Payment must be sent within the 15-minute reservation period. Do not use another network.</p></div>
+<div class="infoStep"><h3 data-i18n="step8">8. PAYMENT VERIFICATION AND ADMIN APPROVAL</h3><p data-i18n="step8p">Payment is automatically checked on the blockchain. Verified orders are sent for administrator approval. Payment verification alone does not mean that your advertisement has been published; administrator approval is also required.</p></div>
+<div class="infoStep"><h3 data-i18n="step9">9. YOUR ADVERTISEMENT GOES LIVE</h3><p data-i18n="step9p">After administrator approval, your logo is fixed in your selected advertising area and your pixels are locked. The advertising period is one year.</p></div>
+<div class="infoStep"><h3 data-i18n="step10">10. CUSTOMERS CAN REACH YOU</h3><p data-i18n="step10p">When visitors click your logo or image on the board, they are directed to the website or social media account you provided with your order.</p></div>
 
-  <div class="infoStep">
-   <h3>1. KARELERİNİ SEÇ</h3>
-   <p>Bir milyon kareden oluşan reklam panomuzdan en az 1, en fazla 100.000 kare seçebilirsin. Kareleri kendin belirleyebilir, yakınlaştırma ve kaydırma özellikleriyle istediğin alanı seçebilirsin.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>2. LOGONU VEYA GÖRSELİNİ YÜKLE</h3>
-   <p>Seçtiğin reklam alanına tek bir logo veya görsel yerleştirilir. Görselin seçtiğin karelerin toplam alanına göre ölçeklendirilir. JPG, PNG veya WEBP formatında, en fazla 5 MB büyüklüğünde görsel yükleyebilirsin.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>3. REKLAM BİLGİLERİNİ DOLDUR</h3>
-   <p>Marka veya firma adını, reklam başlığını, iletişim bilgilerini gir. İstersen web sitesi veya sosyal medya bağlantını da ekle. Ziyaretçiler logona dokunduğunda eklediğin bağlantıya yönlendirilir.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>4. ÜCRETSİZ ÖN İZLEME</h3>
-   <p>Görselini yükleyip karelerini seçtiğinde reklamının pano üzerindeki görünümünü 60 saniye ücretsiz olarak inceleyebilirsin.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>5. SİPARİŞİNİ OLUŞTUR</h3>
-   <p>Seçimini ve girdiğin bilgileri kontrol ettikten sonra Sipariş oluştur düğmesine bas. Siparişin oluşturulduğunda seçtiğin kareler 15 dakika süreyle rezerve edilir.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>6. KRİPTO CÜZDANINI VEYA BORSANI SEÇ</h3>
-   <p>Ödeme ekranındaki Cüzdan / Borsa Seç düğmesine bas. Kullanmak istediğin uygulamayı seç. Bu seçenekler ilgili cüzdan veya borsa uygulamasını açar; cüzdan bağlantısını doğrudan kurmaz.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>7. USDT ÖDEMENİ YAP</h3>
-   <p>Ödeme yalnızca USDT – TRON (TRC20) ağı üzerinden yapılmalıdır. Alıcı adresini ve ödeme tutarını kontrol et. Ödemenin 15 dakikalık rezervasyon süresi içinde gönderilmesi gerekir. Başka bir ağ kullanma.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>8. ÖDEME DOĞRULAMA VE YÖNETİCİ ONAYI</h3>
-   <p>Ödeme blokzincirinde otomatik olarak kontrol edilir. Doğrulanan sipariş yönetici onayına gönderilir. Ödemenin doğrulanması tek başına reklamın yayınlandığı anlamına gelmez; yönetici onayı da gereklidir.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>9. REKLAMIN YAYINLANSIN</h3>
-   <p>Yönetici onayından sonra logon seçtiğin reklam alanında sabitlenir ve karelerin kilitlenir. Reklam yayın süresi 1 yıldır.</p>
-  </div>
-
-  <div class="infoStep">
-   <h3>10. MÜŞTERİLERİN SANA ULAŞSIN</h3>
-   <p>Ziyaretçiler panodaki logona veya görseline dokunduğunda, sipariş sırasında eklediğin web sitesi ya da sosyal medya hesabına doğrudan yönlendirilir.</p>
-  </div>
-
-  <div class="infoContact">
-   <b>PIXEL TÜRKİYE</b><br>
-   Web sitesi:
-   <a href="https://tinyurl.com/pikselturkiye" target="_blank" rel="noopener noreferrer">tinyurl.com/pikselturkiye</a>
-   <br>
-   E-posta:
-   <a href="mailto:tokgozcelal07@hotmail.com">tokgozcelal07@hotmail.com</a>
-  </div>
-
-  <button type="button" class="infoClose" id="closeInfo">KAPAT</button>
- </div>
+<div class="infoContact">
+<b>PIXEL GLOBAL</b><br>
+<span data-i18n="website">Website:</span>
+<a href="https://tinyurl.com/pikselturkiye" target="_blank" rel="noopener noreferrer">tinyurl.com/pikselturkiye</a><br>
+<span data-i18n="email">Email:</span>
+<a href="mailto:tokgozcelal07@hotmail.com">tokgozcelal07@hotmail.com</a>
+</div>
+<button type="button" class="infoClose" id="closeInfo" data-i18n="close">CLOSE</button>
+</div>
 </div>
 
 <div class="panel">
-<h3>1. Reklam panosu</h3>
-<p>1.000.000 karelik reklam alanı. Yakınlaştır, panoda gez ve istediğin kareleri seç.</p>
+<h3 data-i18n="boardTitle">1. Advertising Board</h3>
+<p data-i18n="boardDesc">An advertising space consisting of 1,000,000 pixels. Zoom in, move around the board and select your desired pixels.</p>
 
 <div class="legend">
-<span><i class="dot" style="background:#22c55e"></i>Seçili</span>
-<span><i class="dot" style="background:#64748b"></i>Satılmış</span>
-<span><i class="dot" style="background:#eab308"></i>Rezerve</span>
-<span><i class="dot" style="background:#263449"></i>Boş</span>
+<span><i class="dot" style="background:#22c55e"></i><span data-i18n="selected">Selected</span></span>
+<span><i class="dot" style="background:#64748b"></i><span data-i18n="sold">Sold</span></span>
+<span><i class="dot" style="background:#eab308"></i><span data-i18n="reserved">Reserved</span></span>
+<span><i class="dot" style="background:#263449"></i><span data-i18n="available">Available</span></span>
 </div>
 
-<div id="boardWrap">
-<canvas id="board" width="1000" height="1000"></canvas>
-</div>
+<div id="boardWrap"><canvas id="board" width="1000" height="1000"></canvas></div>
 
 <div class="controls">
-<button type="button" id="zoomIn">+ Yakınlaştır</button>
-<button type="button" id="zoomOut">− Uzaklaştır</button>
-<button type="button" id="modeButton" disabled>Dokun: Seç · Sürükle: Kaydır</button>
-<button type="button" id="clearButton" class="red">Seçimleri temizle</button>
+<button type="button" id="zoomIn" data-i18n="zoomIn">+ Zoom In</button>
+<button type="button" id="zoomOut" data-i18n="zoomOut">− Zoom Out</button>
+<button type="button" id="modeButton" disabled data-i18n="mode">Tap: Select · Drag: Move</button>
+<button type="button" id="clearButton" class="red" data-i18n="clear">Clear Selection</button>
 </div>
 
-<p class="small">Parmağınla sürükleyerek panoda gez. Bir kareye dokunarak seç veya seçimi kaldır. İki parmakla yakınlaştırıp uzaklaştır. Onaylı reklam logosuna dokunarak markanın bağlantısını aç.</p>
+<p class="small" data-i18n="boardHelp">Drag with your finger to move around the board. Tap a pixel to select or deselect it. Pinch with two fingers to zoom. Tap an approved advertising logo to open the brand link.</p>
 
-<input id="squareNumber" type="number" min="1" max="1000000" placeholder="Kare numarasına git (1 - 1000000)">
-<button type="button" id="goButton">Kareyi bul</button>
+<input id="squareNumber" type="number" min="1" max="1000000" placeholder="Go to pixel number (1 - 1000000)">
+<button type="button" id="goButton" data-i18n="findPixel">Find Pixel</button>
 
-<p id="selectedInfo">Henüz kare seçilmedi.</p>
-<p id="priceInfo">Toplam: 0 USDT</p>
-<p class="small" id="selectionLimit">En fazla 100.000 kare seçebilirsin.</p>
+<p id="selectedInfo">No pixels selected yet.</p>
+<p id="priceInfo">Total: 0 USDT</p>
+<p class="small" id="selectionLimit">You can select up to 100,000 pixels.</p>
 </div>
 
 <div class="panel">
-<h3>2. Reklam bilgileri</h3>
-
+<h3 data-i18n="adDetails">2. Advertising Details</h3>
 <form id="adForm">
-<input id="brand" maxlength="100" placeholder="Marka / Firma adı" required>
-<input id="title" maxlength="150" placeholder="Reklam başlığı" required>
-<input id="website" type="url" placeholder="Web sitesi veya sosyal medya bağlantısı (isteğe bağlı)">
-<input id="contact" maxlength="200" placeholder="E-posta veya telefon" required>
-
-<p class="small">Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.</p>
-
+<input id="brand" maxlength="100" placeholder="Brand / Company Name" required>
+<input id="title" maxlength="150" placeholder="Advertising Title" required>
+<input id="website" type="url" placeholder="Website or social media link (optional)">
+<input id="contact" maxlength="200" placeholder="Email or phone number" required>
+<p class="small" data-i18n="imageRules">Advertising image: JPG, PNG or WEBP. Maximum 5 MB.</p>
 <input id="image" type="file" accept="image/jpeg,image/png,image/webp" required>
-<img id="preview" alt="Reklam görseli">
+<img id="preview" alt="Advertising image">
 <p id="previewTimer"></p>
-
-<button type="submit" id="orderButton">Sipariş oluştur</button>
+<button type="submit" id="orderButton" data-i18n="createOrder">Create Order</button>
 </form>
 </div>
 
 <div class="panel" id="paymentPanel" style="display:none">
-<h3>3. USDT ödeme</h3>
-<p>Siparişin oluşturuldu. Ödeme için cüzdanını veya borsanı seç.</p>
-
+<h3 data-i18n="paymentTitle">3. USDT Payment</h3>
+<p data-i18n="paymentIntro">Your order has been created. Select your wallet or exchange to pay.</p>
 <div class="payment">
-<p class="small">ÖDENECEK TUTAR</p>
+<p class="small" data-i18n="amountDue">AMOUNT DUE</p>
 <div class="amount" id="amount">0 USDT</div>
-
-<p><b>Ağ:</b> TRON (TRC20) — USDT</p>
-<p><b>Alıcı cüzdan adresi:</b></p>
+<p><b data-i18n="network">Network:</b> TRON (TRC20) — USDT</p>
+<p><b data-i18n="recipientWallet">Recipient wallet address:</b></p>
 <div class="wallet" id="wallet"></div>
-<button type="button" class="paymentAction" id="copyWallet">Alıcı adresini kopyala</button>
-
-<p><b>Sipariş numarası:</b></p>
+<button type="button" class="paymentAction" id="copyWallet" data-i18n="copyWallet">Copy Recipient Address</button>
+<p><b data-i18n="orderNumber">Order Number:</b></p>
 <div id="orderId" class="small"></div>
-
-<button type="button" class="mainWallet" id="walletConnectButton">🔗 CÜZDAN / BORSA SEÇ</button>
-
+<button type="button" class="mainWallet" id="walletConnectButton">🔗 SELECT WALLET / EXCHANGE</button>
 <div id="walletChoices">
-<p><b>Kullanacağın cüzdanı veya borsayı seç:</b></p>
-
+<p><b data-i18n="chooseWallet">Select the wallet or exchange you will use:</b></p>
 <div class="walletGrid">
 <button type="button" class="walletChoice" data-wallet="Binance" data-url="https://www.binance.com/">Binance</button>
 <button type="button" class="walletChoice" data-wallet="MetaMask" data-url="https://metamask.io/">MetaMask</button>
@@ -606,65 +188,215 @@ input[type=file]{padding:11px}
 <button type="button" class="walletChoice" data-wallet="MEXC" data-url="https://www.mexc.com/">MEXC</button>
 <button type="button" class="walletChoice" data-wallet="Gate.io" data-url="https://www.gate.com/">Gate.io</button>
 <button type="button" class="walletChoice" data-wallet="HTX" data-url="https://www.htx.com/">HTX</button>
-<button type="button" class="walletChoice" data-wallet="Diğer" data-url="https://www.google.com/">Diğer</button>
+<button type="button" class="walletChoice" data-wallet="Other" data-url="https://www.google.com/" data-i18n="other">Other</button>
 </div>
 </div>
-
-<div id="walletInstruction" class="notice">Bu seçenekler cüzdanı doğrudan bağlamaz; ilgili uygulama veya siteyi açar.</div>
-
-<button type="button" class="paymentAction" id="copyAmount">USDT tutarını kopyala</button>
-
-<p><b>Ödeme talimatları</b></p>
+<div id="walletInstruction" class="notice">These options do not connect your wallet directly; they open the relevant application or website.</div>
+<button type="button" class="paymentAction" id="copyAmount" data-i18n="copyAmount">Copy USDT Amount</button>
+<p><b data-i18n="paymentInstructions">Payment Instructions</b></p>
 <ol class="small">
-<li>Cüzdan veya borsa uygulamanı aç.</li>
-<li>USDT gönderme / çekme bölümüne gir.</li>
-<li>Ağ olarak TRON (TRC20) seç.</li>
-<li>Alıcı adresini yapıştır.</li>
-<li>Gösterilen tutarı eksiksiz gönder.</li>
-<li>Ödeme doğrulamasını bekle.</li>
+<li data-i18n="pay1">Open your wallet or exchange application.</li>
+<li data-i18n="pay2">Go to the USDT send / withdraw section.</li>
+<li data-i18n="pay3">Select TRON (TRC20) as the network.</li>
+<li data-i18n="pay4">Paste the recipient address.</li>
+<li data-i18n="pay5">Send the exact amount shown.</li>
+<li data-i18n="pay6">Wait for payment verification.</li>
 </ol>
-
-<p class="notice"><b>Dikkat:</b> Yalnızca USDT – TRON (TRC20) ağı kullanılmalıdır. Başka ağdan gönderim yapma. Adresi, ağı ve tutarı kontrol et.</p>
-
-<p><b>Rezervasyon süresi:</b> 15 dakika</p>
+<p class="notice"><b data-i18n="warning">Warning:</b> <span data-i18n="warningText">Only the USDT – TRON (TRC20) network can be used. Do not send funds through another network. Check the address, network and amount.</span></p>
+<p><b data-i18n="reservationTime">Reservation period:</b> 15 minutes</p>
 <p id="countdown" class="small"></p>
-<p id="paymentMessage">Ödeme bekleniyor.</p>
+<p id="paymentMessage">Awaiting payment.</p>
 <p id="txid" class="small"></p>
-<p class="small">Transfer TronGrid üzerinden otomatik kontrol edilir. Doğrulanan ödeme yönetici onayına gönderilir.</p>
+<p class="small" data-i18n="autoCheck">The transfer is automatically checked through TronGrid. Verified payments are sent for administrator approval.</p>
 </div>
 </div>
 
 <div class="panel">
-<h3>Sipariş durumu</h3>
-<p id="statusMessage">Henüz sipariş oluşturulmadı.</p>
+<h3 data-i18n="orderStatus">Order Status</h3>
+<p id="statusMessage">No order has been created yet.</p>
 </div>
 
 <script>
 "use strict";
 
+/* LANGUAGE SYSTEM */
+const translations={
+en:{
+tagline:"Choose your advertising space. Show your brand to the world.",
+how:"HOW TO ADVERTISE?",guide:"Pixel selection, logo upload, payment and advertising guide",
+guideTitle:"HOW TO ORDER ADVERTISING PIXELS?",
+step1:"1. SELECT YOUR PIXELS",step1p:"Choose between 1 and 100,000 pixels on our advertising board consisting of one million pixels. Select your own area using zoom and pan.",
+step2:"2. UPLOAD YOUR LOGO OR IMAGE",step2p:"A single logo or image will be placed in your selected advertising area. The image is scaled to fit the total area of your selected pixels. JPG, PNG or WEBP files up to 5 MB are accepted.",
+step3:"3. ENTER YOUR ADVERTISING DETAILS",step3p:"Enter your brand or company name, advertising title and contact details. You can also add your website or social media link. Visitors will be directed to your link when they click your logo.",
+step4:"4. FREE PREVIEW",step4p:"After uploading your image and selecting your pixels, you can preview your advertisement on the board free of charge for 60 seconds.",
+step5:"5. CREATE YOUR ORDER",step5p:"Check your selection and details, then click Create Order. Once your order is created, your selected pixels are reserved for 15 minutes.",
+step6:"6. SELECT YOUR CRYPTO WALLET OR EXCHANGE",step6p:"Click the Select Wallet / Exchange button on the payment screen and choose your preferred application. These options open the relevant wallet or exchange; they do not establish a direct wallet connection.",
+step7:"7. MAKE YOUR USDT PAYMENT",step7p:"Payment must be made only in USDT on the TRON (TRC20) network. Check the recipient address and payment amount. Payment must be sent within the 15-minute reservation period. Do not use another network.",
+step8:"8. PAYMENT VERIFICATION AND ADMIN APPROVAL",step8p:"Payment is automatically checked on the blockchain. Verified orders are sent for administrator approval. Payment verification alone does not mean that your advertisement has been published; administrator approval is also required.",
+step9:"9. YOUR ADVERTISEMENT GOES LIVE",step9p:"After administrator approval, your logo is fixed in your selected advertising area and your pixels are locked. The advertising period is one year.",
+step10:"10. CUSTOMERS CAN REACH YOU",step10p:"When visitors click your logo or image on the board, they are directed to the website or social media account you provided with your order.",
+website:"Website:",email:"Email:",close:"CLOSE",
+boardTitle:"1. Advertising Board",boardDesc:"An advertising space consisting of 1,000,000 pixels. Zoom in, move around the board and select your desired pixels.",
+selected:"Selected",sold:"Sold",reserved:"Reserved",available:"Available",zoomIn:"+ Zoom In",zoomOut:"− Zoom Out",mode:"Tap: Select · Drag: Move",clear:"Clear Selection",
+boardHelp:"Drag with your finger to move around the board. Tap a pixel to select or deselect it. Pinch with two fingers to zoom. Tap an approved advertising logo to open the brand link.",
+findPixel:"Find Pixel",adDetails:"2. Advertising Details",imageRules:"Advertising image: JPG, PNG or WEBP. Maximum 5 MB.",createOrder:"Create Order",
+paymentTitle:"3. USDT Payment",paymentIntro:"Your order has been created. Select your wallet or exchange to pay.",amountDue:"AMOUNT DUE",network:"Network:",recipientWallet:"Recipient wallet address:",copyWallet:"Copy Recipient Address",orderNumber:"Order Number:",chooseWallet:"Select the wallet or exchange you will use:",other:"Other",
+copyAmount:"Copy USDT Amount",paymentInstructions:"Payment Instructions",pay1:"Open your wallet or exchange application.",pay2:"Go to the USDT send / withdraw section.",pay3:"Select TRON (TRC20) as the network.",pay4:"Paste the recipient address.",pay5:"Send the exact amount shown.",pay6:"Wait for payment verification.",warning:"Warning:",warningText:"Only the USDT – TRON (TRC20) network can be used. Do not send funds through another network. Check the address, network and amount.",reservationTime:"Reservation period:",autoCheck:"The transfer is automatically checked through TronGrid. Verified payments are sent for administrator approval.",orderStatus:"Order Status",
+brandPlaceholder:"Brand / Company Name",titlePlaceholder:"Advertising Title",websitePlaceholder:"Website or social media link (optional)",contactPlaceholder:"Email or phone number",squarePlaceholder:"Go to pixel number (1 - 1000000)",
+noneSelected:"No pixels selected yet.",selectedCount:"pixels selected.",total:"Total:",perPixel:"Per pixel:",estimated:"Estimated total:",selection:"Selected:",limit:"You can select up to 100,000 pixels.",
+loading:"Loading advertising board...",ready:"Advertising board is ready.",loadError:"Pixel information could not be loaded: ",createLoading:"Preparing order...",uploading:"Uploading image...",creating:"Creating order...",awaiting:"Awaiting payment.",orderCreated:"Order created. Awaiting payment.",
+walletNotice:"These options do not connect your wallet directly; they open the relevant application or website.",walletChosen:" selected. This button opens the relevant website; it does not connect your wallet directly. Select the TRON (TRC20) network.",
+copyWalletDone:"Recipient address copied.",copyAmountDone:"Payment amount copied.",preview:"Board preview: ",seconds:" seconds remaining.",previewPrompt:"Select advertising pixels first to see a preview on the board.",
+maxPixels:"You can select up to 100,000 pixels.",invalidPixel:"Enter a pixel number between 1 and 1,000,000.",imageTooLarge:"The image must not exceed 5 MB.",imageType:"You can only select JPG, PNG or WEBP images.",previewError:"Logo preview could not be opened. Try another image.",
+noWebsite:"No website or social media link has been defined for this advertisement.",badLink:"The advertising link is not a secure web address.",invalidLink:"The advertising link is invalid.",
+notAvailable:"One of the pixels you selected is no longer available. Refresh the board.",selectFirst:"Please select pixels on the board first.",imageRequired:"Please select an advertising image smaller than 5 MB.",tooManyRanges:"Your selection contains too many separate areas. Select pixels closer together.",
+orderError:"Could not create order: ",orderErrorStatus:"Error: ",serverError:"Server connection error.",serverResponse:"No response received from the server. Please try again.",failed:"Operation failed.",
+orderPreparing:"Preparing order...",paymentVerified:"Payment verified on the blockchain.",awaitingApproval:"Payment verified. Waiting for administrator approval.",approved:"Payment received and your advertisement has been approved.",published:"Your advertisement has been approved by the administrator and added to the board.",expired:"Your order has expired. Please create a new order.",expiredPayment:"Your reservation period has expired. If payment was already sent, verification may continue.",rejected:"Order rejected. Please contact the administrator.",rejectedShort:"Order rejected.",reservationUnreadable:"Reservation period could not be read.",remaining:"Reservation time remaining: ",transaction:"Transaction ID: ",paymentCopied:"Payment amount copied.",walletCopied:"Recipient address copied.",
+previewLabel:"Board preview: ",imageUploadFailed:"Image upload failed.",orderResponse:"Incomplete order response received.",panError:"Unable to retrieve valid pixel information from the server."
+},
+tr:{
+tagline:"Reklam alanını seç. Markanı dünyaya göster.",how:"NASIL REKLAM VERİLİR?",guide:"Kare seçimi, logo yükleme, ödeme ve reklam yayınlama rehberi",guideTitle:"REKLAM KARELERİ NASIL SİPARİŞ VERİLİR?",
+step1:"1. KARELERİNİ SEÇ",step1p:"Bir milyon kareden oluşan reklam panomuzdan en az 1, en fazla 100.000 kare seçebilirsin. Yakınlaştırma ve kaydırma özellikleriyle istediğin alanı seçebilirsin.",
+step2:"2. LOGONU VEYA GÖRSELİNİ YÜKLE",step2p:"Seçtiğin reklam alanına tek bir logo veya görsel yerleştirilir. Görsel seçtiğin karelerin toplam alanına göre ölçeklendirilir. JPG, PNG veya WEBP formatında, en fazla 5 MB görsel yükleyebilirsin.",
+step3:"3. REKLAM BİLGİLERİNİ DOLDUR",step3p:"Marka veya firma adını, reklam başlığını ve iletişim bilgilerini gir. İstersen web sitesi veya sosyal medya bağlantını da ekle. Ziyaretçiler logona dokunduğunda eklediğin bağlantıya yönlendirilir.",
+step4:"4. ÜCRETSİZ ÖN İZLEME",step4p:"Görselini yükleyip karelerini seçtiğinde reklamının pano üzerindeki görünümünü 60 saniye ücretsiz inceleyebilirsin.",
+step5:"5. SİPARİŞİNİ OLUŞTUR",step5p:"Seçimini ve bilgilerini kontrol ettikten sonra Sipariş oluştur düğmesine bas. Sipariş oluşturulduğunda karelerin 15 dakika rezerve edilir.",
+step6:"6. KRİPTO CÜZDANINI VEYA BORSANI SEÇ",step6p:"Ödeme ekranındaki Cüzdan / Borsa Seç düğmesine bas ve kullanacağın uygulamayı seç. Bu seçenekler ilgili uygulamayı açar; doğrudan cüzdan bağlantısı kurmaz.",
+step7:"7. USDT ÖDEMENİ YAP",step7p:"Ödeme yalnızca USDT – TRON (TRC20) ağı üzerinden yapılmalıdır. Alıcı adresini ve tutarı kontrol et. Ödeme 15 dakikalık rezervasyon süresi içinde gönderilmelidir. Başka ağ kullanma.",
+step8:"8. ÖDEME DOĞRULAMA VE YÖNETİCİ ONAYI",step8p:"Ödeme blokzincirinde otomatik kontrol edilir. Doğrulanan sipariş yönetici onayına gönderilir. Ödemenin doğrulanması reklamın yayınlandığı anlamına gelmez; yönetici onayı da gereklidir.",
+step9:"9. REKLAMIN YAYINLANSIN",step9p:"Yönetici onayından sonra logon seçtiğin reklam alanında sabitlenir ve karelerin kilitlenir. Reklam yayın süresi bir yıldır.",
+step10:"10. MÜŞTERİLERİN SANA ULAŞSIN",step10p:"Ziyaretçiler logona veya görseline dokunduğunda sipariş sırasında eklediğin web sitesi ya da sosyal medya hesabına yönlendirilir.",
+website:"Web sitesi:",email:"E-posta:",close:"KAPAT",boardTitle:"1. Reklam panosu",boardDesc:"1.000.000 karelik reklam alanı. Yakınlaştır, panoda gez ve istediğin kareleri seç.",selected:"Seçili",sold:"Satılmış",reserved:"Rezerve",available:"Boş",zoomIn:"+ Yakınlaştır",zoomOut:"− Uzaklaştır",mode:"Dokun: Seç · Sürükle: Kaydır",clear:"Seçimleri temizle",boardHelp:"Parmağınla sürükleyerek panoda gez. Bir kareye dokunarak seç veya seçimi kaldır. İki parmakla yakınlaştır. Onaylı reklam logosuna dokunarak bağlantıyı aç.",findPixel:"Kareyi bul",adDetails:"2. Reklam bilgileri",imageRules:"Reklam görseli: JPG, PNG veya WEBP. En fazla 5 MB.",createOrder:"Sipariş oluştur",paymentTitle:"3. USDT ödeme",paymentIntro:"Siparişin oluşturuldu. Ödeme için cüzdanını veya borsanı seç.",amountDue:"ÖDENECEK TUTAR",network:"Ağ:",recipientWallet:"Alıcı cüzdan adresi:",copyWallet:"Alıcı adresini kopyala",orderNumber:"Sipariş numarası:",chooseWallet:"Kullanacağın cüzdanı veya borsayı seç:",other:"Diğer",copyAmount:"USDT tutarını kopyala",paymentInstructions:"Ödeme talimatları",pay1:"Cüzdan veya borsa uygulamanı aç.",pay2:"USDT gönderme / çekme bölümüne gir.",pay3:"Ağ olarak TRON (TRC20) seç.",pay4:"Alıcı adresini yapıştır.",pay5:"Gösterilen tutarı eksiksiz gönder.",pay6:"Ödeme doğrulamasını bekle.",warning:"Dikkat:",warningText:"Yalnızca USDT – TRON (TRC20) ağı kullanılmalıdır. Başka ağdan gönderim yapma. Adresi, ağı ve tutarı kontrol et.",reservationTime:"Rezervasyon süresi:",autoCheck:"Transfer TronGrid üzerinden otomatik kontrol edilir. Doğrulanan ödeme yönetici onayına gönderilir.",orderStatus:"Sipariş durumu",
+brandPlaceholder:"Marka / Firma adı",titlePlaceholder:"Reklam başlığı",websitePlaceholder:"Web sitesi veya sosyal medya bağlantısı (isteğe bağlı)",contactPlaceholder:"E-posta veya telefon",squarePlaceholder:"Kare numarasına git (1 - 1000000)",
+noneSelected:"Henüz kare seçilmedi.",selectedCount:"kare seçildi.",total:"Toplam:",perPixel:"Kare başı:",estimated:"Tahmini toplam:",selection:"Seçilen:",limit:"En fazla 100.000 kare seçebilirsin.",
+loading:"Reklam panosu yükleniyor...",ready:"Reklam panosu hazır.",loadError:"Kare bilgileri yüklenemedi: ",createLoading:"Sipariş hazırlanıyor...",uploading:"Görsel yükleniyor...",creating:"Sipariş oluşturuluyor...",awaiting:"Ödeme bekleniyor.",orderCreated:"Sipariş oluşturuldu. Ödeme bekleniyor.",
+walletNotice:"Bu seçenekler cüzdanı doğrudan bağlamaz; ilgili uygulama veya siteyi açar.",walletChosen:" seçildi. Bu buton ilgili siteyi açar; doğrudan cüzdan bağlantısı kurmaz. TRON (TRC20) ağını seç.",
+copyWalletDone:"Alıcı adresi kopyalandı.",copyAmountDone:"Ödeme tutarı kopyalandı.",preview:"Pano ön izlemesi: ",seconds:" saniye kaldı.",previewPrompt:"Panoda ön izleme görmek için önce reklam karelerini seç.",
+maxPixels:"En fazla 100.000 kare seçebilirsin.",invalidPixel:"1 ile 1.000.000 arasında kare numarası gir.",imageTooLarge:"Görsel en fazla 5 MB olabilir.",imageType:"Yalnızca JPG, PNG veya WEBP görsel seçebilirsin.",previewError:"Logo ön izlemesi açılamadı. Başka bir görsel deneyin.",
+noWebsite:"Bu reklam için henüz bir web sitesi veya sosyal medya bağlantısı tanımlanmamış.",badLink:"Reklam bağlantısı güvenli bir web adresi değil.",invalidLink:"Reklam bağlantısı geçersiz.",notAvailable:"Seçtiğin karelerden biri artık müsait değil. Panoyu yenile.",selectFirst:"Önce panodan kare seçmelisin.",imageRequired:"5 MB altında bir reklam görseli seçmelisin.",tooManyRanges:"Seçimin çok parçalı. Daha yakın kareler seç.",
+orderError:"Sipariş oluşturulamadı: ",orderErrorStatus:"Hata: ",serverError:"Sunucu bağlantı hatası.",serverResponse:"Sunucudan yanıt alınamadı. Tekrar deneyin.",failed:"İşlem başarısız.",
+orderPreparing:"Sipariş hazırlanıyor...",paymentVerified:"Ödeme blokzincirinde doğrulandı.",awaitingApproval:"Ödeme doğrulandı. Reklam yönetici onayını bekliyor.",approved:"Ödeme alındı ve reklamın onaylandı.",published:"Reklamın yönetici tarafından onaylandı ve panoya eklendi.",expired:"Sipariş süresi doldu. Yeni sipariş oluşturmalısın.",expiredPayment:"15 dakikalık rezervasyon süresi doldu. Ödeme daha önce gönderildiyse doğrulama devam edebilir.",rejected:"Sipariş reddedildi. Yöneticiyle iletişime geç.",rejectedShort:"Sipariş reddedildi.",reservationUnreadable:"Rezervasyon süresi okunamadı.",remaining:"Kalan rezervasyon süresi: ",transaction:"İşlem kimliği: ",paymentCopied:"Ödeme tutarı kopyalandı.",walletCopied:"Alıcı adresi kopyalandı.",previewLabel:"Pano ön izlemesi: ",imageUploadFailed:"Görsel yüklenemedi.",orderResponse:"Sipariş yanıtı eksik geldi.",panError:"Sunucudan geçerli kare bilgisi alınamadı."
+},
+de:{
+tagline:"Wähle deine Werbefläche. Präsentiere deine Marke der Welt.",how:"WIE KANN ICH WERBEN?",guide:"Pixel auswählen, Logo hochladen, bezahlen und Werbung veröffentlichen",guideTitle:"WIE BESTELLE ICH WERBEPIXEL?",
+step1:"1. WÄHLE DEINE PIXEL",step1p:"Wähle mindestens 1 und höchstens 100.000 Pixel auf unserer Werbetafel mit einer Million Pixeln. Wähle deinen Bereich mit Zoom- und Verschiebefunktionen.",
+step2:"2. LOGO ODER BILD HOCHLADEN",step2p:"In deinem ausgewählten Werbebereich wird ein einzelnes Logo oder Bild platziert. Das Bild wird an die Gesamtfläche deiner ausgewählten Pixel angepasst. JPG, PNG oder WEBP bis maximal 5 MB sind zulässig.",
+step3:"3. WERBEDATEN EINGEBEN",step3p:"Gib deinen Marken- oder Firmennamen, den Werbetitel und deine Kontaktdaten ein. Du kannst auch deine Website oder Social-Media-Adresse hinzufügen. Besucher werden beim Anklicken deines Logos zu deinem Link weitergeleitet.",
+step4:"4. KOSTENLOSE VORSCHAU",step4p:"Nach dem Hochladen deines Bildes und der Auswahl deiner Pixel kannst du deine Anzeige 60 Sekunden lang kostenlos auf der Tafel ansehen.",
+step5:"5. BESTELLUNG ERSTELLEN",step5p:"Überprüfe deine Auswahl und Angaben und klicke auf Bestellung erstellen. Nach der Erstellung werden deine Pixel 15 Minuten reserviert.",
+step6:"6. KRYPTO-WALLET ODER BÖRSE AUSWÄHLEN",step6p:"Klicke auf dem Zahlungsbildschirm auf Wallet / Börse auswählen und wähle deine Anwendung. Diese Optionen öffnen die entsprechende Anwendung, stellen jedoch keine direkte Wallet-Verbindung her.",
+step7:"7. USDT-ZAHLUNG DURCHFÜHREN",step7p:"Die Zahlung muss ausschließlich in USDT über das TRON-Netzwerk (TRC20) erfolgen. Prüfe die Empfängeradresse und den Betrag. Die Zahlung muss innerhalb der 15-minütigen Reservierungszeit gesendet werden. Verwende kein anderes Netzwerk.",
+step8:"8. ZAHLUNGSPRÜFUNG UND ADMIN-FREIGABE",step8p:"Die Zahlung wird automatisch auf der Blockchain geprüft. Verifizierte Bestellungen werden zur Administratorfreigabe weitergeleitet. Die Zahlungsbestätigung allein bedeutet nicht, dass deine Anzeige veröffentlicht wurde; eine Administratorfreigabe ist ebenfalls erforderlich.",
+step9:"9. DEINE ANZEIGE WIRD VERÖFFENTLICHT",step9p:"Nach der Administratorfreigabe wird dein Logo in deinem ausgewählten Werbebereich fixiert und deine Pixel werden gesperrt. Die Werbelaufzeit beträgt ein Jahr.",
+step10:"10. KUNDEN KÖNNEN DICH ERREICHEN",step10p:"Wenn Besucher auf dein Logo oder Bild klicken, werden sie zu der Website oder dem Social-Media-Konto weitergeleitet, das du bei deiner Bestellung angegeben hast.",
+website:"Website:",email:"E-Mail:",close:"SCHLIESSEN",boardTitle:"1. Werbetafel",boardDesc:"Eine Werbefläche mit 1.000.000 Pixeln. Zoome hinein, bewege dich auf der Tafel und wähle deine Pixel aus.",selected:"Ausgewählt",sold:"Verkauft",reserved:"Reserviert",available:"Frei",zoomIn:"+ Vergrößern",zoomOut:"− Verkleinern",mode:"Tippen: Auswählen · Ziehen: Verschieben",clear:"Auswahl löschen",boardHelp:"Ziehe mit dem Finger, um dich auf der Tafel zu bewegen. Tippe auf ein Pixel, um es auszuwählen oder abzuwählen. Zoome mit zwei Fingern. Tippe auf ein freigegebenes Werbelogo, um den Markenlink zu öffnen.",findPixel:"Pixel finden",adDetails:"2. Werbedaten",imageRules:"Werbebild: JPG, PNG oder WEBP. Maximal 5 MB.",createOrder:"Bestellung erstellen",paymentTitle:"3. USDT-Zahlung",paymentIntro:"Deine Bestellung wurde erstellt. Wähle zum Bezahlen dein Wallet oder deine Börse.",amountDue:"ZU ZAHLENDER BETRAG",network:"Netzwerk:",recipientWallet:"Empfänger-Wallet-Adresse:",copyWallet:"Empfängeradresse kopieren",orderNumber:"Bestellnummer:",chooseWallet:"Wähle dein Wallet oder deine Börse:",other:"Andere",copyAmount:"USDT-Betrag kopieren",paymentInstructions:"Zahlungsanleitung",pay1:"Öffne deine Wallet- oder Börsen-App.",pay2:"Gehe zum Bereich USDT senden / auszahlen.",pay3:"Wähle TRON (TRC20) als Netzwerk.",pay4:"Füge die Empfängeradresse ein.",pay5:"Sende genau den angezeigten Betrag.",pay6:"Warte auf die Zahlungsprüfung.",warning:"Achtung:",warningText:"Es darf ausschließlich das Netzwerk USDT – TRON (TRC20) verwendet werden. Sende keine Zahlung über ein anderes Netzwerk. Prüfe Adresse, Netzwerk und Betrag.",reservationTime:"Reservierungsdauer:",autoCheck:"Die Überweisung wird automatisch über TronGrid geprüft. Verifizierte Zahlungen werden zur Administratorfreigabe weitergeleitet.",orderStatus:"Bestellstatus",
+brandPlaceholder:"Marke / Firmenname",titlePlaceholder:"Werbetitel",websitePlaceholder:"Website oder Social-Media-Link (optional)",contactPlaceholder:"E-Mail oder Telefonnummer",squarePlaceholder:"Zu Pixelnummer gehen (1–1000000)",
+noneSelected:"Noch keine Pixel ausgewählt.",selectedCount:"Pixel ausgewählt.",total:"Gesamt:",perPixel:"Pro Pixel:",estimated:"Geschätzte Gesamtsumme:",selection:"Ausgewählt:",limit:"Du kannst bis zu 100.000 Pixel auswählen.",
+loading:"Werbetafel wird geladen...",ready:"Werbetafel ist bereit.",loadError:"Pixeldaten konnten nicht geladen werden: ",createLoading:"Bestellung wird vorbereitet...",uploading:"Bild wird hochgeladen...",creating:"Bestellung wird erstellt...",awaiting:"Zahlung ausstehend.",orderCreated:"Bestellung erstellt. Zahlung ausstehend.",
+walletNotice:"Diese Optionen verbinden dein Wallet nicht direkt, sondern öffnen die entsprechende Anwendung oder Website.",walletChosen:" ausgewählt. Diese Schaltfläche öffnet die entsprechende Website und verbindet dein Wallet nicht direkt. Wähle das TRON-Netzwerk (TRC20).",
+copyWalletDone:"Empfängeradresse kopiert.",copyAmountDone:"Zahlungsbetrag kopiert.",preview:"Tafelvorschau: ",seconds:" Sekunden verbleibend.",previewPrompt:"Wähle zuerst Werbepixel aus, um eine Vorschau auf der Tafel zu sehen.",
+maxPixels:"Du kannst höchstens 100.000 Pixel auswählen.",invalidPixel:"Gib eine Pixelnummer zwischen 1 und 1.000.000 ein.",imageTooLarge:"Das Bild darf maximal 5 MB groß sein.",imageType:"Du kannst nur JPG-, PNG- oder WEBP-Bilder auswählen.",previewError:"Die Logo-Vorschau konnte nicht geöffnet werden. Versuche ein anderes Bild.",
+noWebsite:"Für diese Anzeige wurde noch keine Website oder Social-Media-Adresse hinterlegt.",badLink:"Der Werbelink ist keine sichere Webadresse.",invalidLink:"Der Werbelink ist ungültig.",notAvailable:"Eines deiner ausgewählten Pixel ist nicht mehr verfügbar. Aktualisiere die Tafel.",selectFirst:"Bitte wähle zuerst Pixel auf der Tafel aus.",imageRequired:"Bitte wähle ein Werbebild unter 5 MB aus.",tooManyRanges:"Deine Auswahl ist zu stark verteilt. Wähle Pixel näher beieinander.",
+orderError:"Bestellung konnte nicht erstellt werden: ",orderErrorStatus:"Fehler: ",serverError:"Serververbindungsfehler.",serverResponse:"Keine Antwort vom Server erhalten. Bitte versuche es erneut.",failed:"Vorgang fehlgeschlagen.",
+orderPreparing:"Bestellung wird vorbereitet...",paymentVerified:"Zahlung auf der Blockchain bestätigt.",awaitingApproval:"Zahlung bestätigt. Wartet auf Administratorfreigabe.",approved:"Zahlung eingegangen und deine Anzeige wurde freigegeben.",published:"Deine Anzeige wurde vom Administrator freigegeben und zur Tafel hinzugefügt.",expired:"Deine Bestellung ist abgelaufen. Bitte erstelle eine neue Bestellung.",expiredPayment:"Die 15-minütige Reservierungszeit ist abgelaufen. Falls die Zahlung bereits gesendet wurde, kann die Prüfung fortgesetzt werden.",rejected:"Bestellung abgelehnt. Bitte kontaktiere den Administrator.",rejectedShort:"Bestellung abgelehnt.",reservationUnreadable:"Reservierungsdauer konnte nicht gelesen werden.",remaining:"Verbleibende Reservierungszeit: ",transaction:"Transaktions-ID: ",paymentCopied:"Zahlungsbetrag kopiert.",walletCopied:"Empfängeradresse kopiert.",previewLabel:"Tafelvorschau: ",imageUploadFailed:"Bild konnte nicht hochgeladen werden.",orderResponse:"Unvollständige Bestellantwort erhalten.",panError:"Keine gültigen Pixeldaten vom Server erhalten."
+},
+zh:{
+tagline:"选择您的广告位置，让世界看见您的品牌。",how:"如何投放广告？",guide:"像素选择、上传标志、付款及广告发布指南",guideTitle:"如何订购广告像素？",
+step1:"1. 选择像素",step1p:"在由一百万个像素组成的广告板上，您可以选择至少 1 个、最多 100,000 个像素。使用缩放和拖动功能选择所需区域。",
+step2:"2. 上传您的标志或图片",step2p:"所选广告区域将放置一个标志或图片。图片将根据所选像素的总面积进行缩放。支持 JPG、PNG 或 WEBP 格式，文件最大为 5 MB。",
+step3:"3. 填写广告信息",step3p:"输入品牌或公司名称、广告标题和联系方式。您也可以添加网站或社交媒体链接。访客点击您的标志时将跳转到您提供的链接。",
+step4:"4. 免费预览",step4p:"上传图片并选择像素后，您可以免费预览广告板上的广告效果 60 秒。",
+step5:"5. 创建订单",step5p:"检查您的选择和信息，然后点击创建订单。订单创建后，所选像素将保留 15 分钟。",
+step6:"6. 选择加密货币钱包或交易所",step6p:"在付款页面点击选择钱包 / 交易所，然后选择您使用的应用程序。这些选项会打开相应应用或网站，不会直接连接钱包。",
+step7:"7. 支付 USDT",step7p:"付款只能通过 TRON (TRC20) 网络使用 USDT。请检查收款地址和金额。必须在 15 分钟预留时间内发送付款。请勿使用其他网络。",
+step8:"8. 付款验证和管理员批准",step8p:"付款将在区块链上自动检查。验证通过的订单将提交管理员批准。付款验证并不代表广告已发布；还需要管理员批准。",
+step9:"9. 发布您的广告",step9p:"管理员批准后，您的标志将固定在所选广告区域，像素也将被锁定。广告期限为一年。",
+step10:"10. 让客户联系您",step10p:"访客点击广告板上的标志或图片时，将跳转到您下单时填写的网站或社交媒体账号。",
+website:"网站：",email:"电子邮箱：",close:"关闭",boardTitle:"1. 广告板",boardDesc:"由 1,000,000 个像素组成的广告区域。放大、移动广告板并选择所需像素。",selected:"已选择",sold:"已售出",reserved:"已预留",available:"空闲",zoomIn:"+ 放大",zoomOut:"− 缩小",mode:"点击：选择 · 拖动：移动",clear:"清除选择",boardHelp:"用手指拖动以移动广告板。点击像素可选择或取消选择。用两根手指缩放。点击已批准的广告标志可打开品牌链接。",findPixel:"查找像素",adDetails:"2. 广告信息",imageRules:"广告图片：JPG、PNG 或 WEBP。最大 5 MB。",createOrder:"创建订单",paymentTitle:"3. USDT 付款",paymentIntro:"您的订单已创建。请选择钱包或交易所进行付款。",amountDue:"应付金额",network:"网络：",recipientWallet:"收款钱包地址：",copyWallet:"复制收款地址",orderNumber:"订单编号：",chooseWallet:"选择您要使用的钱包或交易所：",other:"其他",copyAmount:"复制 USDT 金额",paymentInstructions:"付款说明",pay1:"打开您的钱包或交易所应用程序。",pay2:"进入 USDT 发送 / 提现页面。",pay3:"选择 TRON (TRC20) 网络。",pay4:"粘贴收款地址。",pay5:"发送显示的准确金额。",pay6:"等待付款验证。",warning:"注意：",warningText:"只能使用 USDT – TRON (TRC20) 网络。请勿通过其他网络转账。请检查地址、网络和金额。",reservationTime:"预留时间：",autoCheck:"转账将通过 TronGrid 自动检查。验证通过的付款将提交管理员批准。",orderStatus:"订单状态",
+brandPlaceholder:"品牌 / 公司名称",titlePlaceholder:"广告标题",websitePlaceholder:"网站或社交媒体链接（可选）",contactPlaceholder:"电子邮箱或电话号码",squarePlaceholder:"跳转到像素编号 (1 - 1000000)",
+noneSelected:"尚未选择像素。",selectedCount:"个像素已选择。",total:"总计：",perPixel:"每个像素：",estimated:"预计总额：",selection:"已选择：",limit:"最多可选择 100,000 个像素。",
+loading:"正在加载广告板...",ready:"广告板已准备就绪。",loadError:"无法加载像素信息：",createLoading:"正在准备订单...",uploading:"正在上传图片...",creating:"正在创建订单...",awaiting:"等待付款。",orderCreated:"订单已创建。等待付款。",
+walletNotice:"这些选项不会直接连接您的钱包，而是打开相应应用程序或网站。",walletChosen:" 已选择。此按钮会打开相应网站，不会直接连接钱包。请选择 TRON (TRC20) 网络。",
+copyWalletDone:"收款地址已复制。",copyAmountDone:"付款金额已复制。",preview:"广告板预览：",seconds:" 秒剩余。",previewPrompt:"请先选择广告像素，以查看广告板预览。",
+maxPixels:"最多可选择 100,000 个像素。",invalidPixel:"请输入 1 到 1,000,000 之间的像素编号。",imageTooLarge:"图片不能超过 5 MB。",imageType:"只能选择 JPG、PNG 或 WEBP 图片。",previewError:"无法打开标志预览。请尝试其他图片。",
+noWebsite:"此广告尚未设置网站或社交媒体链接。",badLink:"广告链接不是安全的网址。",invalidLink:"广告链接无效。",notAvailable:"您选择的一个像素已不可用。请刷新广告板。",selectFirst:"请先从广告板选择像素。",imageRequired:"请选择小于 5 MB 的广告图片。",tooManyRanges:"您的选择过于分散。请选择彼此更接近的像素。",
+orderError:"无法创建订单：",orderErrorStatus:"错误：",serverError:"服务器连接错误。",serverResponse:"未收到服务器响应。请重试。",failed:"操作失败。",
+orderPreparing:"正在准备订单...",paymentVerified:"付款已在区块链上验证。",awaitingApproval:"付款已验证，等待管理员批准广告。",approved:"已收到付款，您的广告已获批准。",published:"管理员已批准您的广告，并已添加到广告板。",expired:"订单已过期。请创建新订单。",expiredPayment:"15 分钟预留时间已结束。如果此前已付款，验证仍可能继续。",rejected:"订单被拒绝。请联系管理员。",rejectedShort:"订单被拒绝。",reservationUnreadable:"无法读取预留时间。",remaining:"剩余预留时间：",transaction:"交易编号：",paymentCopied:"付款金额已复制。",walletCopied:"收款地址已复制。",previewLabel:"广告板预览：",imageUploadFailed:"图片上传失败。",orderResponse:"收到的订单响应不完整。",panError:"未能从服务器获取有效的像素信息。"
+},
+ru:{
+tagline:"Выберите рекламное место. Покажите свой бренд всему миру.",how:"КАК РАЗМЕСТИТЬ РЕКЛАМУ?",guide:"Выбор пикселей, загрузка логотипа, оплата и публикация рекламы",guideTitle:"КАК ЗАКАЗАТЬ РЕКЛАМНЫЕ ПИКСЕЛИ?",
+step1:"1. ВЫБЕРИТЕ ПИКСЕЛИ",step1p:"Выберите от 1 до 100 000 пикселей на нашей рекламной доске, состоящей из одного миллиона пикселей. Выберите нужную область с помощью увеличения и перемещения.",
+step2:"2. ЗАГРУЗИТЕ ЛОГОТИП ИЛИ ИЗОБРАЖЕНИЕ",step2p:"В выбранной рекламной области будет размещён один логотип или изображение. Изображение масштабируется по общей площади выбранных пикселей. Поддерживаются JPG, PNG или WEBP размером до 5 МБ.",
+step3:"3. ЗАПОЛНИТЕ ДАННЫЕ РЕКЛАМЫ",step3p:"Укажите название бренда или компании, заголовок рекламы и контактные данные. Также можно добавить ссылку на сайт или социальную сеть. При нажатии на логотип посетители перейдут по указанной вами ссылке.",
+step4:"4. БЕСПЛАТНЫЙ ПРЕДПРОСМОТР",step4p:"После загрузки изображения и выбора пикселей вы можете бесплатно просматривать свою рекламу на доске в течение 60 секунд.",
+step5:"5. СОЗДАЙТЕ ЗАКАЗ",step5p:"Проверьте выбранные пиксели и введённые данные, затем нажмите «Создать заказ». После создания заказа выбранные пиксели резервируются на 15 минут.",
+step6:"6. ВЫБЕРИТЕ КРИПТОКОШЕЛЁК ИЛИ БИРЖУ",step6p:"На экране оплаты нажмите «Выбрать кошелёк / биржу» и выберите нужное приложение. Эти кнопки открывают соответствующее приложение или сайт, но не подключают кошелёк напрямую.",
+step7:"7. ОПЛАТИТЕ В USDT",step7p:"Оплата принимается только в USDT через сеть TRON (TRC20). Проверьте адрес получателя и сумму. Платёж необходимо отправить в течение 15 минут резервирования. Не используйте другую сеть.",
+step8:"8. ПРОВЕРКА ОПЛАТЫ И ПОДТВЕРЖДЕНИЕ АДМИНИСТРАТОРОМ",step8p:"Платёж автоматически проверяется в блокчейне. Подтверждённые заказы отправляются администратору. Проверка платежа сама по себе не означает публикацию рекламы — требуется также подтверждение администратора.",
+step9:"9. ВАША РЕКЛАМА БУДЕТ ОПУБЛИКОВАНА",step9p:"После подтверждения администратором логотип закрепляется в выбранной рекламной области, а пиксели блокируются. Срок размещения рекламы — один год.",
+step10:"10. КЛИЕНТЫ СМОГУТ СВЯЗАТЬСЯ С ВАМИ",step10p:"При нажатии на ваш логотип или изображение посетители перейдут на сайт или страницу в социальной сети, указанную при оформлении заказа.",
+website:"Веб-сайт:",email:"Электронная почта:",close:"ЗАКРЫТЬ",boardTitle:"1. Рекламная доска",boardDesc:"Рекламная область из 1 000 000 пикселей. Увеличивайте масштаб, перемещайтесь по доске и выбирайте нужные пиксели.",selected:"Выбрано",sold:"Продано",reserved:"Зарезервировано",available:"Свободно",zoomIn:"+ Увеличить",zoomOut:"− Уменьшить",mode:"Нажать: выбрать · Перетащить: переместить",clear:"Очистить выбор",boardHelp:"Перетаскивайте пальцем, чтобы перемещаться по доске. Нажмите на пиксель, чтобы выбрать или отменить выбор. Используйте два пальца для масштабирования. Нажмите на одобренный рекламный логотип, чтобы открыть ссылку бренда.",findPixel:"Найти пиксель",adDetails:"2. Данные рекламы",imageRules:"Изображение рекламы: JPG, PNG или WEBP. Максимум 5 МБ.",createOrder:"Создать заказ",paymentTitle:"3. Оплата USDT",paymentIntro:"Ваш заказ создан. Выберите кошелёк или биржу для оплаты.",amountDue:"СУММА К ОПЛАТЕ",network:"Сеть:",recipientWallet:"Адрес кошелька получателя:",copyWallet:"Скопировать адрес получателя",orderNumber:"Номер заказа:",chooseWallet:"Выберите используемый кошелёк или биржу:",other:"Другое",copyAmount:"Скопировать сумму USDT",paymentInstructions:"Инструкция по оплате",pay1:"Откройте приложение кошелька или биржи.",pay2:"Перейдите в раздел отправки / вывода USDT.",pay3:"Выберите сеть TRON (TRC20).",pay4:"Вставьте адрес получателя.",pay5:"Отправьте точную указанную сумму.",pay6:"Дождитесь проверки платежа.",warning:"Внимание:",warningText:"Разрешена только сеть USDT – TRON (TRC20). Не отправляйте средства через другую сеть. Проверьте адрес, сеть и сумму.",reservationTime:"Время резервирования:",autoCheck:"Перевод автоматически проверяется через TronGrid. Подтверждённые платежи отправляются на утверждение администратору.",orderStatus:"Статус заказа",
+brandPlaceholder:"Бренд / Название компании",titlePlaceholder:"Заголовок рекламы",websitePlaceholder:"Сайт или ссылка на социальную сеть (необязательно)",contactPlaceholder:"Электронная почта или телефон",squarePlaceholder:"Перейти к номеру пикселя (1–1000000)",
+noneSelected:"Пиксели ещё не выбраны.",selectedCount:"пикселей выбрано.",total:"Итого:",perPixel:"За пиксель:",estimated:"Предварительная сумма:",selection:"Выбрано:",limit:"Можно выбрать не более 100 000 пикселей.",
+loading:"Загрузка рекламной доски...",ready:"Рекламная доска готова.",loadError:"Не удалось загрузить информацию о пикселях: ",createLoading:"Подготовка заказа...",uploading:"Загрузка изображения...",creating:"Создание заказа...",awaiting:"Ожидание оплаты.",orderCreated:"Заказ создан. Ожидание оплаты.",
+walletNotice:"Эти варианты не подключают кошелёк напрямую, а открывают соответствующее приложение или сайт.",walletChosen:" выбран. Эта кнопка открывает соответствующий сайт, но не подключает кошелёк напрямую. Выберите сеть TRON (TRC20).",
+copyWalletDone:"Адрес получателя скопирован.",copyAmountDone:"Сумма оплаты скопирована.",preview:"Предпросмотр доски: ",seconds:" сек. осталось.",previewPrompt:"Сначала выберите рекламные пиксели, чтобы увидеть предпросмотр на доске.",
+maxPixels:"Можно выбрать не более 100 000 пикселей.",invalidPixel:"Введите номер пикселя от 1 до 1 000 000.",imageTooLarge:"Размер изображения не должен превышать 5 МБ.",imageType:"Можно выбрать только изображения JPG, PNG или WEBP.",previewError:"Не удалось открыть предпросмотр логотипа. Попробуйте другое изображение.",
+noWebsite:"Для этой рекламы ещё не указан сайт или ссылка на социальную сеть.",badLink:"Рекламная ссылка не является безопасным веб-адресом.",invalidLink:"Недействительная рекламная ссылка.",notAvailable:"Один из выбранных пикселей больше недоступен. Обновите доску.",selectFirst:"Сначала выберите пиксели на доске.",imageRequired:"Выберите рекламное изображение размером менее 5 МБ.",tooManyRanges:"Выбранные области слишком разрознены. Выберите пиксели ближе друг к другу.",
+orderError:"Не удалось создать заказ: ",orderErrorStatus:"Ошибка: ",serverError:"Ошибка подключения к серверу.",serverResponse:"Нет ответа от сервера. Повторите попытку.",failed:"Операция не выполнена.",
+orderPreparing:"Подготовка заказа...",paymentVerified:"Платёж подтверждён в блокчейне.",awaitingApproval:"Платёж подтверждён. Ожидается одобрение администратора.",approved:"Платёж получен, ваша реклама одобрена.",published:"Администратор одобрил вашу рекламу и добавил её на доску.",expired:"Срок заказа истёк. Создайте новый заказ.",expiredPayment:"15-минутный срок резервирования истёк. Если платёж уже был отправлен, проверка может продолжиться.",rejected:"Заказ отклонён. Свяжитесь с администратором.",rejectedShort:"Заказ отклонён.",reservationUnreadable:"Не удалось определить время резервирования.",remaining:"Оставшееся время резервирования: ",transaction:"ID транзакции: ",paymentCopied:"Сумма оплаты скопирована.",walletCopied:"Адрес получателя скопирован.",previewLabel:"Предпросмотр доски: ",imageUploadFailed:"Не удалось загрузить изображение.",orderResponse:"Получен неполный ответ по заказу.",panError:"Не удалось получить корректную информацию о пикселях с сервера."
+}
+};
+
+const languageSelect=document.getElementById("languageSelect");
+let currentLanguage=localStorage.getItem("pixelGlobalLanguage")||"en";
+if(!translations[currentLanguage])currentLanguage="en";
+languageSelect.value=currentLanguage;
+
+function tr(key){
+ return translations[currentLanguage][key]||translations.en[key]||key;
+}
+
+function applyLanguage(lang){
+ if(!translations[lang])lang="en";
+ currentLanguage=lang;
+ document.documentElement.lang=lang;
+ document.title="PIXEL GLOBAL";
+ localStorage.setItem("pixelGlobalLanguage",lang);
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.getAttribute("data-i18n");
+  if(translations[lang][key])el.textContent=translations[lang][key];
+ });
+ document.getElementById("brand").placeholder=tr("brandPlaceholder");
+ document.getElementById("title").placeholder=tr("titlePlaceholder");
+ document.getElementById("website").placeholder=tr("websitePlaceholder");
+ document.getElementById("contact").placeholder=tr("contactPlaceholder");
+ document.getElementById("squareNumber").placeholder=tr("squarePlaceholder");
+ document.getElementById("logoFallback").textContent="PIXEL GLOBAL";
+ document.querySelector(".brandLogo").alt="PIXEL GLOBAL";
+ document.getElementById("walletInstruction").textContent=tr("walletNotice");
+ updateSelection();
+ if(temporaryPreview&&temporaryPreview.expiresAt>Date.now()){
+  const left=Math.ceil((temporaryPreview.expiresAt-Date.now())/1000);
+  document.getElementById("previewTimer").textContent=tr("preview")+left+tr("seconds");
+ }
+}
+languageSelect.addEventListener("change",()=>applyLanguage(languageSelect.value));
+
 /* BİLGİ PENCERESİ */
 const infoModal=document.getElementById("infoModal");
-
 document.getElementById("openInfo").onclick=()=>{
  infoModal.classList.add("show");
  document.body.style.overflow="hidden";
 };
-
 function closeInfo(){
  infoModal.classList.remove("show");
  document.body.style.overflow="";
 }
-
 document.getElementById("closeInfo").onclick=closeInfo;
-
-infoModal.addEventListener("click",e=>{
- if(e.target===infoModal)closeInfo();
-});
-
+infoModal.addEventListener("click",e=>{if(e.target===infoModal)closeInfo();});
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"&&infoModal.classList.contains("show")){
-  closeInfo();
- }
+ if(e.key==="Escape"&&infoModal.classList.contains("show"))closeInfo();
 });
 
 const API="https://script.google.com/macros/s/AKfycbwVeh4pJDR6KG2llOODWqvr_xeVtDrHi3QRNIZpQzyONxnH_RN0Bm1XYjE3j8QG7Up7CA/exec";
@@ -679,65 +411,25 @@ const MAX_DETAIL_CELLS=52000;
 
 const canvas=document.getElementById("board");
 const ctx=canvas.getContext("2d",{alpha:false});
-
-let selected=new Set();
-let occupiedRanges=[];
-let approvedAds=[];
-let currentOrder=null;
-let countdownTimer=null;
-let statusTimer=null;
-let jsonpCounter=0;
-let zoom=6.5;
-let offsetX=0;
-let offsetY=0;
-let activePointers=new Map();
-let pinchDistance=0;
-let pinchMid=null;
-let gestureHadPinch=false;
-let renderQueued=false;
+let selected=new Set(),occupiedRanges=[],approvedAds=[],currentOrder=null;
+let countdownTimer=null,statusTimer=null,jsonpCounter=0,zoom=6.5,offsetX=0,offsetY=0;
+let activePointers=new Map(),pinchDistance=0,pinchMid=null,gestureHadPinch=false,renderQueued=false;
 const logoCache=new Map();
-
-let temporaryPreview=null;
-let previewTimer=null;
-let previewObjectUrl=null;
-let formPreviewObjectUrl=null;
-let previewFile=null;
+let temporaryPreview=null,previewTimer=null,previewObjectUrl=null,formPreviewObjectUrl=null,previewFile=null;
 
 function jsonp(params){
  return new Promise((resolve,reject)=>{
-  const callback="pixelCallback"+(++jsonpCounter);
-  const script=document.createElement("script");
+  const callback="pixelCallback"+(++jsonpCounter),script=document.createElement("script");
   const query=new URLSearchParams({...params,callback});
   let finished=false;
-  const timer=setTimeout(()=>{
-   finish();
-   reject(new Error("Sunucudan yanıt alınamadı. Tekrar deneyin."));
-  },30000);
-
-  function finish(){
-   if(finished)return;
-   finished=true;
-   clearTimeout(timer);
-   delete window[callback];
-   script.remove();
-  }
-
-  window[callback]=data=>{
-   finish();
-   if(!data||data.ok===false)reject(new Error(data?.error||"İşlem başarısız."));
-   else resolve(data);
-  };
-
-  script.onerror=()=>{
-   finish();
-   reject(new Error("Sunucu bağlantı hatası."));
-  };
-
+  const timer=setTimeout(()=>{finish();reject(new Error(tr("serverResponse")));},30000);
+  function finish(){if(finished)return;finished=true;clearTimeout(timer);delete window[callback];script.remove();}
+  window[callback]=data=>{finish();if(!data||data.ok===false)reject(new Error(data?.error||tr("failed")));else resolve(data);};
+  script.onerror=()=>{finish();reject(new Error(tr("serverError")));};
   script.src=API+"?"+query.toString();
   document.body.appendChild(script);
  });
 }
-
 function parseRanges(s){
  const out=[];
  String(s||"").split(",").forEach(part=>{
@@ -748,793 +440,309 @@ function parseRanges(s){
  });
  return out;
 }
-
 function isOccupied(n){
  let lo=0,hi=occupiedRanges.length-1;
  while(lo<=hi){
-  const mid=(lo+hi)>>1;
-  const x=occupiedRanges[mid];
-  if(n<x.start)hi=mid-1;
-  else if(n>x.end)lo=mid+1;
-  else return x.status||"ONAY";
+  const mid=(lo+hi)>>1,x=occupiedRanges[mid];
+  if(n<x.start)hi=mid-1;else if(n>x.end)lo=mid+1;else return x.status||"ONAY";
  }
  return null;
 }
-
 function normalizeOccupied(items){
  const a=[];
  (items||[]).forEach(x=>{
   const start=Number(x.start),end=Number(x.end);
-  if(Number.isInteger(start)&&Number.isInteger(end)&&start>=1&&end<=BOARD_SIZE&&end>=start){
-   a.push({start,end,status:String(x.status||"ONAY").toUpperCase()});
-  }
+  if(Number.isInteger(start)&&Number.isInteger(end)&&start>=1&&end<=BOARD_SIZE&&end>=start)a.push({start,end,status:String(x.status||"ONAY").toUpperCase()});
  });
  a.sort((x,y)=>x.start-y.start);
  return a;
 }
-
 function clampView(){
- const visibleW=canvas.width/zoom;
- const visibleH=canvas.height/zoom;
+ const visibleW=canvas.width/zoom,visibleH=canvas.height/zoom;
  offsetX=Math.max(0,Math.min(Math.max(0,GRID_SIZE-visibleW),offsetX));
  offsetY=Math.max(0,Math.min(Math.max(0,GRID_SIZE-visibleH),offsetY));
 }
-
 function screenPoint(e){
  const r=canvas.getBoundingClientRect();
- return {
-  x:(e.clientX-r.left)*canvas.width/r.width,
-  y:(e.clientY-r.top)*canvas.height/r.height
- };
+ return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};
 }
-
 function screenToCell(e){
- const p=screenPoint(e);
- const wx=offsetX+p.x/zoom;
- const wy=offsetY+p.y/zoom;
- const col=Math.floor(wx);
- const row=Math.floor(wy);
+ const p=screenPoint(e),wx=offsetX+p.x/zoom,wy=offsetY+p.y/zoom;
+ const col=Math.floor(wx),row=Math.floor(wy);
  if(row<0||row>=GRID_SIZE||col<0||col>=GRID_SIZE)return null;
  return row*GRID_SIZE+col+1;
 }
-
 function selectCell(n){
  if(n===null||isOccupied(n))return;
  if(selected.has(n))selected.delete(n);
  else{
-  if(selected.size>=MAX_SELECTION){
-   alert("En fazla 100.000 kare seçebilirsin.");
-   return;
-  }
+  if(selected.size>=MAX_SELECTION){alert(tr("maxPixels"));return;}
   selected.add(n);
  }
- updateSelection();
- syncTemporaryPreview();
+ updateSelection();syncTemporaryPreview();
 }
-
 function getLogo(url){
  if(logoCache.has(url))return logoCache.get(url);
- const img=new Image();
- img.crossOrigin="anonymous";
- img.onload=scheduleDraw;
- img.onerror=()=>{};
- img.src=url;
- logoCache.set(url,img);
- return img;
+ const img=new Image();img.crossOrigin="anonymous";img.onload=scheduleDraw;img.onerror=()=>{};img.src=url;logoCache.set(url,img);return img;
 }
-
 function visibleBounds(){
- const minY=Math.max(0,offsetY-1);
- const maxY=Math.min(GRID_SIZE,offsetY+canvas.height/zoom+1);
- const minX=Math.max(0,offsetX-1);
- const maxX=Math.min(GRID_SIZE,offsetX+canvas.width/zoom+1);
-
- return {
-  startRow:Math.max(0,Math.floor(minY)),
-  endRow:Math.min(999,Math.ceil(maxY)),
-  startCol:Math.max(0,Math.floor(minX)),
-  endCol:Math.min(999,Math.ceil(maxX)),
-  minX,maxX,minY,maxY
- };
+ const minY=Math.max(0,offsetY-1),maxY=Math.min(GRID_SIZE,offsetY+canvas.height/zoom+1);
+ const minX=Math.max(0,offsetX-1),maxX=Math.min(GRID_SIZE,offsetX+canvas.width/zoom+1);
+ return{startRow:Math.max(0,Math.floor(minY)),endRow:Math.min(999,Math.ceil(maxY)),startCol:Math.max(0,Math.floor(minX)),endCol:Math.min(999,Math.ceil(maxX)),minX,maxX,minY,maxY};
 }
-
 function rangeVisibleSegments(range,b,callback){
  let n=range.start;
  while(n<=range.end){
-  const row=Math.floor((n-1)/GRID_SIZE);
-  const rowEnd=Math.min(range.end,(row+1)*GRID_SIZE);
+  const row=Math.floor((n-1)/GRID_SIZE),rowEnd=Math.min(range.end,(row+1)*GRID_SIZE);
   if(row>=b.startRow&&row<=b.endRow){
-   const c0=(n-1)%GRID_SIZE;
-   const c1=(rowEnd-1)%GRID_SIZE;
-   const a=Math.max(c0,b.startCol);
-   const z=Math.min(c1,b.endCol);
+   const c0=(n-1)%GRID_SIZE,c1=(rowEnd-1)%GRID_SIZE,a=Math.max(c0,b.startCol),z=Math.min(c1,b.endCol);
    if(z>=a)callback(row,a,z);
   }
   n=rowEnd+1;
  }
 }
-
 function drawCell(row,col,fill){
- const x=col+CELL_GAP/2;
- const y=row+CELL_GAP/2;
- const size=CELL-CELL_GAP;
- ctx.fillStyle=fill;
- ctx.fillRect(x,y,size,size);
- ctx.strokeStyle="rgba(100,116,139,.55)";
- ctx.lineWidth=0.012;
- ctx.strokeRect(x,y,size,size);
+ const x=col+CELL_GAP/2,y=row+CELL_GAP/2,size=CELL-CELL_GAP;
+ ctx.fillStyle=fill;ctx.fillRect(x,y,size,size);ctx.strokeStyle="rgba(100,116,139,.55)";ctx.lineWidth=0.012;ctx.strokeRect(x,y,size,size);
 }
-
 function drawBaseGrid(b,detail){
- if(!detail){
-  ctx.fillStyle="#263449";
-  ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);
-  return;
- }
- for(let row=b.startRow;row<=b.endRow;row++){
-  for(let col=b.startCol;col<=b.endCol;col++){
-   drawCell(row,col,"#263449");
-  }
- }
+ if(!detail){ctx.fillStyle="#263449";ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);return;}
+ for(let row=b.startRow;row<=b.endRow;row++)for(let col=b.startCol;col<=b.endCol;col++)drawCell(row,col,"#263449");
 }
-
 function drawOccupied(b,detail){
  occupiedRanges.forEach(r=>{
   const fill=(r.status==="ONAY"||r.status==="PAID")?"#64748b":"#eab308";
   rangeVisibleSegments(r,b,(row,a,z)=>{
-   if(detail&&z-a<=MAX_DETAIL_CELLS){
-    for(let col=a;col<=z;col++)drawCell(row,col,fill);
-   }else{
-    ctx.fillStyle=fill;
-    ctx.fillRect(a,row,z-a+1,1);
-   }
+   if(detail&&z-a<=MAX_DETAIL_CELLS){for(let col=a;col<=z;col++)drawCell(row,col,fill);}
+   else{ctx.fillStyle=fill;ctx.fillRect(a,row,z-a+1,1);}
   });
  });
 }
-
 function drawSelected(b,detail){
  const visible=[];
  selected.forEach(n=>{
-  const row=Math.floor((n-1)/GRID_SIZE);
-  const col=(n-1)%GRID_SIZE;
-  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
-   visible.push([row,col]);
-  }
+  const row=Math.floor((n-1)/GRID_SIZE),col=(n-1)%GRID_SIZE;
+  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol)visible.push([row,col]);
  });
- if(detail&&visible.length<=MAX_DETAIL_CELLS){
-  visible.forEach(([r,c])=>drawCell(r,c,"#22c55e"));
- }else{
-  visible.forEach(([r,c])=>{
-   ctx.fillStyle="#22c55e";
-   ctx.fillRect(c,r,1,1);
-  });
- }
+ if(detail&&visible.length<=MAX_DETAIL_CELLS)visible.forEach(([r,c])=>drawCell(r,c,"#22c55e"));
+ else visible.forEach(([r,c])=>{ctx.fillStyle="#22c55e";ctx.fillRect(c,r,1,1);});
 }
-
-/*
- * LOGO ÇİZİMİ:
- * Global sınırlar bütün satın alınmış karelerden hesaplanır.
- * Logo sadece satın alınmış karelerin içinde kırpılarak çizilir.
- */
 function drawApprovedAds(b,detail){
  approvedAds.forEach(ad=>{
   if(!ad.image||!ad.ranges)return;
-
-  const ranges=parseRanges(ad.ranges);
-  if(!ranges.length)return;
-
-  const img=getLogo(ad.image);
-  if(!img.complete||!img.naturalWidth)return;
-
-  let minX=Infinity;
-  let minY=Infinity;
-  let maxX=-Infinity;
-  let maxY=-Infinity;
-
+  const ranges=parseRanges(ad.ranges);if(!ranges.length)return;
+  const img=getLogo(ad.image);if(!img.complete||!img.naturalWidth)return;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   ranges.forEach(([start,end])=>{
    let n=start;
-
    while(n<=end){
-    const row=Math.floor((n-1)/GRID_SIZE);
-    const rowEnd=Math.min(end,(row+1)*GRID_SIZE);
-    const colStart=(n-1)%GRID_SIZE;
-    const colEnd=(rowEnd-1)%GRID_SIZE;
-
-    minX=Math.min(minX,colStart);
-    maxX=Math.max(maxX,colEnd+1);
-    minY=Math.min(minY,row);
-    maxY=Math.max(maxY,row+1);
-
-    n=rowEnd+1;
+    const row=Math.floor((n-1)/GRID_SIZE),rowEnd=Math.min(end,(row+1)*GRID_SIZE),colStart=(n-1)%GRID_SIZE,colEnd=(rowEnd-1)%GRID_SIZE;
+    minX=Math.min(minX,colStart);maxX=Math.max(maxX,colEnd+1);minY=Math.min(minY,row);maxY=Math.max(maxY,row+1);n=rowEnd+1;
    }
   });
-
-  if(
-   !Number.isFinite(minX)||
-   !Number.isFinite(minY)||
-   !Number.isFinite(maxX)||
-   !Number.isFinite(maxY)
-  )return;
-
-  ctx.save();
-  ctx.beginPath();
-
-  ranges.forEach(([start,end])=>{
-   rangeVisibleSegments(
-    {start:start,end:end},
-    b,
-    (row,a,z)=>{
-     ctx.rect(a,row,z-a+1,1);
-    }
-   );
-  });
-
-  ctx.clip();
-
-  ctx.drawImage(
-   img,
-   minX,
-   minY,
-   Math.max(1,maxX-minX),
-   Math.max(1,maxY-minY)
-  );
-
-  ctx.restore();
+  if(!Number.isFinite(minX)||!Number.isFinite(minY)||!Number.isFinite(maxX)||!Number.isFinite(maxY))return;
+  ctx.save();ctx.beginPath();
+  ranges.forEach(([start,end])=>rangeVisibleSegments({start,end},b,(row,a,z)=>ctx.rect(a,row,z-a+1,1)));
+  ctx.clip();ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));ctx.restore();
  });
 }
-
 function openApprovedAdAtCell(n){
  if(n===null)return false;
-
- const ad=approvedAds.find(item=>
-  item.ranges&&parseRanges(item.ranges).some(([a,b])=>n>=a&&n<=b)
- );
-
+ const ad=approvedAds.find(item=>item.ranges&&parseRanges(item.ranges).some(([a,b])=>n>=a&&n<=b));
  if(!ad)return false;
-
- if(!ad.website){
-  alert("Bu reklam için henüz bir web sitesi veya sosyal medya bağlantısı tanımlanmamış.");
-  return true;
- }
-
+ if(!ad.website){alert(tr("noWebsite"));return true;}
  try{
   const url=new URL(String(ad.website).trim());
-  if(!["http:","https:"].includes(url.protocol)){
-   alert("Reklam bağlantısı güvenli bir web adresi değil.");
-   return true;
-  }
-  window.open(url.href,"_blank","noopener,noreferrer");
-  return true;
- }catch(e){
-  alert("Reklam bağlantısı geçersiz.");
-  return true;
- }
+  if(!["http:","https:"].includes(url.protocol)){alert(tr("badLink"));return true;}
+  window.open(url.href,"_blank","noopener,noreferrer");return true;
+ }catch(e){alert(tr("invalidLink"));return true;}
 }
-
 function drawTemporaryPreview(b){
- if(!temporaryPreview||Date.now()>temporaryPreview.expiresAt){
-  if(temporaryPreview)clearTemporaryPreview();
-  return;
- }
-
- const img=temporaryPreview.image;
- if(!img.complete||!img.naturalWidth)return;
-
- let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
- let count=0;
-
+ if(!temporaryPreview||Date.now()>temporaryPreview.expiresAt){if(temporaryPreview)clearTemporaryPreview();return;}
+ const img=temporaryPreview.image;if(!img.complete||!img.naturalWidth)return;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,count=0;
  selected.forEach(n=>{
-  const row=Math.floor((n-1)/GRID_SIZE);
-  const col=(n-1)%GRID_SIZE;
-  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
-   minX=Math.min(minX,col);
-   minY=Math.min(minY,row);
-   maxX=Math.max(maxX,col+1);
-   maxY=Math.max(maxY,row+1);
-   count++;
-  }
+  const row=Math.floor((n-1)/GRID_SIZE),col=(n-1)%GRID_SIZE;
+  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){minX=Math.min(minX,col);minY=Math.min(minY,row);maxX=Math.max(maxX,col+1);maxY=Math.max(maxY,row+1);count++;}
  });
-
  if(!count||!Number.isFinite(minX))return;
-
- ctx.save();
- ctx.beginPath();
- selected.forEach(n=>{
-  const row=Math.floor((n-1)/GRID_SIZE);
-  const col=(n-1)%GRID_SIZE;
-  if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol){
-   ctx.rect(col,row,1,1);
-  }
- });
- ctx.clip();
- ctx.globalAlpha=0.92;
- ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));
- ctx.globalAlpha=1;
- ctx.strokeStyle="#38bdf8";
- ctx.lineWidth=0.035;
- ctx.strokeRect(minX,minY,maxX-minX,maxY-minY);
- ctx.restore();
+ ctx.save();ctx.beginPath();
+ selected.forEach(n=>{const row=Math.floor((n-1)/GRID_SIZE),col=(n-1)%GRID_SIZE;if(row>=b.startRow&&row<=b.endRow&&col>=b.startCol&&col<=b.endCol)ctx.rect(col,row,1,1);});
+ ctx.clip();ctx.globalAlpha=0.92;ctx.drawImage(img,minX,minY,Math.max(1,maxX-minX),Math.max(1,maxY-minY));ctx.globalAlpha=1;ctx.strokeStyle="#38bdf8";ctx.lineWidth=0.035;ctx.strokeRect(minX,minY,maxX-minX,maxY-minY);ctx.restore();
 }
-
 function drawBoard(){
- renderQueued=false;
- ctx.setTransform(1,0,0,1,0,0);
- ctx.fillStyle="#101827";
- ctx.fillRect(0,0,canvas.width,canvas.height);
-
- const b=visibleBounds();
- const visibleCols=b.endCol-b.startCol+1;
- const visibleRows=b.endRow-b.startRow+1;
- const detail=visibleCols*visibleRows<=MAX_DETAIL_CELLS;
-
- ctx.save();
- ctx.setTransform(zoom,0,0,zoom,-offsetX*zoom,-offsetY*zoom);
-
- drawBaseGrid(b,detail);
- drawOccupied(b,detail);
- drawSelected(b,detail);
- drawApprovedAds(b,detail);
- drawTemporaryPreview(b);
-
- ctx.restore();
+ renderQueued=false;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#101827";ctx.fillRect(0,0,canvas.width,canvas.height);
+ const b=visibleBounds(),visibleCols=b.endCol-b.startCol+1,visibleRows=b.endRow-b.startRow+1,detail=visibleCols*visibleRows<=MAX_DETAIL_CELLS;
+ ctx.save();ctx.setTransform(zoom,0,0,zoom,-offsetX*zoom,-offsetY*zoom);
+ drawBaseGrid(b,detail);drawOccupied(b,detail);drawSelected(b,detail);drawApprovedAds(b,detail);drawTemporaryPreview(b);ctx.restore();
 }
-
-function scheduleDraw(){
- if(renderQueued)return;
- renderQueued=true;
- requestAnimationFrame(drawBoard);
-}
-
+function scheduleDraw(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(drawBoard);}
 function updateSelection(){
  const count=selected.size;
- document.getElementById("selectedInfo").textContent=
-  count.toLocaleString("tr-TR")+" kare seçildi.";
-
+ document.getElementById("selectedInfo").textContent=count.toLocaleString(currentLanguage==="tr"?"tr-TR":"en-US")+" "+tr("selectedCount");
  const unit=count>=100?2:3;
- document.getElementById("priceInfo").textContent=
-  "Kare başı: "+unit+" USDT | Tahmini toplam: "+
-  (count*unit).toLocaleString("en-US")+" USDT";
-
- document.getElementById("selectionLimit").textContent=
-  "Seçilen: "+count.toLocaleString("tr-TR")+" / 100.000 kare";
-
+ document.getElementById("priceInfo").textContent=tr("perPixel")+" "+unit+" USDT | "+tr("estimated")+" "+(count*unit).toLocaleString("en-US")+" USDT";
+ document.getElementById("selectionLimit").textContent=tr("selection")+" "+count.toLocaleString(currentLanguage==="tr"?"tr-TR":"en-US")+" / 100,000";
  scheduleDraw();
 }
-
 function syncTemporaryPreview(){
  const file=document.getElementById("image").files[0];
-
- if(!file||!selected.size){
-  clearTemporaryPreview();
-  return;
- }
-
- if(temporaryPreview&&previewFile===file&&Date.now()<temporaryPreview.expiresAt){
-  scheduleDraw();
-  return;
- }
-
+ if(!file||!selected.size){clearTemporaryPreview();return;}
+ if(temporaryPreview&&previewFile===file&&Date.now()<temporaryPreview.expiresAt){scheduleDraw();return;}
  startTemporaryPreview(file);
 }
-
 function getCanvasPoint(clientX,clientY){
  const r=canvas.getBoundingClientRect();
- return {
-  x:(clientX-r.left)*canvas.width/r.width,
-  y:(clientY-r.top)*canvas.height/r.height
- };
+ return{x:(clientX-r.left)*canvas.width/r.width,y:(clientY-r.top)*canvas.height/r.height};
 }
-
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
-function midpoint(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
-
+function midpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 canvas.addEventListener("pointerdown",e=>{
- e.preventDefault();
- canvas.setPointerCapture(e.pointerId);
- activePointers.set(e.pointerId,{
-  x:e.clientX,y:e.clientY,
-  lastX:e.clientX,lastY:e.clientY,
-  startX:e.clientX,startY:e.clientY,
-  moved:false,pinched:false
- });
-
+ e.preventDefault();canvas.setPointerCapture(e.pointerId);
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,pinched:false});
  if(activePointers.size>=2){
-  gestureHadPinch=true;
-  activePointers.forEach(p=>p.pinched=true);
-  const pts=Array.from(activePointers.values()).slice(0,2);
-  pinchDistance=distance(pts[0],pts[1]);
-  pinchMid=midpoint(pts[0],pts[1]);
+  gestureHadPinch=true;activePointers.forEach(p=>p.pinched=true);
+  const pts=Array.from(activePointers.values()).slice(0,2);pinchDistance=distance(pts[0],pts[1]);pinchMid=midpoint(pts[0],pts[1]);
  }
 });
-
 canvas.addEventListener("pointermove",e=>{
- const p=activePointers.get(e.pointerId);
- if(!p)return;
- e.preventDefault();
- p.x=e.clientX;
- p.y=e.clientY;
-
+ const p=activePointers.get(e.pointerId);if(!p)return;e.preventDefault();p.x=e.clientX;p.y=e.clientY;
  if(activePointers.size>=2){
-  const pts=Array.from(activePointers.values()).slice(0,2);
-  const d=distance(pts[0],pts[1]);
-  const mid=midpoint(pts[0],pts[1]);
-
+  const pts=Array.from(activePointers.values()).slice(0,2),d=distance(pts[0],pts[1]),mid=midpoint(pts[0],pts[1]);
   if(pinchDistance>0&&d>0){
-   const oldZoom=zoom;
-   const newZoom=Math.max(1,Math.min(100,oldZoom*(d/pinchDistance)));
-   const mp=getCanvasPoint(pinchMid.x,pinchMid.y);
-   const np=getCanvasPoint(mid.x,mid.y);
-   const worldX=offsetX+mp.x/oldZoom;
-   const worldY=offsetY+mp.y/oldZoom;
-
-   zoom=newZoom;
-   offsetX=worldX-np.x/newZoom;
-   offsetY=worldY-np.y/newZoom;
-   clampView();
-   scheduleDraw();
+   const oldZoom=zoom,newZoom=Math.max(1,Math.min(100,oldZoom*(d/pinchDistance))),mp=getCanvasPoint(pinchMid.x,pinchMid.y),np=getCanvasPoint(mid.x,mid.y);
+   const worldX=offsetX+mp.x/oldZoom,worldY=offsetY+mp.y/oldZoom;
+   zoom=newZoom;offsetX=worldX-np.x/newZoom;offsetY=worldY-np.y/newZoom;clampView();scheduleDraw();
   }
-  pinchDistance=d;
-  pinchMid=mid;
-  return;
+  pinchDistance=d;pinchMid=mid;return;
  }
-
- const dx=e.clientX-p.lastX;
- const dy=e.clientY-p.lastY;
+ const dx=e.clientX-p.lastX,dy=e.clientY-p.lastY;
  if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>5)p.moved=true;
-
- if(p.moved){
-  const r=canvas.getBoundingClientRect();
-  offsetX-=dx*canvas.width/r.width/zoom;
-  offsetY-=dy*canvas.height/r.height/zoom;
-  clampView();
-  scheduleDraw();
- }
-
- p.lastX=p.x;
- p.lastY=p.y;
+ if(p.moved){const r=canvas.getBoundingClientRect();offsetX-=dx*canvas.width/r.width/zoom;offsetY-=dy*canvas.height/r.height/zoom;clampView();scheduleDraw();}
+ p.lastX=p.x;p.lastY=p.y;
 });
-
 function endPointer(e){
- const p=activePointers.get(e.pointerId);
- if(!p)return;
- activePointers.delete(e.pointerId);
-
- if(activePointers.size<2){
-  pinchDistance=0;
-  pinchMid=null;
- }
-
+ const p=activePointers.get(e.pointerId);if(!p)return;activePointers.delete(e.pointerId);
+ if(activePointers.size<2){pinchDistance=0;pinchMid=null;}
  if(activePointers.size===0){
-  if(!p.moved&&!p.pinched&&!gestureHadPinch){
-   const n=screenToCell({clientX:e.clientX,clientY:e.clientY});
-   if(!openApprovedAdAtCell(n))selectCell(n);
-  }
+  if(!p.moved&&!p.pinched&&!gestureHadPinch){const n=screenToCell({clientX:e.clientX,clientY:e.clientY});if(!openApprovedAdAtCell(n))selectCell(n);}
   gestureHadPinch=false;
  }
 }
-
-canvas.addEventListener("pointerup",endPointer);
-canvas.addEventListener("pointercancel",endPointer);
-
+canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
 canvas.addEventListener("lostpointercapture",e=>{
- if(activePointers.has(e.pointerId)){
-  activePointers.delete(e.pointerId);
-  if(activePointers.size===0){
-   pinchDistance=0;
-   pinchMid=null;
-   gestureHadPinch=false;
-  }
- }
+ if(activePointers.has(e.pointerId)){activePointers.delete(e.pointerId);if(activePointers.size===0){pinchDistance=0;pinchMid=null;gestureHadPinch=false;}}
 });
-
 function zoomAt(factor,clientX,clientY){
- const r=canvas.getBoundingClientRect();
- const px=clientX==null?canvas.width/2:(clientX-r.left)*canvas.width/r.width;
- const py=clientY==null?canvas.height/2:(clientY-r.top)*canvas.height/r.height;
- const old=zoom;
- const next=Math.max(1,Math.min(100,old*factor));
- offsetX+=px/old-px/next;
- offsetY+=py/old-py/next;
- zoom=next;
- clampView();
- scheduleDraw();
+ const r=canvas.getBoundingClientRect(),px=clientX==null?canvas.width/2:(clientX-r.left)*canvas.width/r.width,py=clientY==null?canvas.height/2:(clientY-r.top)*canvas.height/r.height;
+ const old=zoom,next=Math.max(1,Math.min(100,old*factor));offsetX+=px/old-px/next;offsetY+=py/old-py/next;zoom=next;clampView();scheduleDraw();
 }
-
 document.getElementById("zoomIn").onclick=()=>zoomAt(1.5);
 document.getElementById("zoomOut").onclick=()=>zoomAt(1/1.5);
-
-document.getElementById("clearButton").onclick=()=>{
- selected.clear();
- updateSelection();
- syncTemporaryPreview();
-};
-
+document.getElementById("clearButton").onclick=()=>{selected.clear();updateSelection();syncTemporaryPreview();};
 document.getElementById("goButton").onclick=()=>{
  const n=Number(document.getElementById("squareNumber").value);
- if(!Number.isInteger(n)||n<1||n>BOARD_SIZE){
-  alert("1 ile 1.000.000 arasında kare numarası gir.");
-  return;
- }
-
- const row=Math.floor((n-1)/GRID_SIZE);
- const col=(n-1)%GRID_SIZE;
- zoom=Math.max(zoom,15);
- offsetX=col+0.5-canvas.width/zoom/2;
- offsetY=row+0.5-canvas.height/zoom/2;
- clampView();
-
- if(!isOccupied(n)&&!selected.has(n)){
-  if(selected.size<MAX_SELECTION)selected.add(n);
-  else alert("En fazla 100.000 kare seçebilirsin.");
- }
-
- updateSelection();
- syncTemporaryPreview();
+ if(!Number.isInteger(n)||n<1||n>BOARD_SIZE){alert(tr("invalidPixel"));return;}
+ const row=Math.floor((n-1)/GRID_SIZE),col=(n-1)%GRID_SIZE;zoom=Math.max(zoom,15);
+ offsetX=col+0.5-canvas.width/zoom/2;offsetY=row+0.5-canvas.height/zoom/2;clampView();
+ if(!isOccupied(n)&&!selected.has(n)){if(selected.size<MAX_SELECTION)selected.add(n);else alert(tr("maxPixels"));}
+ updateSelection();syncTemporaryPreview();
 };
-
 async function loadSquares(){
- document.getElementById("statusMessage").textContent=
-  "Reklam panosu yükleniyor...";
-
+ document.getElementById("statusMessage").textContent=tr("loading");
  const all=[];
-
  try{
   for(let start=1;start<=BOARD_SIZE;start+=100000){
-   const end=Math.min(start+99999,BOARD_SIZE);
-
-   const r=await jsonp({
-    action:"squares",
-    ranges:start+"-"+end
-   });
-
-   if(!r||!Array.isArray(r.occupied)){
-    throw new Error("Sunucudan geçerli kare bilgisi alınamadı.");
-   }
-
+   const end=Math.min(start+99999,BOARD_SIZE),r=await jsonp({action:"squares",ranges:start+"-"+end});
+   if(!r||!Array.isArray(r.occupied))throw new Error(tr("panError"));
    all.push(...r.occupied);
   }
-
-  const newOccupiedRanges=normalizeOccupied(all);
-  occupiedRanges=newOccupiedRanges;
-
-  for(const n of Array.from(selected)){
-   if(isOccupied(n)){
-    selected.delete(n);
-   }
-  }
-
-  updateSelection();
-  syncTemporaryPreview();
-
-  document.getElementById("statusMessage").textContent=
-   "Reklam panosu hazır.";
-
-  scheduleDraw();
-  return true;
-
- }catch(err){
-  document.getElementById("statusMessage").textContent=
-   "Kare bilgileri yüklenemedi: "+err.message;
-
-  return false;
- }
+  occupiedRanges=normalizeOccupied(all);
+  for(const n of Array.from(selected))if(isOccupied(n))selected.delete(n);
+  updateSelection();syncTemporaryPreview();
+  document.getElementById("statusMessage").textContent=tr("ready");scheduleDraw();return true;
+ }catch(err){document.getElementById("statusMessage").textContent=tr("loadError")+err.message;return false;}
 }
-
 async function loadApprovedAds(){
- try{
-  const r=await jsonp({action:"ads"});
-  approvedAds=Array.isArray(r.ads)?r.ads:[];
-  approvedAds.forEach(a=>{if(a.image)getLogo(a.image);});
-  scheduleDraw();
- }catch(err){
-  console.warn("Onaylı reklamlar yüklenemedi:",err.message);
- }
+ try{const r=await jsonp({action:"ads"});approvedAds=Array.isArray(r.ads)?r.ads:[];approvedAds.forEach(a=>{if(a.image)getLogo(a.image);});scheduleDraw();}
+ catch(err){console.warn("Approved ads could not be loaded:",err.message);}
 }
-
 function clearTemporaryPreview(){
- if(previewTimer){
-  clearInterval(previewTimer);
-  previewTimer=null;
- }
- temporaryPreview=null;
- previewFile=null;
-
- if(previewObjectUrl){
-  URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl=null;
- }
-
- const timerText=document.getElementById("previewTimer");
- timerText.style.display="none";
- timerText.textContent="";
- scheduleDraw();
+ if(previewTimer){clearInterval(previewTimer);previewTimer=null;}
+ temporaryPreview=null;previewFile=null;
+ if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
+ const timerText=document.getElementById("previewTimer");timerText.style.display="none";timerText.textContent="";scheduleDraw();
 }
-
 function startTemporaryPreview(file){
- clearTemporaryPreview();
- if(!file||!selected.size)return;
-
- previewFile=file;
- previewObjectUrl=URL.createObjectURL(file);
- const img=new Image();
-
+ clearTemporaryPreview();if(!file||!selected.size)return;
+ previewFile=file;previewObjectUrl=URL.createObjectURL(file);const img=new Image();
  img.onload=()=>{
-  temporaryPreview={
-   image:img,
-   expiresAt:Date.now()+60000
-  };
-
-  const timerText=document.getElementById("previewTimer");
-  timerText.style.display="block";
-
+  temporaryPreview={image:img,expiresAt:Date.now()+60000};
+  const timerText=document.getElementById("previewTimer");timerText.style.display="block";
   function tick(){
    if(!temporaryPreview)return;
    const left=temporaryPreview.expiresAt-Date.now();
-
-   if(left<=0){
-    clearTemporaryPreview();
-    return;
-   }
-
-   timerText.textContent=
-    "Pano ön izlemesi: "+Math.ceil(left/1000)+" saniye kaldı.";
+   if(left<=0){clearTemporaryPreview();return;}
+   timerText.textContent=tr("preview")+Math.ceil(left/1000)+tr("seconds");
   }
-
-  tick();
-  previewTimer=setInterval(tick,1000);
-  scheduleDraw();
+  tick();previewTimer=setInterval(tick,1000);scheduleDraw();
  };
-
- img.onerror=()=>{
-  clearTemporaryPreview();
-  alert("Logo ön izlemesi açılamadı. Başka bir görsel deneyin.");
- };
-
+ img.onerror=()=>{clearTemporaryPreview();alert(tr("previewError"));};
  img.src=previewObjectUrl;
 }
-
 document.getElementById("image").addEventListener("change",function(){
- const f=this.files[0];
- const p=document.getElementById("preview");
-
- if(!f){
-  p.style.display="none";
-  clearTemporaryPreview();
-  return;
- }
-
- if(f.size>5*1024*1024){
-  alert("Görsel en fazla 5 MB olabilir.");
-  this.value="";
-  p.style.display="none";
-  clearTemporaryPreview();
-  return;
- }
-
- if(!["image/jpeg","image/png","image/webp"].includes(f.type)){
-  alert("Yalnızca JPG, PNG veya WEBP görsel seçebilirsin.");
-  this.value="";
-  p.style.display="none";
-  clearTemporaryPreview();
-  return;
- }
-
- if(formPreviewObjectUrl){
-  URL.revokeObjectURL(formPreviewObjectUrl);
-  formPreviewObjectUrl=null;
- }
-
- formPreviewObjectUrl=URL.createObjectURL(f);
- p.src=formPreviewObjectUrl;
- p.style.display="block";
-
- if(selected.size){
-  startTemporaryPreview(f);
- }else{
-  clearTemporaryPreview();
-  document.getElementById("previewTimer").style.display="block";
-  document.getElementById("previewTimer").textContent=
-   "Panoda ön izleme görmek için önce reklam karelerini seç.";
- }
+ const f=this.files[0],p=document.getElementById("preview");
+ if(!f){p.style.display="none";clearTemporaryPreview();return;}
+ if(f.size>5*1024*1024){alert(tr("imageTooLarge"));this.value="";p.style.display="none";clearTemporaryPreview();return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(f.type)){alert(tr("imageType"));this.value="";p.style.display="none";clearTemporaryPreview();return;}
+ if(formPreviewObjectUrl){URL.revokeObjectURL(formPreviewObjectUrl);formPreviewObjectUrl=null;}
+ formPreviewObjectUrl=URL.createObjectURL(f);p.src=formPreviewObjectUrl;p.style.display="block";
+ if(selected.size)startTemporaryPreview(f);
+ else{clearTemporaryPreview();document.getElementById("previewTimer").style.display="block";document.getElementById("previewTimer").textContent=tr("previewPrompt");}
 });
-
 async function uploadImage(file){
- const d=new FormData();
- d.append("file",file);
- d.append("upload_preset",CLOUDINARY_PRESET);
- const res=await fetch(CLOUDINARY_URL,{method:"POST",body:d});
- const data=await res.json();
- if(!res.ok||!data.secure_url)throw new Error("Görsel yüklenemedi.");
+ const d=new FormData();d.append("file",file);d.append("upload_preset",CLOUDINARY_PRESET);
+ const res=await fetch(CLOUDINARY_URL,{method:"POST",body:d}),data=await res.json();
+ if(!res.ok||!data.secure_url)throw new Error(tr("imageUploadFailed"));
  return data.secure_url;
 }
-
 function compressSelection(){
- const nums=Array.from(selected).sort((a,b)=>a-b);
- if(!nums.length)return "";
- const ranges=[];
- let start=nums[0],prev=nums[0];
-
- for(let i=1;i<nums.length;i++){
-  const n=nums[i];
-  if(n===prev+1)prev=n;
-  else{
-   ranges.push(start===prev?String(start):start+"-"+prev);
-   start=prev=n;
-  }
- }
- ranges.push(start===prev?String(start):start+"-"+prev);
- return ranges.join(",");
+ const nums=Array.from(selected).sort((a,b)=>a-b);if(!nums.length)return "";
+ const ranges=[];let start=nums[0],prev=nums[0];
+ for(let i=1;i<nums.length;i++){const n=nums[i];if(n===prev+1)prev=n;else{ranges.push(start===prev?String(start):start+"-"+prev);start=prev=n;}}
+ ranges.push(start===prev?String(start):start+"-"+prev);return ranges.join(",");
 }
-
 document.getElementById("adForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- if(!selected.size){
-  alert("Önce panodan kare seçmelisin.");
-  return;
- }
-
- for(const n of selected){
-  if(isOccupied(n)){
-   alert("Seçtiğin karelerden biri artık müsait değil. Panoyu yenile.");
-   return;
-  }
- }
-
+ if(!selected.size){alert(tr("selectFirst"));return;}
+ for(const n of selected){if(isOccupied(n)){alert(tr("notAvailable"));return;}}
  const file=document.getElementById("image").files[0];
- if(!file||file.size>5*1024*1024){
-  alert("5 MB altında bir reklam görseli seçmelisin.");
-  return;
- }
-
- const ranges=compressSelection();
- if(ranges.length>44000){
-  alert("Seçimin çok parçalı. Daha yakın kareler seç.");
-  return;
- }
-
- const btn=document.getElementById("orderButton");
- btn.disabled=true;
- btn.textContent="Sipariş hazırlanıyor...";
-
+ if(!file||file.size>5*1024*1024){alert(tr("imageRequired"));return;}
+ const ranges=compressSelection();if(ranges.length>44000){alert(tr("tooManyRanges"));return;}
+ const btn=document.getElementById("orderButton");btn.disabled=true;btn.textContent=tr("createLoading");
  try{
-  document.getElementById("statusMessage").textContent="Görsel yükleniyor...";
+  document.getElementById("statusMessage").textContent=tr("uploading");
   const image=await uploadImage(file);
-  document.getElementById("statusMessage").textContent="Sipariş oluşturuluyor...";
-
+  document.getElementById("statusMessage").textContent=tr("creating");
   const order=await jsonp({
-   action:"create",
-   ranges,
+   action:"create",ranges,
    brand:document.getElementById("brand").value.trim(),
    title:document.getElementById("title").value.trim(),
    website:document.getElementById("website").value.trim(),
-   contact:document.getElementById("contact").value.trim(),
-   image
+   contact:document.getElementById("contact").value.trim(),image
   });
-
-  if(!order.orderId||!order.amount||!order.wallet){
-   throw new Error("Sipariş yanıtı eksik geldi.");
-  }
-
-  currentOrder=order;
-  showOrder(order);
-
- }catch(err){
-  document.getElementById("statusMessage").textContent="Hata: "+err.message;
-  alert("Sipariş oluşturulamadı: "+err.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent="Sipariş oluştur";
- }
+  if(!order.orderId||!order.amount||!order.wallet)throw new Error(tr("orderResponse"));
+  currentOrder=order;showOrder(order);
+ }catch(err){document.getElementById("statusMessage").textContent=tr("orderErrorStatus")+err.message;alert(tr("orderError")+err.message);}
+ finally{btn.disabled=false;btn.textContent=tr("createOrder");}
 });
-
 function showOrder(o){
  document.getElementById("paymentPanel").style.display="block";
  document.getElementById("amount").textContent=o.amount+" USDT";
  document.getElementById("wallet").textContent=o.wallet;
  document.getElementById("orderId").textContent=o.orderId;
- document.getElementById("paymentMessage").textContent="Ödeme bekleniyor.";
- document.getElementById("statusMessage").textContent="Sipariş oluşturuldu. Ödeme bekleniyor.";
+ document.getElementById("paymentMessage").textContent=tr("awaiting");
+ document.getElementById("statusMessage").textContent=tr("orderCreated");
  document.getElementById("walletChoices").style.display="none";
  document.getElementById("walletConnectButton").style.display="block";
  document.getElementById("walletConnectButton").disabled=false;
@@ -1542,136 +750,66 @@ function showOrder(o){
  if(o.expiresAt)startCountdown(o.expiresAt);
  startStatusCheck();
 }
-
 document.getElementById("walletConnectButton").onclick=()=>{
- const el=document.getElementById("walletChoices");
- const open=el.style.display==="block";
+ const el=document.getElementById("walletChoices"),open=el.style.display==="block";
  el.style.display=open?"none":"block";
- document.getElementById("walletConnectButton").textContent=
-  open?"🔗 CÜZDAN / BORSA SEÇ":"Seçenekleri kapat";
+ document.getElementById("walletConnectButton").textContent=open?"🔗 "+(currentLanguage==="tr"?"CÜZDAN / BORSA SEÇ":currentLanguage==="de"?"WALLET / BÖRSE AUSWÄHLEN":currentLanguage==="zh"?"选择钱包 / 交易所":currentLanguage==="ru"?"ВЫБРАТЬ КОШЕЛЁК / БИРЖУ":"SELECT WALLET / EXCHANGE"):tr("close");
 };
-
 document.querySelectorAll(".walletChoice").forEach(b=>{
  b.addEventListener("click",()=>{
-  document.querySelectorAll(".walletChoice").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  document.getElementById("walletInstruction").textContent=
-   b.dataset.wallet+" seçildi. Bu buton ilgili siteyi açar; doğrudan cüzdan bağlantısı kurmaz. TRON (TRC20) ağını seç.";
+  document.querySelectorAll(".walletChoice").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  document.getElementById("walletInstruction").textContent=b.dataset.wallet+tr("walletChosen");
   window.open(b.dataset.url,"_blank","noopener,noreferrer");
  });
 });
-
 function startCountdown(expiry){
  if(countdownTimer)clearInterval(countdownTimer);
-
  function tick(){
   const left=new Date(expiry).getTime()-Date.now();
-  if(!Number.isFinite(left)){
-   document.getElementById("countdown").textContent="Rezervasyon süresi okunamadı.";
-   clearInterval(countdownTimer);
-   return;
-  }
-  if(left<=0){
-   document.getElementById("countdown").textContent=
-    "15 dakikalık rezervasyon süresi doldu. Ödeme daha önce gönderildiyse doğrulama devam edebilir.";
-   clearInterval(countdownTimer);
-   return;
-  }
-  document.getElementById("countdown").textContent=
-   "Kalan rezervasyon süresi: "+
-   Math.floor(left/60000)+":"+
-   String(Math.floor(left%60000/1000)).padStart(2,"0");
+  if(!Number.isFinite(left)){document.getElementById("countdown").textContent=tr("reservationUnreadable");clearInterval(countdownTimer);return;}
+  if(left<=0){document.getElementById("countdown").textContent=tr("expiredPayment");clearInterval(countdownTimer);return;}
+  document.getElementById("countdown").textContent=tr("remaining")+Math.floor(left/60000)+":"+String(Math.floor(left%60000/1000)).padStart(2,"0");
  }
- tick();
- countdownTimer=setInterval(tick,1000);
+ tick();countdownTimer=setInterval(tick,1000);
 }
-
 function startStatusCheck(){
  if(statusTimer)clearInterval(statusTimer);
-
  statusTimer=setInterval(async()=>{
   if(!currentOrder)return;
   try{
-   const r=await jsonp({action:"status",orderId:currentOrder.orderId});
-   const s=String(r.status||"").toUpperCase();
-
+   const r=await jsonp({action:"status",orderId:currentOrder.orderId}),s=String(r.status||"").toUpperCase();
    if(s==="ONAY_BEKLIYOR"||s==="ONAY"){
-    document.getElementById("statusMessage").textContent=
-     s==="ONAY"
-      ?"Ödeme alındı ve reklamın onaylandı."
-      :"Ödeme doğrulandı. Reklam yönetici onayını bekliyor.";
-
-    document.getElementById("paymentMessage").textContent=
-     "Ödeme blokzincirinde doğrulandı.";
-
-    document.getElementById("txid").textContent=
-     r.txid?"İşlem kimliği: "+r.txid:"";
-
-    if(s==="ONAY"){
-     clearInterval(statusTimer);
-     await loadSquares();
-     await loadApprovedAds();
-    }else{
-     clearInterval(statusTimer);
-     statusTimer=setInterval(checkPaidStatus,15000);
-    }
-
+    document.getElementById("statusMessage").textContent=s==="ONAY"?tr("approved"):tr("awaitingApproval");
+    document.getElementById("paymentMessage").textContent=tr("paymentVerified");
+    document.getElementById("txid").textContent=r.txid?tr("transaction")+r.txid:"";
+    if(s==="ONAY"){clearInterval(statusTimer);await loadSquares();await loadApprovedAds();}
+    else{clearInterval(statusTimer);statusTimer=setInterval(checkPaidStatus,15000);}
    }else if(s==="SURE_DOLDU"){
-    document.getElementById("statusMessage").textContent=
-     "Sipariş süresi doldu. Yeni sipariş oluşturmalısın.";
-    document.getElementById("paymentMessage").textContent=
-     "Siparişin süresi sona erdi.";
+    document.getElementById("statusMessage").textContent=tr("expired");
+    document.getElementById("paymentMessage").textContent=tr("expired");
     clearInterval(statusTimer);
-
    }else if(s==="RED"){
-    document.getElementById("statusMessage").textContent=
-     "Sipariş reddedildi. Yöneticiyle iletişime geç.";
-    clearInterval(statusTimer);
+    document.getElementById("statusMessage").textContent=tr("rejected");clearInterval(statusTimer);
    }
-  }catch(err){
-   console.warn("Sipariş durumu kontrol edilemedi:",err.message);
-  }
+  }catch(err){console.warn("Order status could not be checked:",err.message);}
  },10000);
 }
-
 async function checkPaidStatus(){
  if(!currentOrder)return;
  try{
-  const r=await jsonp({action:"status",orderId:currentOrder.orderId});
-  const s=String(r.status||"").toUpperCase();
-
-  if(s==="ONAY"){
-   document.getElementById("statusMessage").textContent=
-    "Reklamın yönetici tarafından onaylandı ve panoya eklendi.";
-   clearInterval(statusTimer);
-   await loadSquares();
-   await loadApprovedAds();
-  }else if(s==="RED"){
-   document.getElementById("statusMessage").textContent="Sipariş reddedildi.";
-   clearInterval(statusTimer);
-  }
- }catch(e){
-  console.warn(e.message);
- }
+  const r=await jsonp({action:"status",orderId:currentOrder.orderId}),s=String(r.status||"").toUpperCase();
+  if(s==="ONAY"){document.getElementById("statusMessage").textContent=tr("published");clearInterval(statusTimer);await loadSquares();await loadApprovedAds();}
+  else if(s==="RED"){document.getElementById("statusMessage").textContent=tr("rejectedShort");clearInterval(statusTimer);}
+ }catch(e){console.warn(e.message);}
 }
-
 async function copyText(value,msg){
- try{
-  await navigator.clipboard.writeText(value);
-  document.getElementById("paymentMessage").textContent=msg;
- }catch(e){
-  document.getElementById("paymentMessage").textContent=value;
- }
+ try{await navigator.clipboard.writeText(value);document.getElementById("paymentMessage").textContent=msg;}
+ catch(e){document.getElementById("paymentMessage").textContent=value;}
 }
+document.getElementById("copyWallet").onclick=()=>{if(currentOrder)copyText(currentOrder.wallet,tr("copyWalletDone"));};
+document.getElementById("copyAmount").onclick=()=>{if(currentOrder)copyText(String(currentOrder.amount),tr("copyAmountDone"));};
 
-document.getElementById("copyWallet").onclick=()=>{
- if(currentOrder)copyText(currentOrder.wallet,"Alıcı adresi kopyalandı.");
-};
-
-document.getElementById("copyAmount").onclick=()=>{
- if(currentOrder)copyText(String(currentOrder.amount),"Ödeme tutarı kopyalandı.");
-};
-
+applyLanguage(currentLanguage);
 clampView();
 drawBoard();
 updateSelection();
